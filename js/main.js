@@ -12,7 +12,7 @@ const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } ca
 async function boot() {
   const [kampung, paya, story, balance, items, skills, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; })]);
   const game = new Game({ maps: { kampung, paya }, story, balance, items, skills }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks);
-  let playing = false, target = 0, saveT = 0;
+  let playing = false, target = 0, saveT = 0, home = null; // home: sudut asal semasa kamera dialog
   const persist = () => store.set(game.save());
 
   function on(ev, d) {
@@ -49,10 +49,13 @@ async function boot() {
   }
   ui.onTalk = () => play('talk');
 
+  let hudT = 0, back = false; // kamera sedang kembali: kawalan terus ikut sudut asal, bukan sudut pertengahan
   function tick(dt) {
     if (playing) {
-      if (input.hit('KeyQ')) target -= Math.PI / 4;
-      if (input.hit('KeyR')) target += Math.PI / 4;
+      if (home !== null && !ui.dialog) { target = home; home = null; view.talk = null; back = true; } // dialog tamat: pulihkan sudut
+      const locked = !!ui.dialog && !!game.map.siang;
+      if (!locked && input.hit('KeyQ')) target -= Math.PI / 4;
+      if (!locked && input.hit('KeyR')) target += Math.PI / 4;
       if (input.hit('KeyM')) mute();
       if (ui.dialog) {
         if (input.hit('KeyE', 'Space', 'Enter')) ui.next();
@@ -64,17 +67,19 @@ async function boot() {
         game.player.moving = false; ui.openPanel('bag');
       } else {
         if (input.hit('Digit4') && !game.quickHeal()) { play('no'); ui.toast(game.healCount ? 'Darah dah penuh' : 'Kuih dan ubat dah habis'); }
-        const d = input.hit('KeyE', 'Enter') && game.interact();
-        if (d) { game.player.moving = false; ui.open(d); play('talk'); } else game.update(dt, input.world(view.cam.a));
+        const near = game.nearby(), d = input.hit('KeyE', 'Enter') && game.interact();
+        if (d) {
+          if (game.map.siang && near.kind === 'npc') { home = target; view.talk = near.o; target = view.talkAngle(game, near.o, target); back = false; }
+          game.player.moving = false; ui.open(d); play('talk'); } else game.update(dt, input.world(back ? target : view.cam.a));
       }
       if ((saveT += dt) > 10) { saveT = 0; persist(); }
     } else { game.time += dt; target += dt * 0.12; }
     input.flush();
     view.cam.a += (target - view.cam.a) * (1 - Math.exp(-9 * dt));
-    if (Math.abs(target - view.cam.a) < 0.002) view.cam.a = target;
+    if (Math.abs(target - view.cam.a) < 0.002) { view.cam.a = target; back = false; }
     const f = 1 - Math.exp(-8 * dt); view.cam.x += (game.player.x - view.cam.x) * f; view.cam.y += (game.player.y - view.cam.y) * f;
     view.update(dt); view.draw(game); bakeNext();
-    if (playing) ui.hud();
+    if (playing) { ui.hud(); if ((hudT -= dt) <= 0) { hudT = 0.4; view.hud = [...document.querySelectorAll('.stats, .quest, #skills, .corner')].map((e) => e.getBoundingClientRect()); } }
   }
 
   function mute() { const m = toggleMute(); $('mute').textContent = m ? 'Bunyi: tutup' : 'Bunyi: buka'; }
@@ -82,7 +87,7 @@ async function boot() {
   function start(saved) {
     unlock(); if (!saved || !game.load(saved)) { game.reset(); persist(); }
     target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; // permainan baharu bermula serong
-    scene();
+    home = null; view.talk = null; scene();
     playing = true; $('title').hidden = true; $('hud').hidden = false; document.activeElement?.blur();
   }
   view.cam.x = game.player.x; view.cam.y = game.player.y;

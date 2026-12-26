@@ -29,7 +29,7 @@ def rr(v, cx, cy, rx, ry, z0, z1, col, n=4):
     v.put((abs((v.x - cx) / rx) ** n + abs((v.y - cy) / ry) ** n <= 1) & (v.z >= z0) & (v.z <= z1), col)
 
 
-def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0, corak=None, belakang=False):
+def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0, corak=None, belakang=False, labuh=False, tukul=False):
     v = Vol(24, 34, 32)
     X, Y = 11.5, 15.5
     hero = name.startswith("hero")
@@ -39,9 +39,12 @@ def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0
         rr(v, X + s * 2.5, Y + k + .5, 2.1, 3.1, 0, 0, KASUT)
         rr(v, X + s * 2.5, Y + k, 2.1, 2.1, 1, 3, seluar)
         rr(v, X + s * 2.5, Y + k + .5, 2.1, 2.6, 1, 1, KASUT)
+    if labuh:  # kain labuh hingga ke kasut
+        rr(v, X, Y, 4.9, 3.8, 1, 4, seluar)
     u = nafas  # badan naik satu piksel, kaki kekal
     rr(v, X, Y, 5.1, 3.7, 3, 7 + u, sampin)
-    v.put(on() & (v.z >= 3) & (v.z <= 6) & ((v.x // 2 + v.y // 2 + v.z) % 3 == 0) & (v.z % 2 == 0), corak)
+    if corak:
+        v.put(on() & (v.z >= 3) & (v.z <= 6) & ((v.x // 2 + v.y // 2 + v.z) % 3 == 0) & (v.z % 2 == 0), corak)
     rr(v, X, Y, 4.7, 3.4, 8 + u, 12 + u, baju)
     if hero:
         muka(11, 12, 9 + u, 11 + u, EMAS)
@@ -54,6 +57,11 @@ def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0
     else:
         for s, k in ((-1, -step), (1, step)):
             if s > 0 and attack:
+                continue
+            if tukul:  # lengan bersingsing: siku ke bawah kulit
+                rr(v, X + s * 5.9, Y, 1.8, 2.3, 9, 11, baju)
+                rr(v, X + s * 5.9, Y, 2, 2.4, 9, 9, KAYU_L)
+                rr(v, X + s * 5.9, Y + .8, 1.5, 1.9, 5, 8, KULIT)
                 continue
             rr(v, X + s * 5.8, Y + k * .8, 1.6, 2.1, 7 + u, 11 + u, baju)
             rr(v, X + s * 5.8, Y + k * .8 + .3, 1.6, 1.8, 5 + u, 6 + u, KULIT)
@@ -69,6 +77,11 @@ def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0
             muka(X - 3.5 + i, X - 2.5 + i, 4 + i // 2, 5 + i // 2, KAYU_D)
         if not attack:
             v.box(X + 2, X + 4, Y + 3, Y + 4, 7, 8, KAYU_L)
+    if tukul:  # tukul pendek tergantung di tangan, kepala besi separas lutut supaya muka tak tertutup
+        v.box(18, 19, Y + 2, Y + 4, 5, 7, KULIT)
+        v.box(18, 19, Y + 3, Y + 4, 3, 9, KAYU_L)
+        v.box(17, 20, Y + 1, Y + 6, 1, 4, (150, 160, 176))
+        v.box(17, 20, Y + 6, Y + 6, 1, 4, (206, 214, 222))
     h = 12 + u
     rr(v, X, Y, 6.2, 5, h, h + 7, KULIT, 3)
     for s in (-1, 1):
@@ -105,6 +118,44 @@ def songkok(v, X, Y, h):
     rr(v, X, Y - .3, 6.5, 5.3, h + 6, h + 10, HITAM, 3)
 
 
+def tudung(v, X, Y, h):
+    on = lambda: v.a[..., 3] > 0
+    KAIN, LIPAT = (250, 206, 110), (222, 160, 72)
+    muka = (abs(v.x - X) <= 4.6) & (v.y > Y + 1.5) & (v.z >= h + 1) & (v.z <= h + 5)
+    kulit = on() & muka
+    simpan = v.a[kulit].copy()
+    rr(v, X, Y - .4, 6.8, 5.7, h, h + 7, KAIN, 2.6)
+    rr(v, X, Y - .6, 5.6, 4.6, h + 8, h + 8, KAIN, 2.4)
+    rr(v, X, Y - .6, 3.6, 3, h + 9, h + 9, KAIN, 2)
+    v.a[(abs(v.x - X) <= 4.6) & (v.y > Y + 1.5) & (v.z >= h + 1) & (v.z <= h + 5)] = 0
+    v.a[kulit] = simpan
+    # labuh ke bahu, meruncing di dada
+    for i, (a, b) in enumerate(((7.2, 5.2), (7.4, 5.3), (7, 5), (5.8, 4.6))):
+        rr(v, X, Y, a, b, h - 1 - i, h - 1 - i, KAIN, 2.4)
+    rr(v, X, Y + 1, 4, 4.4, h - 5, h - 5, KAIN, 2)
+    # tona kedua: keliling muka, tepi bawah dan satu lipatan serong
+    k = on() & (v.a[..., :3] == KAIN).all(-1)
+    v.put(k & (v.y > Y + 1) & (((abs(v.x - X) > 4.4) & (abs(v.x - X) < 5.6) & (v.z >= h + 1) & (v.z <= h + 5)) | (v.z == h)), LIPAT)
+    v.put(k & ((v.z == h - 5) | (v.z == h - 4)), LIPAT)
+    v.put(k & (v.y > Y + 1) & (v.z < h) & (abs((v.x - X) - (v.z - h + 3) * 1.6) < 1), LIPAT)
+
+
+def tukang(v, X, Y, h):
+    RAMBUT = (62, 48, 48)
+    m = v.a[..., 3] > 0
+    v.put(m & (v.y < Y - 1) & (abs(v.x - X) > 4.6) & (v.z >= h + 2) & (v.z <= h + 7), RAMBUT)
+    v.put(m & (v.y < Y - 1.5) & (v.z >= h) & (v.z <= h + 7), RAMBUT)
+    rr(v, X, Y - .3, 6.4, 5.2, h + 6, h + 8, RAMBUT, 3)
+    rr(v, X, Y - .5, 5, 4, h + 9, h + 9, RAMBUT, 2.6)
+    JANGGUT_B = (96, 68, 56)
+    rr(v, X, Y + .9, 5, 4.6, h - 1, h, JANGGUT_B, 3)
+    m = v.a[..., 3] > 0
+    v.put(m & (v.y > Y + 2) & (v.z == h + 1) & (abs(v.x - X) < 4), JANGGUT_B)
+    v.put(m & (v.y > Y + 2) & (v.z == h) & (abs(v.x - X) < 1), KULIT_D)
+    for a in (7, 14):
+        v.put(m & (v.y > Y + 2) & (v.z == h + 5) & (v.x >= a) & (v.x <= a + 2), RAMBUT)
+
+
 def watak(Vol):
     P = dict(baju=NILA, seluar=NILA, sampin=EMAS, corak=EMAS_D, kepala=tanjak)
     orang(Vol, "hero_idle", **P)
@@ -113,6 +164,8 @@ def watak(Vol):
     orang(Vol, "hero_walk1", step=-2, **P)
     orang(Vol, "hero_attack", step=1, attack=True, **P)
     orang(Vol, "tok", GADING, GADING, MANGGIS, songkok, corak=(196, 104, 98), belakang=True)
+    orang(Vol, "makkiah", (220, 96, 128), (150, 58, 108), (220, 96, 128), tudung, corak=(246, 150, 164), labuh=True)
+    orang(Vol, "pakbesi", (134, 88, 64), (66, 62, 74), (84, 62, 54), tukang, tukul=True)
 
 
 def perigi(Vol):
@@ -141,14 +194,16 @@ def perigi(Vol):
         v.box(X + 14, X + 15.5, Y - .5, Y + 4, 16, 18, KAYU_L)  # engkol: sentiasa di hujung +x
         v.box(X + 14, X + 16.5, Y + 3, Y + 4.5, 15, 18, KAYU_D)
         v.box(X - .5, X + .5, Y - .5, Y + .5, 7, 16, EMAS)  # tali ke pusat air
-        rr(v, X, Y, 2.1, 2.1, 9, 12, KAYU_L, 2)
-        rr(v, X, Y, 2.1, 2.1, 10, 10, KAYU_D, 2)
-        rr(v, X, Y, 1.1, 1.1, 12, 12, KAYU_D, 2)
-        atap(v, X, Y, 14, 7.5, 22.5, .95, GENTING, GENTING_D, 6, 4)
+        rr(v, X, Y, 3.1, 3.1, 8, 12, KAYU_L, 2)
+        rr(v, X, Y, 3.4, 3.4, 12, 12, KAYU_D, 2)  # bibir tebal
+        rr(v, X, Y, 1.9, 1.9, 12, 12, (52, 34, 34), 2)
+        rr(v, X, Y, 3.1, 3.1, 9, 9, KAYU_D, 2)
+        v.box(X - .5, X + .5, Y - .5, Y + .5, 12, 16, EMAS_L)
+        atap(v, X, Y, 14, 7.5, 25, .62, GENTING, GENTING_D, 6, 4)
         for s in (-1, 1):  # ukiran tebar layar
-            m = (abs(v.x - (X + s * 12.5)) <= .6) & (v.z >= 22) & (v.z <= 22 + (6 - abs(v.y - Y)))
+            m = (abs(v.x - (X + s * 12.5)) <= .6) & (v.z >= 23) & (v.z <= 23 + .7 * (6 - abs(v.y - Y)))
             v.put(m, EMAS)
-            v.put(m & (v.z > 23) & ((v.y + v.z) % 3 == 0), KAYU_D)
+            v.put(m & (v.z > 24) & ((v.y + v.z) % 3 == 0), KAYU_D)
         v.save(name, tona=2)
 
 
@@ -167,7 +222,7 @@ def atap(v, X, Y, hx, hy, z0, cerun, col, dark, tile, course):
     v.put((abs(v.x - X) <= hx) & (d <= 1.5) & (v.z == np.floor(rid + 1)) & (v.x % tile == 0), dark)
 
 
-def rumah(Vol, name, dinding, col, dark):
+def rumah(Vol, name, dinding, col, dark, hias=False):
     v = Vol(60, 52, 56)
     for x in (9, 28, 47):
         for y in (9, 24, 40):
@@ -208,7 +263,20 @@ def rumah(Vol, name, dinding, col, dark):
         m = (abs(v.x - x) <= 1) & (v.z >= 29) & (v.z <= 29 + 18 - abs(v.y - Y))
         v.put(m, KAYU_L)
         v.put(m & ((v.y - 23) % 4 == 0), KAYU)
-        v.put(m & (abs(v.y - Y) + abs(v.z - 38) <= 3), EMAS)
+        if hias:  # kekisi serong berbingkai
+            v.put(m, (112, 66, 48))
+            v.put(m & (((v.y + v.z) % 5 < 2) | ((v.y - v.z) % 5 < 2)), KAYU_L)
+            v.put(m & ((v.z <= 30) | (v.z >= 45 - abs(v.y - Y))), KAYU)
+        else:
+            v.put(m & (abs(v.y - Y) + abs(v.z - 38) <= 3), EMAS)
+    if hias:  # bidai buluh separuh terbuka
+        def bidai(x0, x1, y0, y1):
+            v.box(x0, x1, y0, y1, 23, 28, BULUH)
+            v.put((v.x >= x0) & (v.x <= x1) & (v.y >= y0) & (v.y <= y1) & (v.z >= 23) & (v.z <= 28) & (v.z % 3 == 0), BULUH_D)
+            v.box(x0, x1, y0, y1, 22, 22, KAYU)
+        bidai(5, 6, 15, 28)
+        bidai(53, 54, 15, 28)
+        bidai(10, 22, 5, 6)
     atap(v, 29.5, Y, 28, 21.5, 27, .98, col, dark, 8, 5)
     v.save(name, tona=2)
 
@@ -241,17 +309,20 @@ def bunga(v, pts):
 
 def tumbuhan(Vol):
     # pisang + raya + pagar buluh; tiga rangka ayunan hujung daun
-    for f, name in enumerate(("pisang", "pisang1", "pisang2")):
-        v = Vol(46, 46, 36)
+    for f, name in enumerate(("pisang", "pisang1", "pisang2", "pisangb", "pisangb1", "pisangb2")):
+        B = f >= 3  # variasi kedua: batang dan daun lebih tinggi, bunga dan pagar lain susunan
+        f %= 3
+        T = 5 if B else 0
+        v = Vol(46, 46, 42)
         X = Y = 22.5
-        for z in range(14):
+        for z in range(14 + T):
             rr(v, X, Y, 2.6 - z * .04, 2.6 - z * .04, z, z, (150, 172, 82), 2)
         ay = (0, 1.6, -1.6)[f]
-        for k, a in enumerate((.35, 1.4, 2.55, 3.7, 4.75, 5.7)):
-            L = 16 if k % 2 else 18
+        for k, a in enumerate((.8, 2.1, 3.2, 4.4, 5.6) if B else (.35, 1.4, 2.55, 3.7, 4.75, 5.7)):
+            L = (15 if k % 2 else 17) if B else 16 if k % 2 else 18
             dx, dy = np.cos(a), np.sin(a)
             for t in np.linspace(0, 1, 70):
-                r, z = L * t, 13 + 13 * np.sin(t * 2.35) - 7 * t * t + (k % 2) * 2 + ay * t ** 3
+                r, z = L * t, 13 + T + (16 if B else 13) * np.sin(t * 2.35) - 7 * t * t + (k % 2) * 2 + ay * t ** 3
                 w = 3.9 * np.sin(np.pi * min(1, t * .9 + .07)) ** .7
                 px, py = X + dx * r - dy * ay * t ** 3, Y + dy * r + dx * ay * t ** 3
                 along, side = (v.x - px) * dx + (v.y - py) * dy, -(v.x - px) * dy + (v.y - py) * dx
@@ -260,16 +331,17 @@ def tumbuhan(Vol):
                 v.put(m, DAUN)
                 v.put(m & (abs(side) <= .7), DAUN_L)
                 v.put(m & (abs(side) > 1) & (int(t * 70) % 6 == 0), DAUN_D)
-        for x, y, r, h in ((14, 28, 6, 6), (29, 29, 6.5, 7), (22, 32, 6, 5), (30, 17, 5, 6), (15, 17, 5, 5)):
+        for x, y, r, h in (((12, 26, 5, 8), (21, 31, 6, 5), (32, 30, 5, 5), (31, 18, 6, 7)) if B else ((14, 28, 6, 6), (29, 29, 6.5, 7), (22, 32, 6, 5), (30, 17, 5, 6), (15, 17, 5, 5))):
             v.ell(x, y, 1, r, r * .9, h, SEMAK)
         daun(v, 6)
-        bunga(v, ((13, 32, 7), (30, 34, 7), (34, 26, 8)))
-        for x in (8, 17, 27, 36):
+        bunga(v, ((10, 28, 9), (14, 24, 10), (33, 20, 9)) if B else ((13, 32, 7), (30, 34, 7), (34, 26, 8)))
+        tiang = (8, 16, 24) if B else (8, 17, 27, 36)
+        for x in tiang:
             v.box(x, x + 1, 38, 39, 0, 11, BULUH)
             v.box(x, x + 1, 38, 39, 7, 7, BULUH_D)
         for z in (4, 9):
-            v.box(6, 39, 39, 40, z, z + 1, BULUH)
-            for x in (8, 17, 27, 36):
+            v.box(6, 27 if B else 39, 39, 40, z, z + 1, BULUH)
+            for x in tiang:
                 v.box(x, x + 1, 40, 40, z, z + 1, BULUH_D)
         v.save(name, tona=2)
 
@@ -293,7 +365,7 @@ def tumbuhan(Vol):
 def semua(Vol):
     watak(Vol)
     perigi(Vol)
-    rumah(Vol, "house_red", (226, 178, 118), GENTING, GENTING_D)
+    rumah(Vol, "house_red", (226, 178, 118), GENTING, GENTING_D, hias=True)
     rumah(Vol, "house_blue", (232, 208, 164), BIRU, BIRU_D)
     pelita(Vol)
     tumbuhan(Vol)
