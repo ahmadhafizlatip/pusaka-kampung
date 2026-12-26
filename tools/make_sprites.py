@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import ad01
+
 OUT = Path(__file__).resolve().parents[1] / "assets" / "sprites"
 META = {}
 LATE = False  # sprite kawasan kedua: dibakar perlahan-lahan semasa main
@@ -32,7 +34,11 @@ class Vol:
     def cyl(s, cx, cy, r, z0, z1, col):
         s.put((np.hypot(s.x - cx, s.y - cy) <= r) & (s.z >= z0) & (s.z <= z1), col)
 
-    def save(s, name, grain=0.05, seed=1):
+    def save(s, name, grain=0.05, seed=1, tona=False):
+        if tona:  # gaya AD01: warna rata, tona dipilih semasa dibakar dalam game
+            Image.fromarray(np.concatenate(list(s.a), axis=1)).save(OUT / f"{name}.png")
+            META[name] = {"w": s.w, "l": s.l, "h": s.h, "tona": tona}
+            return
         rng = np.random.default_rng(seed)
         # bintik 2x2x2 supaya tekstur kekal bersih bila berpusing
         n = rng.choice([-1, 0, 0, 1], size=(s.h // 2 + 1, s.l // 2 + 1, s.w // 2 + 1))
@@ -103,12 +109,6 @@ def human(name, shirt, pants, hat=None, hair=INK, step=0, attack=False, scarf=No
 
 
 def humans():
-    hero = dict(shirt=(44, 112, 168), pants=(52, 58, 92), hat="tanjak", sash=GOLD, sword=True)
-    human("hero_idle", **hero)
-    human("hero_walk0", step=2, **hero)
-    human("hero_walk1", step=-2, **hero)
-    human("hero_attack", step=1, attack=True, **hero)
-    human("tok", (238, 234, 220), (122, 60, 78), hat="songkok", hair=(200, 200, 206), beard=(226, 226, 230), sash=(122, 60, 78))
     human("makkiah", (220, 96, 128), (150, 58, 108), scarf=(250, 206, 110))
     human("pakbesi", (118, 78, 58), (66, 62, 74), hair=(48, 38, 40), sash=(70, 52, 46), beard=(48, 38, 40))
 
@@ -248,19 +248,6 @@ def props():
     v.box(0, 17, 2, 3, 3, 4, WOOD_L)
     v.box(0, 17, 2, 3, 7, 8, WOOD_L)
     v.save("fence")
-
-    v = Vol(28, 28, 34)
-    c = 13.5
-    r = np.hypot(v.x - c, v.y - c)
-    v.put((r <= 11) & (r >= 7.5) & (v.z <= 9), STONE)
-    v.put((r <= 11.6) & (r >= 7.5) & (v.z >= 9) & (v.z <= 10), STONE_L)
-    v.put((r < 7.5) & (v.z <= 6), (64, 140, 190))
-    for x in (3, 22):
-        v.box(x, x + 2, 12, 15, 10, 25, WOOD_D)
-    v.box(3, 24, 13, 14, 20, 21, WOOD)
-    for i in range(8):
-        v.box(1, 26, 4 + i, 23 - i, 25 + i, 25 + i, (180, 82, 62) if i % 3 else (142, 60, 54))
-    v.save("well")
 
     for name, h, top in (("pillar", 34, True), ("pillar_broken", 17, False)):
         v = Vol(16, 16, h)
@@ -498,8 +485,7 @@ if __name__ == "__main__":
     slime("slime_squash", 8, 10, *G, squash=1)
     slime("boss", 18, 21, *P, crown=True)
     slime("boss_squash", 18, 21, *P, crown=True, squash=1)
-    house("house_red", (214, 170, 116), (186, 78, 62), (140, 54, 54))
-    house("house_blue", (222, 206, 172), (66, 112, 142), (46, 80, 112))
+    ad01.semua(Vol)
     palm()
     tree("tree", (72, 150, 78), (112, 184, 84), (46, 112, 76))
     tree("tree_dark", (46, 118, 92), (74, 148, 98), (32, 84, 78))

@@ -1,4 +1,5 @@
 {
+ "siang": true,
  "name": "Kampung",
  "exits": [
   {
@@ -100,27 +101,27 @@
    "y": 531
   },
   {
-   "type": "lamp",
+   "type": "pelita",
    "x": 184,
    "y": 464
   },
   {
-   "type": "lamp",
+   "type": "pelita",
    "x": 285,
    "y": 464
   },
   {
-   "type": "lamp",
+   "type": "pelita",
    "x": 184,
    "y": 534
   },
   {
-   "type": "lamp",
+   "type": "pelita",
    "x": 371,
    "y": 467
   },
   {
-   "type": "lamp",
+   "type": "pelita",
    "x": 371,
    "y": 518
   },
@@ -1316,7 +1317,7 @@
    "turn": 45
   },
   {
-   "type": "rock",
+   "type": "semak",
    "x": 204,
    "y": 565,
    "turn": 45
@@ -1340,10 +1341,11 @@
    "turn": 315
   },
   {
-   "type": "bush",
+   "type": "pisang",
    "x": 345,
    "y": 538,
-   "turn": 225
+   "turn": 0,
+   "r": 6
   },
   {
    "type": "bush",
@@ -1406,7 +1408,7 @@
    "turn": 0
   },
   {
-   "type": "bush",
+   "type": "raya",
    "x": 88,
    "y": 488,
    "turn": 90
@@ -1466,10 +1468,10 @@
    "turn": 225
   },
   {
-   "type": "rock",
+   "type": "pisang",
    "x": 203,
    "y": 408,
-   "turn": 180
+   "turn": 0
   },
   {
    "type": "bush",
@@ -1595,6 +1597,42 @@
    "type": "papan",
    "x": 272,
    "y": 704
+  },
+  {
+   "type": "rumpun",
+   "x": 196,
+   "y": 440,
+   "turn": 270
+  },
+  {
+   "type": "rumpun",
+   "x": 262,
+   "y": 452,
+   "turn": 0
+  },
+  {
+   "type": "rumpun",
+   "x": 176,
+   "y": 478,
+   "turn": 135
+  },
+  {
+   "type": "rumpun",
+   "x": 272,
+   "y": 520,
+   "turn": 90
+  },
+  {
+   "type": "rumpun",
+   "x": 262,
+   "y": 556,
+   "turn": 0
+  },
+  {
+   "type": "rumpun",
+   "x": 326,
+   "y": 466,
+   "turn": 90
   }
  ],
  "npcs": [

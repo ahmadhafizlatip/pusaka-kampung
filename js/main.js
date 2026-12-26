@@ -81,7 +81,7 @@ async function boot() {
   $('mute').textContent = isMuted() ? 'Bunyi: tutup' : 'Bunyi: buka'; $('mute').onclick = (e) => { mute(); e.target.blur(); };
   function start(saved) {
     unlock(); if (!saved || !game.load(saved)) { game.reset(); persist(); }
-    target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2;
+    target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; // permainan baharu bermula serong
     scene();
     playing = true; $('title').hidden = true; $('hud').hidden = false; document.activeElement?.blur();
   }

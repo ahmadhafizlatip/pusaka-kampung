@@ -72,7 +72,16 @@ for y in range(38, N):
 objs[:] = [o for o in objs if not (12.6 < o["x"] / T < 17.4 and o["y"] / T > 38 and o["type"] != "fence")]
 add("papan", 17, 44)
 
+# AD01: simpang perigi. Objek pejal cuma bertukar rupa di tempat sama; "rumpun" tiada perlanggaran.
+def tukar(x, y, t, **k):
+    o = next(o for o in objs if (o["x"], o["y"]) == (x, y)); o["type"] = t; o.update(k)
+for x, y in ((184, 464), (285, 464), (184, 534), (371, 467), (371, 518)): tukar(x, y, "pelita")
+tukar(203, 408, "pisang", turn=0); tukar(204, 565, "semak")
+tukar(345, 538, "pisang", turn=0, r=6); tukar(88, 488, "raya")
+for x, y in ((196, 440), (262, 452), (176, 478), (272, 520), (262, 556), (326, 466)): add("rumpun", x / T, y / T, turn=(x * 7) % 360 // 45 * 45)
+
 data = {
+    "siang": True,
     "name": "Kampung", "exits": [{"x": 15 * T, "y": 47 * T, "r": 18, "to": "paya", "tx": 24 * T, "ty": 5 * T, "needs": "nek"}],
     "tile": T, "ground": ["".join(r) for r in g], "spawn": {"x": 14 * T, "y": 33.5 * T}, "objects": objs,
     "npcs": [{"id": "tok", "x": 13 * T, "y": 28.6 * T}, {"id": "makkiah", "x": 10.2 * T, "y": 30 * T}, {"id": "pakbesi", "x": 18.4 * T, "y": 31.6 * T}],

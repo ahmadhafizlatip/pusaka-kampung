@@ -1,0 +1,299 @@
+"""Aset AD01 (kawasan perigi, siang). Dipanggil oleh make_sprites.py.
+
+Warna disimpan sebagai tona ASAS; js/stacks.js memilih bayang/asas/terang ikut cahaya.
+Tona bayang/terang boleh dicat terus sebagai butiran (celah genting, urat kayu).
+"""
+import numpy as np
+
+KAYU, KAYU_D, KAYU_L = (145, 81, 45), (81, 45, 37), (203, 132, 80)
+GENTING, GENTING_D = (199, 92, 65), (135, 59, 50)
+BIRU, BIRU_D = (78, 116, 142), (48, 74, 104)
+BATU, BATU_D, BATU_L = (163, 149, 138), (101, 94, 100), (220, 200, 178)
+AIR, AIR_D, AIR_L = (32, 135, 138), (21, 88, 95), (123, 217, 203)
+NILA, NILA_D, NILA_L = (41, 61, 116), (21, 28, 57), (79, 104, 162)
+TANJAK, TANJAK_D, TANJAK_L = (216, 51, 54), (131, 29, 43), (255, 105, 86)
+EMAS, EMAS_D, EMAS_L = (235, 175, 44), (167, 98, 24), (255, 228, 129)
+KULIT, KULIT_D = (240, 178, 128), (204, 132, 92)
+GADING, MANGGIS = (250, 228, 185), (145, 55, 81)
+KASUT = (104, 64, 48)
+HITAM, GELAP = (46, 40, 46), (48, 32, 35)
+JANGGUT = (232, 228, 220)
+DAUN, DAUN_D, DAUN_L = (112, 172, 52), (56, 116, 48), (176, 214, 74)
+SEMAK, SEMAK_D = (66, 136, 56), (38, 92, 50)
+BULUH, BULUH_D = (226, 172, 84), (160, 104, 48)
+RAYA = (232, 74, 66)
+
+
+def rr(v, cx, cy, rx, ry, z0, z1, col, n=4):
+    """Lapisan berbucu bulat."""
+    v.put((abs((v.x - cx) / rx) ** n + abs((v.y - cy) / ry) ** n <= 1) & (v.z >= z0) & (v.z <= z1), col)
+
+
+def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0, corak=None, belakang=False):
+    v = Vol(24, 34, 32)
+    X, Y = 11.5, 15.5
+    hero = name.startswith("hero")
+    on = lambda: v.a[..., 3] > 0
+    muka = lambda x0, x1, z0, z1, c, dy=2: v.put(on() & (v.x >= x0) & (v.x <= x1) & (v.z >= z0) & (v.z <= z1) & (v.y > Y + dy), c)
+    for s, k in ((-1, step), (1, -step)):
+        rr(v, X + s * 2.5, Y + k + .5, 2.1, 3.1, 0, 0, KASUT)
+        rr(v, X + s * 2.5, Y + k, 2.1, 2.1, 1, 3, seluar)
+        rr(v, X + s * 2.5, Y + k + .5, 2.1, 2.6, 1, 1, KASUT)
+    u = nafas  # badan naik satu piksel, kaki kekal
+    rr(v, X, Y, 5.1, 3.7, 3, 7 + u, sampin)
+    v.put(on() & (v.z >= 3) & (v.z <= 6) & ((v.x // 2 + v.y // 2 + v.z) % 3 == 0) & (v.z % 2 == 0), corak)
+    rr(v, X, Y, 4.7, 3.4, 8 + u, 12 + u, baju)
+    if hero:
+        muka(11, 12, 9 + u, 11 + u, EMAS)
+    else:
+        muka(11, 12, 9 + u, 9 + u, KAYU)
+    if belakang:  # tangan di belakang badan
+        for s in (-1, 1):
+            rr(v, X + s * 5.7, Y - 1, 1.5, 2.3, 7 + u, 11 + u, baju)
+        rr(v, X, Y - 4, 2.1, 1.4, 7 + u, 8 + u, KULIT)
+    else:
+        for s, k in ((-1, -step), (1, step)):
+            if s > 0 and attack:
+                continue
+            rr(v, X + s * 5.8, Y + k * .8, 1.6, 2.1, 7 + u, 11 + u, baju)
+            rr(v, X + s * 5.8, Y + k * .8 + .3, 1.6, 1.8, 5 + u, 6 + u, KULIT)
+    if hero:
+        if attack:
+            v.box(16, 18, Y - 1, Y + 6, 9, 11, baju)
+            v.box(16, 18, Y + 6, Y + 8, 9, 11, KULIT)
+            v.box(15, 19, Y + 8, Y + 9, 9, 11, EMAS)
+            for y in range(25, 34):
+                w = int(round(np.sin(y * 1.3) * .8))
+                v.box(16.5 + w, 17.5 + w, y, y, 9, 10, (222, 230, 236))
+        for i in range(6):  # keris bersarung, serong rapat di pinggang
+            muka(X - 3.5 + i, X - 2.5 + i, 4 + i // 2, 5 + i // 2, KAYU_D)
+        if not attack:
+            v.box(X + 2, X + 4, Y + 3, Y + 4, 7, 8, KAYU_L)
+    h = 12 + u
+    rr(v, X, Y, 6.2, 5, h, h + 7, KULIT, 3)
+    for s in (-1, 1):
+        rr(v, X + s * 6.4, Y - .5, 1.1, 1.5, h + 2, h + 3, KULIT)
+    muka(8, 9, h + 2, h + 4, GELAP)
+    muka(14, 15, h + 2, h + 4, GELAP)
+    kepala(v, X, Y, h)
+    v.save(name, tona=1)
+
+
+def tanjak(v, X, Y, h):
+    m = v.a[..., 3] > 0
+    v.put(m & (v.y < Y - 1) & (v.z >= h) & (v.z <= h + 6), GELAP)
+    v.put(m & (abs(v.x - X) > 5) & (v.y < Y + 1.6) & (v.z >= h + 4) & (v.z <= h + 6), GELAP)
+    rr(v, X, Y - .3, 6.8, 5.6, h + 6, h + 8, TANJAK, 3)
+    rr(v, X, Y - .5, 5.6, 4.5, h + 9, h + 9, TANJAK, 3)
+    on = v.a[..., 3] > 0
+    # satu lipatan serong
+    v.put(on & (v.z >= h + 6) & (v.z <= h + 8) & (v.y > Y) & (v.z - h - 6 == np.floor((v.x - 5) / 5)), TANJAK_D)
+    for i in range(7):  # satu puncak senget
+        r = 3.4 - i * .42
+        rr(v, X + 2.2 + i * .75, Y - 1.4, max(1, r), max(1, r * .8), h + 9 + i, h + 9 + i, TANJAK, 2)
+
+
+def songkok(v, X, Y, h):
+    m = v.a[..., 3] > 0
+    v.put(m & (v.y < Y + 1) & (abs(v.x - X) > 4.4) & (v.z >= h + 2) & (v.z <= h + 6), JANGGUT)
+    v.put(m & (v.y < Y - 2) & (v.z >= h) & (v.z <= h + 6), JANGGUT)
+    rr(v, X, Y + 1.2, 4.9, 4.6, h - 2, h, JANGGUT, 3)
+    v.put((v.a[..., 3] > 0) & (v.y > Y + 2) & (v.z == h + 1) & (abs(v.x - X) < 4), JANGGUT)
+    v.put((v.a[..., 3] > 0) & (v.y > Y + 2) & (v.z == h) & (abs(v.x - X) < 1), KULIT_D)
+    for a in (7, 14):
+        v.put((v.a[..., 3] > 0) & (v.y > Y + 2) & (v.z == h + 5) & (v.x >= a) & (v.x <= a + 2), JANGGUT)
+    rr(v, X, Y - .3, 6.5, 5.3, h + 6, h + 10, HITAM, 3)
+
+
+def watak(Vol):
+    P = dict(baju=NILA, seluar=NILA, sampin=EMAS, corak=EMAS_D, kepala=tanjak)
+    orang(Vol, "hero_idle", **P)
+    orang(Vol, "hero_nafas", nafas=1, **P)
+    orang(Vol, "hero_walk0", step=2, **P)
+    orang(Vol, "hero_walk1", step=-2, **P)
+    orang(Vol, "hero_attack", step=1, attack=True, **P)
+    orang(Vol, "tok", GADING, GADING, MANGGIS, songkok, corak=(196, 104, 98), belakang=True)
+
+
+def perigi(Vol):
+    for f, name in enumerate(("well", "well1", "well2")):
+        v = Vol(34, 30, 38)
+        X, Y = 16.5, 14.5
+        r = np.hypot(v.x - X, v.y - Y)
+        th = np.arctan2(v.y - Y, v.x - X) + np.pi
+        ring = (r <= 11.6) & (r >= 7.6)
+        v.put(ring & (v.z <= 9), BATU)
+        v.put((r <= 12.2) & (r >= 7.6) & (v.z >= 8) & (v.z <= 9), BATU)
+        for k in range(3):  # tiga lapis, sambungan berselang
+            z0 = k * 3
+            v.put(ring & (v.z == z0 + 2) & (k < 2), BATU_D)
+            seam = np.abs(((th * 10 / (2 * np.pi) + k * .5) % 1) - .5) > .455
+            v.put((r <= 12.2) & (r >= 7.6) & seam & (v.z >= z0) & (v.z <= z0 + 2 + (k == 2)), BATU_D)
+        v.put((r < 7.6) & (v.z <= 6), AIR)
+        v.put((r < 7.6) & (r > 6.2) & (v.z == 6) & (v.y < Y), AIR_D)
+        for x, y, w in (((-4, 2, 3), (2, 4, 2), (3, -1, 2)), ((-3, 3, 2), (3, 3, 3), (2, 0, 1)), ((-5, 1, 2), (0, 5, 3), (4, 1, 2)))[f]:
+            v.box(X + x - w / 2, X + x + w / 2, Y + y, Y + y + .9, 6, 6, AIR_L)
+        for s in (-1, 1):
+            v.box(X + s * 12 - 1.5, X + s * 12 + 1.5, Y - 1.5, Y + 1.5, 0, 25, KAYU)
+        v.put((np.hypot(v.y - Y, v.z - 17) <= 1.5) & (abs(v.x - X) <= 14.5), KAYU)
+        v.put((np.hypot(v.y - Y, v.z - 17) <= 2.3) & (abs(v.x - X) <= 3.5), EMAS)
+        v.put((np.hypot(v.y - Y, v.z - 17) <= 2.3) & (abs(v.x - X) <= 3.5) & (v.x % 2 == 0), EMAS_D)
+        v.box(X + 14, X + 15.5, Y - .5, Y + 4, 16, 18, KAYU_L)  # engkol: sentiasa di hujung +x
+        v.box(X + 14, X + 16.5, Y + 3, Y + 4.5, 15, 18, KAYU_D)
+        v.box(X - .5, X + .5, Y - .5, Y + .5, 7, 16, EMAS)  # tali ke pusat air
+        rr(v, X, Y, 2.1, 2.1, 9, 12, KAYU_L, 2)
+        rr(v, X, Y, 2.1, 2.1, 10, 10, KAYU_D, 2)
+        rr(v, X, Y, 1.1, 1.1, 12, 12, KAYU_D, 2)
+        atap(v, X, Y, 14, 7.5, 22.5, .95, GENTING, GENTING_D, 6, 4)
+        for s in (-1, 1):  # ukiran tebar layar
+            m = (abs(v.x - (X + s * 12.5)) <= .6) & (v.z >= 22) & (v.z <= 22 + (6 - abs(v.y - Y)))
+            v.put(m, EMAS)
+            v.put(m & (v.z > 23) & ((v.y + v.z) % 3 == 0), KAYU_D)
+        v.save(name, tona=2)
+
+
+def atap(v, X, Y, hx, hy, z0, cerun, col, dark, tile, course):
+    d = abs(v.y - Y)
+    top = z0 + (hy - d) * cerun
+    m = (abs(v.x - X) <= hx) & (d <= hy) & (v.z <= top) & (v.z > top - 3)
+    v.put(m, col)
+    row = np.floor((hy - d) / course)
+    pudar = (np.floor((v.x + row * (tile // 2)) / tile) * 7 + row * 5 + (v.y > Y) * 3) % 11 < 3  # sesetengah genting lebih muda
+    v.put(m & pudar, tuple(min(255, int(c * 1.05)) for c in col))
+    v.put(m & (np.floor((hy - d) % course) == 0) & (d < hy - 1), dark)
+    v.put(m & ((v.x + row * (tile // 2)) % tile == 0) & (np.floor((hy - d) % course) == 1) & (d > 2), dark)
+    rid = z0 + hy * cerun
+    v.put((abs(v.x - X) <= hx + .5) & (d <= 1.5) & (v.z >= rid - 1) & (v.z <= rid + 1), col)
+    v.put((abs(v.x - X) <= hx) & (d <= 1.5) & (v.z == np.floor(rid + 1)) & (v.x % tile == 0), dark)
+
+
+def rumah(Vol, name, dinding, col, dark):
+    v = Vol(60, 52, 56)
+    for x in (9, 28, 47):
+        for y in (9, 24, 40):
+            v.box(x, x + 3, y, y + 3, 0, 9, KAYU)
+            v.box(x - 1, x + 4, y - 1, y + 4, 0, 2, BATU)
+    v.box(6, 53, 6, 45, 9, 11, KAYU)
+    v.box(8, 51, 8, 35, 12, 31, dinding)
+    on = v.a[..., 3] > 0
+    gelap = tuple(int(c * .8) for c in dinding)
+    v.put(on & (v.z >= 12) & (v.z <= 31) & (((v.x % 5 == 0) & ((v.y <= 8) | (v.y >= 35))) | ((v.y % 5 == 0) & ((v.x <= 8) | (v.x >= 51)))), gelap)
+    for x in (8, 50):
+        for y in (8, 34):
+            v.box(x, x + 1, y, y + 1, 12, 31, KAYU)
+    v.box(24, 35, 35, 36, 12, 27, KAYU)
+    v.box(26, 33, 36, 36, 12, 25, KAYU_D)
+    tingkap = lambda x0, x1, y0, y1: (v.box(x0, x1, y0, y1, 17, 26, KAYU), v.box(x0 + (x1 > x0 + 2), x1 - (x1 > x0 + 2), y0 + (y1 > y0 + 2), y1 - (y1 > y0 + 2), 18, 25, (92, 70, 66)))
+    for x in (12, 40):
+        tingkap(x, x + 8, 36, 36)
+        tingkap(x, x + 8, 7, 7)
+    for x in (7, 52):
+        tingkap(x, x, 17, 26)
+    for x in (12, 16, 44, 48):  # jejari tingkap
+        v.box(x, x, 36, 36, 18, 25, KAYU_L)
+    # serambi: tiang dan selusur di kiri kanan tangga sahaja
+    for x in (7, 22, 36, 51):
+        v.box(x, x + 1, 43, 44, 12, 25 if x in (7, 51) else 18, KAYU)
+    for x0, x1 in ((7, 23), (36, 52)):
+        v.box(x0, x1, 43, 44, 16, 17, KAYU_L)
+    for i in range(5):
+        v.box(25, 34, 45 + i, 47 + i, 0, 10 - 2 * i, KAYU_L)
+        v.box(25, 34, 47 + i, 47 + i, 0, 9 - 2 * i, KAYU)
+    rr(v, 18.5, 48, 3.4, 3.4, 0, 5, (176, 100, 66), 2)  # tempayan
+    rr(v, 18.5, 48, 2.4, 2.4, 6, 7, (176, 100, 66), 2)
+    rr(v, 18.5, 48, 1.6, 1.6, 7, 7, AIR_D, 2)
+    # tebar layar segi tiga
+    Y = 23
+    for x in (5, 54):
+        m = (abs(v.x - x) <= 1) & (v.z >= 29) & (v.z <= 29 + 18 - abs(v.y - Y))
+        v.put(m, KAYU_L)
+        v.put(m & ((v.y - 23) % 4 == 0), KAYU)
+        v.put(m & (abs(v.y - Y) + abs(v.z - 38) <= 3), EMAS)
+    atap(v, 29.5, Y, 28, 21.5, 27, .98, col, dark, 8, 5)
+    v.save(name, tona=2)
+
+
+def pelita(Vol):
+    v = Vol(20, 12, 28)
+    v.box(10, 15, 3, 8, 0, 3, BATU)
+    v.box(11, 13, 4, 6, 4, 21, KAYU)
+    v.box(3, 13, 4, 6, 19, 20, KAYU)
+    v.box(9, 10, 5, 5, 18, 18, KAYU)
+    rr(v, 4.5, 5, 1.2, 1.2, 18, 19, EMAS_D, 2)
+    rr(v, 4.5, 5, 2.6, 2.6, 17, 17, EMAS_D, 2)
+    rr(v, 4.5, 5, 2.4, 2.4, 12, 16, (255, 236, 150), 2)
+    rr(v, 4.5, 5, 2.8, 2.8, 10, 11, EMAS_D, 2)
+    v.save("pelita", tona=2)
+
+
+def daun(v, seed):
+    # tompok daun muda di permukaan semak
+    rng = np.random.default_rng(seed)
+    n = (rng.random((v.h // 2 + 1, v.l // 2 + 1, v.w // 2 + 1)) < .3).repeat(2, 0).repeat(2, 1).repeat(2, 2)[: v.h, : v.l, : v.w]
+    v.put(n & (v.a[..., :3] == SEMAK).all(-1), DAUN)
+
+
+def bunga(v, pts):
+    for x, y, z in pts:
+        v.ell(x, y, z, 2.3, 2.3, 1.7, RAYA)
+        v.box(x, x, y, y, z + 1, z + 2, EMAS)
+
+
+def tumbuhan(Vol):
+    # pisang + raya + pagar buluh; tiga rangka ayunan hujung daun
+    for f, name in enumerate(("pisang", "pisang1", "pisang2")):
+        v = Vol(46, 46, 36)
+        X = Y = 22.5
+        for z in range(14):
+            rr(v, X, Y, 2.6 - z * .04, 2.6 - z * .04, z, z, (150, 172, 82), 2)
+        ay = (0, 1.6, -1.6)[f]
+        for k, a in enumerate((.35, 1.4, 2.55, 3.7, 4.75, 5.7)):
+            L = 16 if k % 2 else 18
+            dx, dy = np.cos(a), np.sin(a)
+            for t in np.linspace(0, 1, 70):
+                r, z = L * t, 13 + 13 * np.sin(t * 2.35) - 7 * t * t + (k % 2) * 2 + ay * t ** 3
+                w = 3.9 * np.sin(np.pi * min(1, t * .9 + .07)) ** .7
+                px, py = X + dx * r - dy * ay * t ** 3, Y + dy * r + dx * ay * t ** 3
+                along, side = (v.x - px) * dx + (v.y - py) * dy, -(v.x - px) * dy + (v.y - py) * dx
+                belah = (t > .5) & ((np.floor(t * 70) % 11) < 2)  # hujung terbelah
+                m = (abs(along) <= .8) & (abs(side) <= (w * .45 if belah else w)) & (abs(v.z - z + abs(side) * .35) <= .9)
+                v.put(m, DAUN)
+                v.put(m & (abs(side) <= .7), DAUN_L)
+                v.put(m & (abs(side) > 1) & (int(t * 70) % 6 == 0), DAUN_D)
+        for x, y, r, h in ((14, 28, 6, 6), (29, 29, 6.5, 7), (22, 32, 6, 5), (30, 17, 5, 6), (15, 17, 5, 5)):
+            v.ell(x, y, 1, r, r * .9, h, SEMAK)
+        daun(v, 6)
+        bunga(v, ((13, 32, 7), (30, 34, 7), (34, 26, 8)))
+        for x in (8, 17, 27, 36):
+            v.box(x, x + 1, 38, 39, 0, 11, BULUH)
+            v.box(x, x + 1, 38, 39, 7, 7, BULUH_D)
+        for z in (4, 9):
+            v.box(6, 39, 39, 40, z, z + 1, BULUH)
+            for x in (8, 17, 27, 36):
+                v.box(x, x + 1, 40, 40, z, z + 1, BULUH_D)
+        v.save(name, tona=2)
+
+    for name in ("semak", "raya"):  # semak: tanpa bunga, untuk dekat titik mula supaya tanjak pemain menonjol
+        v = Vol(20, 20, 12)
+        for x, y, r, h in ((7, 9, 6, 7), (13, 11, 6, 6), (10, 6, 5, 9)):
+            v.ell(x, y, 1, r, r * .9, h, SEMAK)
+        daun(v, 8)
+        if name == "raya":
+            bunga(v, ((6, 14, 7), (15, 15, 5), (11, 6, 10)))
+        v.save(name, tona=2)
+
+    v = Vol(14, 14, 7)  # rumpun rendah tepi jalan
+    rng = np.random.default_rng(3)
+    for i in range(13):
+        x, y, h = rng.integers(2, 11), rng.integers(2, 11), rng.integers(2, 6)
+        v.box(x, x + 1, y, y, 0, h, SEMAK if i % 3 else DAUN)
+    v.save("rumpun", tona=2)
+
+
+def semua(Vol):
+    watak(Vol)
+    perigi(Vol)
+    rumah(Vol, "house_red", (226, 178, 118), GENTING, GENTING_D)
+    rumah(Vol, "house_blue", (232, 208, 164), BIRU, BIRU_D)
+    pelita(Vol)
+    tumbuhan(Vol)

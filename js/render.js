@@ -1,10 +1,14 @@
-import { SQUASH } from './stacks.js';
+import { SQUASH, LEGACY, lightOf } from './stacks.js';
 
 const PAL = {
   '.': ['#6fae5a', '#79b861', '#66a354'], ',': ['#cfa76c', '#d8b279', '#c49b61'], s: ['#e0cb8e', '#e8d59b', '#d6bf80'],
   '#': ['#8d909c', '#989ba6', '#7f828f'], '~': ['#3f86b8', '#4791c2', '#3a7dae'], '=': ['#9a6840', '#a87448', '#85573a'],
   g: ['#5c8f5e', '#68a068', '#4f7f56'], d: ['#94795a', '#a08464', '#836a50'], w: ['#357381', '#3d7f8b', '#2f6875'], p: ['#857a72', '#93887d', '#766b66'],
 };
+// siang di Kampung: [asas, terang, bayang]
+const SIANG = { ...PAL, '.': ['#85ad48', '#96b94e', '#749c41'], ',': ['#e6ad68', '#f3bd79', '#d49b58'], s: ['#efd08c', '#f8de9f', '#ddbb78'],
+  '#': ['#a3958a', '#b5a698', '#877c78'], '~': ['#20878a', '#2a9594', '#1b757a'], '=': ['#91512d', '#a9643a', '#70402a'] };
+const GERAK = { well: ['well', 'well1', 'well2'], pisang: ['pisang', 'pisang1', 'pisang2'] };
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const turnOf = (f) => Math.atan2(-f[0], f[1]); // sprite menghadap +y
 
@@ -20,7 +24,7 @@ export class Renderer {
 
   setMap(map) {
     this.map = map; this.parts = []; this.texts = []; this.rings = [];
-    if (!this.grounds.has(map)) this.grounds.set(map, this.paintGround());
+    if (!this.grounds.has(map)) this.grounds.set(map, map.siang ? this.paintDay() : this.paintGround());
     this.ground = this.grounds.get(map);
   }
 
@@ -60,9 +64,42 @@ export class Renderer {
     return c;
   }
 
+  // tanah siang: kelompok warna besar, tepi jalan lembut, rumput jarang
+  paintDay() {
+    const { ground, tile: T } = this.map, n = ground.length, S = n * T, c = document.createElement('canvas');
+    c.width = c.height = S;
+    const g = c.getContext('2d'), at = (x, y) => ground[Math.min(n - 1, Math.max(0, y))][Math.min(n - 1, Math.max(0, x))];
+    const smooth = (x, y, k) => { const X = Math.floor(x / k), Y = Math.floor(y / k), e = (t) => t * t * (3 - 2 * t), u = e(x / k - X), v = e(y / k - Y); return (hash(X, Y) * (1 - u) + hash(X + 1, Y) * u) * (1 - v) + (hash(X, Y + 1) * (1 - u) + hash(X + 1, Y + 1) * u) * v; };
+    const kind = new Array(S * S / 4), H = S / 2;
+    for (let y = 0; y < H; y++) for (let x = 0; x < H; x++) {
+      let k = at(Math.floor(x * 2 / T), Math.floor(y * 2 / T));
+      if (k !== '=' && k !== '#') { const w = at(Math.floor((x * 2 + (smooth(x, y, 7) - 0.5) * 15) / T), Math.floor((y * 2 + (smooth(y + 99, x, 7) - 0.5) * 15) / T)); if (w !== '=' && w !== '#') k = w; }
+      kind[y * H + x] = k;
+    }
+    for (let y = 0; y < H; y++) for (let x = 0; x < H; x++) {
+      const k = kind[y * H + x], p = SIANG[k], X = x * 2, Y = y * 2, a = smooth(x + 40, y, 13) * 0.75 + smooth(x, y + 70, 4) * 0.25;
+      const beside = (r, q) => kind[y * H + Math.min(H - 1, x + r)] === q || kind[y * H + Math.max(0, x - r)] === q || kind[Math.min(H - 1, y + r) * H + x] === q || kind[Math.max(0, y - r) * H + x] === q;
+      let col = a > 0.62 ? p[1] : a < 0.36 ? p[2] : p[0];
+      if (k === '#') col = X % T === 0 || Y % T === 0 ? '#655e64' : p[(hash(X >> 4, Y >> 4) * 3) | 0];
+      if (k === '=') col = X % 8 === 0 ? '#512d25' : (X >> 3) % 2 ? p[0] : p[1];
+      if (k === ',' && beside(1, '.')) col = '#bc844c';
+      else if (k === ',' && beside(2, '.') && hash(x, y) < 0.5) col = '#d49b58';
+      if (k === '.' && beside(1, ',')) col = hash(x, y) < 0.4 ? '#658c3c' : p[2];
+      if (k === 's' && beside(1, '~')) col = '#c9a868';
+      if (k === '~' && beside(1, 's')) col = '#7bd9cb';
+      g.fillStyle = col; g.fillRect(X, Y, 2, 2);
+    }
+    for (let i = 0; i < 1500; i++) { // rumput, bunga dan batu kecil
+      const x = Math.floor(hash(i, 1) * H), y = Math.floor(hash(i, 2) * H), k = kind[y * H + x], X = x * 2, Y = y * 2;
+      if (k === '.') { if (i % 14 === 0) { g.fillStyle = i % 4 ? '#fff3d6' : '#ffe481'; g.fillRect(X, Y, 2, 2); } else { g.fillStyle = i % 3 ? '#658c3c' : '#b8ce59'; g.fillRect(X, Y, 2, 3); g.fillRect(X + 3, Y + 1, 2, 2); } }
+      else if (k === ',' && i % 3 === 0) { g.fillStyle = '#ffd28b'; g.fillRect(X, Y, 4, 2); g.fillStyle = '#bc844c'; g.fillRect(X + 1, Y + 2, 3, 1); }
+    }
+    return c;
+  }
+
   project(x, y) {
     const dx = x - this.cam.x, dy = y - this.cam.y, c = Math.cos(this.cam.a), s = Math.sin(this.cam.a);
-    return [this.low.width / 2 + dx * c - dy * s, this.low.height * 0.54 + (dx * s + dy * c) * SQUASH];
+    return [this.low.width / 2 + dx * c - dy * s, this.low.height * 0.56 + (dx * s + dy * c) * SQUASH];
   }
 
   burst(x, y, col, n = 10, z = 6) {
@@ -82,13 +119,13 @@ export class Renderer {
   }
 
   sprites(game) {
-    const list = [], a = this.cam.a, p = game.player, step = Math.floor(p.walk) % 4;
+    const list = [], a = this.cam.a, light = this.map.siang ? lightOf(a) : LEGACY, p = game.player, step = Math.floor(p.walk) % 4;
     const push = (name, o, turn, z = 0, extra) => {
       const [x, y] = this.project(o.x, o.y), st = this.stacks[name], m = st.R + st.h;
       if (x < -m || y < -m || x > this.low.width + m || y > this.low.height + m + st.h) return;
-      list.push({ st, x, y, z, f: st.frame(turn + a), ...extra });
+      list.push({ st, x, y, z, f: st.frame(turn + a, light), o, ...extra });
     };
-    for (const o of game.objects) if (game.active(o)) push(o.type === 'chest' && o.open ? 'chest_open' : o.type, o, o.turn);
+    for (const o of game.objects) if (game.active(o)) push(o.type === 'chest' && o.open ? 'chest_open' : this.pose(o, game.time), o, o.turn, 0, { still: true });
     for (const h of game.herbs) push('teratai', h, 0, Math.round(Math.sin(game.time * 2 + h.x)), { mark: true, markZ: 24 });
     for (const n of game.npcs) push(n.sprite, n, turnOf(n.face), 0, { mark: game.quest?.type === 'talk' && game.quest.target === n.id });
     for (const e of game.enemies) if (!e.dead) push(e.type + (game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
@@ -96,21 +133,43 @@ export class Renderer {
     if (p.dash) for (const k of [3, 2, 1]) push('hero_walk0', { x: p.x - p.dash.dir[0] * k * 9, y: p.y - p.dash.dir[1] * k * 9 }, turnOf(p.face), 0, { alpha: 0.5 - k * 0.12, noShadow: true });
     for (const c of game.pickups) push(c.type, c, game.time * 3, 2 + Math.abs(Math.sin(game.time * 4 + c.x)) * 3 + Math.max(0, 0.35 - c.t) * 30);
     const spin = p.spinT > 0 ? (p.spinT / 0.34) * Math.PI * 4 : 0;
-    const pose = p.attackT > 0 || spin || p.dash?.hit ? 'hero_attack' : p.moving ? ['hero_walk0', 'hero_idle', 'hero_walk1', 'hero_idle'][step] : 'hero_idle';
+    const pose = p.attackT > 0 || spin || p.dash?.hit ? 'hero_attack' : p.moving ? ['hero_walk0', 'hero_idle', 'hero_walk1', 'hero_idle'][step] : game.time % 2 > 1.1 ? 'hero_nafas' : 'hero_idle';
     push(pose, p, turnOf(p.face) - spin, p.moving && step % 2 ? 1 : 0, { hero: true, hide: p.inv > 0 && Math.floor(game.time * 14) % 2 === 0 });
     return list.sort((q, r) => q.y - r.y);
+  }
+
+  // gerak kecil: air perigi (1.6 saat) dan hujung daun pisang (3 hingga 5 saat, fasa berbeza)
+  pose(o, t) {
+    const g = GERAK[o.type];
+    if (!g) return o.type;
+    if (o.type === 'well') return g[Math.floor((t / 1.6) * 3) % 3];
+    const s = Math.sin((t / (3 + hash(o.x, o.y) * 2)) * Math.PI * 2 + hash(o.y, o.x) * 6.3);
+    return g[s > 0.45 ? 1 : s < -0.45 ? 2 : 0];
+  }
+
+  // pudarkan objek di depan hanya bila sebahagian besar hero terlindung
+  uncover(list, dt) {
+    const i = list.findIndex((o) => o.hero);
+    if (i < 0) return;
+    const h = list[i], pts = [], hx = Math.round(h.x), hy = Math.round(h.y), front = list.slice(i + 1).filter((o) => o.still);
+    for (let z = 3; z <= h.f.top - 3; z += 4) for (const x of [-4, 0, 4]) pts.push([hx + x, hy - z]);
+    const hits = front.map((o) => pts.map(([x, y]) => { const X = x - Math.round(o.x) + o.st.R, Y = y - Math.round(o.y) + o.st.base, W = o.st.R * 2; return X >= 0 && X < W && Y >= 0 && o.f.mask[Y * W + X] === 1; }));
+    const full = pts.filter((_, k) => hits.some((q) => q[k])).length >= pts.length * 0.55, fade = (this.fade ||= new Map());
+    front.forEach((o, k) => { if (full && hits[k].some(Boolean) && !fade.has(o.o)) fade.set(o.o, 1); });
+    for (const [o, v] of fade) { const k = front.findIndex((q) => q.o === o), on = full && k >= 0 && hits[k].some(Boolean), n = on ? Math.max(0.4, v - dt * 4) : v + dt * 4; if (n >= 1) fade.delete(o); else fade.set(o, n); }
+    for (const o of list) if (o.still && fade.has(o.o)) o.alpha = fade.get(o.o);
   }
 
   draw(game) {
     const { g, sg, low, shade, cam } = this, W = low.width, H = low.height;
     g.imageSmoothingEnabled = false;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = this.map.mood?.edge || '#2f5e4b'; g.fillRect(0, 0, W, H);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = this.map.mood?.edge || (this.map.siang ? '#416534' : '#2f5e4b'); g.fillRect(0, 0, W, H);
     const c = Math.cos(cam.a), s = Math.sin(cam.a), [ox, oy] = this.project(0, 0);
     g.setTransform(c, s * SQUASH, -s, c * SQUASH, ox, oy); g.drawImage(this.ground, 0, 0);
     g.setTransform(1, 0, 0, 1, 0, 0);
     // kilauan air
     const T = this.map.tile, G = this.map.ground;
-    g.fillStyle = '#9fd4ea';
+    g.fillStyle = this.map.siang ? '#7bd9cb' : '#9fd4ea';
     for (let y = 0; y < G.length; y++) for (let x = 0; x < G.length; x++) if (G[y][x] === '~' || G[y][x] === 'w') {
       const h = hash(x, y), ph = (game.time * 0.35 + h) % 1;
       if (ph > 0.55) continue;
@@ -119,19 +178,22 @@ export class Renderer {
     }
     const list = this.sprites(game);
     sg.clearRect(0, 0, W, H);
-    for (const o of list) if (!o.noShadow) sg.drawImage(o.f.shadow, Math.round(o.x) - o.st.R, Math.round(o.y) - o.st.base);
+    for (const o of list) if (!o.noShadow) sg.drawImage(o.f.shadow, Math.round(o.x) + o.f.sx, Math.round(o.y) + o.f.sy);
     g.globalAlpha = 0.27; g.drawImage(shade, 0, 0); g.globalAlpha = 1;
+    if (this.map.siang) { this.uncover(list, Math.min(0.1, Math.max(0, game.time - (this.seen ?? game.time)))); this.seen = game.time; }
     for (const e of game.enemies) { if (e.slam && !e.dead) this.telegraph(e.slam, game); if (e.charge && !e.dead) this.lane(e, game); }
     for (const q of this.rings) this.circle(q.x, q.y, q.r * (0.35 + 0.65 * q.t), q.col, q.t < 0.5 ? 3 : 2);
     this.slash(game);
     for (const w of game.waves) this.wave(w);
     g.fillStyle = '#1e182866'; for (const s of game.shots) { const [x, y] = this.project(s.x, s.y); g.fillRect(Math.round(x) - 2, Math.round(y), 5, 2); }
     for (const o of list) this.blit(o, game);
+    for (const o of list) if (o.mark) this.mark(o, game);
     const hero = list.find((o) => o.hero); // nampak samar bila terlindung
-    if (hero && !hero.hide) { g.globalAlpha = 0.3; this.blit({ ...hero, mark: false }, game); g.globalAlpha = 1; }
+    if (hero && !hero.hide) { g.globalAlpha = 0.3; this.blit(hero, game); g.globalAlpha = 1; }
     for (const s of game.shots) for (const [k, col, z] of [[7, '#1e1828', 10], [5, '#9be04a', 9], [2, '#eaffb0', 9]]) { const [x, y] = this.project(s.x, s.y); g.fillStyle = col; g.fillRect(Math.round(x) - (k >> 1), Math.round(y) - z - (k >> 1), k, k); }
     for (const e of game.enemies) if (e.rest > 0 && !e.dead) for (let i = 0; i < 3; i++) { const [x, y] = this.project(e.x + e.face[0] * 14, e.y + e.face[1] * 14), a = game.time * 6 + i * 2.1; g.fillStyle = '#ffd34d'; g.fillRect(Math.round(x + Math.cos(a) * 9), Math.round(y - 20 + Math.sin(a) * 3), 3, 3); }
     if (this.map.mood) this.mood(game);
+    if (this.map.siang) for (const o of list) if (o.o.type === 'pelita') this.halo(o);
     for (const p of this.parts) { const [x, y] = this.project(p.x, p.y); g.fillStyle = p.col; g.fillRect(Math.round(x), Math.round(y - p.z), p.s, p.s); }
 
     const o = this.out, k = this.scale, j = this.shake;
@@ -144,7 +206,7 @@ export class Renderer {
 
   blit(o, game) {
     if (o.hide) return;
-    const { g } = this, x = Math.round(o.x) - o.st.R, y = Math.round(o.y - o.z) - o.st.base;
+    const { g } = this, x = Math.round(o.x) + o.f.x, y = Math.round(o.y - o.z) + o.f.y;
     if (o.white) g.filter = 'brightness(2.4)';
     if (o.alpha) g.globalAlpha = o.alpha;
     g.drawImage(o.f.img, x, y);
@@ -152,7 +214,19 @@ export class Renderer {
     if (o.white) g.filter = 'none';
     const X = Math.round(o.x);
     if (o.bar) { const Y = Math.round(o.y) - o.st.h - 9; g.fillStyle = '#1e1828'; g.fillRect(X - 9, Y, 18, 4); g.fillStyle = '#e8505b'; g.fillRect(X - 8, Y + 1, Math.ceil(16 * o.bar), 2); }
-    if (o.mark) { const Y = Math.round(o.y) - (o.markZ || 42) + Math.round(Math.sin(game.time * 4) * 2); g.fillStyle = '#1e1828'; g.fillRect(X - 3, Y - 1, 6, 13); g.fillStyle = '#ffd34d'; g.fillRect(X - 2, Y, 4, 7); g.fillRect(X - 2, Y + 8, 4, 3); }
+  }
+
+  // tanda misi dan barang: dilukis selepas semua objek supaya tak tertutup
+  mark(o, game) {
+    const { g } = this, X = Math.round(o.x);
+    const Y = Math.round(o.y) - (o.markZ || o.f.top + 14) + Math.round(Math.sin(game.time * 2) * 0.6); g.fillStyle = '#302023'; g.fillRect(X - 3, Y - 1, 6, 13); g.fillStyle = '#ebaf2c'; g.fillRect(X - 2, Y, 4, 7); g.fillRect(X - 2, Y + 8, 4, 3); g.fillStyle = '#ffe481'; g.fillRect(X - 2, Y, 2, 6); g.fillRect(X - 2, Y + 8, 2, 2);
+  }
+
+  // cahaya pelita waktu siang: lembut dan tak berkelip
+  halo(o) {
+    if (!this.haloImg) { const c = this.haloImg = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); for (const [r, a] of [[14, 0.1], [9, 0.14], [5, 0.2]]) { x.fillStyle = `rgba(255,228,129,${a})`; x.beginPath(); x.arc(16, 16, r, 0, 7); x.fill(); } }
+    const a = o.o.turn + this.cam.a; // lengan pelita menghala ke -x
+    this.g.drawImage(this.haloImg, Math.round(o.x - Math.cos(a) * 5) - 16, Math.round(o.y - Math.sin(a) * 5 * SQUASH) - 30);
   }
 
   // senja: gelapkan skrin, tinggalkan kolam cahaya di lampu dan hero, kemudian kelip-kelip
