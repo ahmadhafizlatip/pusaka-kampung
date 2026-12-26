@@ -1,0 +1,22 @@
+{
+  "title": "Pusaka Kampung",
+  "npcs": {
+    "tok": { "name": "Tok Penghulu", "sprite": "tok", "lines": ["Kampung kita tenang semula. Terima kasih, anak muda."] },
+    "makkiah": { "name": "Mak Kiah", "sprite": "makkiah", "heal": true, "lines": ["Eh, pucatnya muka! Meh makan kuih dulu.", "Hah, dah segar. Hati-hati kat seberang sungai tu."] },
+    "pakbesi": { "name": "Pak Besi", "sprite": "pakbesi", "shop": true, "lines": ["Pedang tumpul bahaya, tahu? Tengoklah apa yang aku ada."] }
+  },
+  "quest": [
+    { "id": "mula", "type": "talk", "target": "tok", "objective": "Jumpa Tok Penghulu dekat perigi",
+      "lines": ["Syukur kau dah sampai. Kampung ni ada masalah besar.", "Lendir dah penuh kat hutan seberang sungai. Orang tak berani lalu.", "Tolong hapuskan 5 ekor lendir. Ikut jalan ke timur, lalu jambatan."] },
+    { "id": "lendir", "type": "kill", "target": "slime", "count": 5, "objective": "Hapuskan lendir",
+      "reminder": ["Lendir banyak kat hutan sebelah timur. Ikut jalan, lalu jambatan."] },
+    { "id": "lapor", "type": "talk", "target": "tok", "objective": "Balik jumpa Tok Penghulu", "gold": 15,
+      "lines": ["Hebat! Tapi itu cuma anak-anaknya.", "Raja Lendir duduk kat runtuhan batu di utara. Dia jaga peti Keris Pusaka kampung kita.", "Ambil 15 syiling ni. Jumpa Pak Besi dulu, beli kelengkapan.", "Kalau raja tu melompat, tengok bulatan merah kat tanah. Cepat-cepat elak!"] },
+    { "id": "raja", "type": "kill", "target": "boss", "count": 1, "objective": "Kalahkan Raja Lendir di runtuhan utara",
+      "reminder": ["Runtuhan tu di hujung jalan, seberang sungai lepas tu ke utara."] },
+    { "id": "peti", "type": "open", "target": "pusaka", "objective": "Buka peti di runtuhan",
+      "lines": ["Kau jumpa Keris Pusaka!", "Kau genggam hulunya. Terasa hangat."], "item": "keris_pusaka", "reminder": ["Raja dah tumbang? Petinya ada kat runtuhan tu."] },
+    { "id": "pulang", "type": "talk", "target": "tok", "objective": "Bawa keris kepada Tok Penghulu", "gold": 50,
+      "lines": ["Keris Pusaka! Tak sangka aku dapat tengok lagi.", "Dia dah pilih tuan baru. Simpanlah keris tu, pahlawan.", "Tamat. Terima kasih sebab main! Kau masih boleh meneroka."] }
+  ]
+}

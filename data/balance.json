@@ -1,0 +1,13 @@
+{
+  "player": { "hp": 30, "atk": 3, "speed": 78, "reach": 27, "arc": 1.25, "attackTime": 0.24, "cooldown": 0.38, "invuln": 0.9, "radius": 5, "energy": 100, "regen": 24,
+    "dodge": { "cost": 22, "speed": 250, "time": 0.24, "safe": 0.32 } },
+  "level": { "xpBase": 12, "xpStep": 10, "hp": 6, "atk": 1 },
+  "shop": { "base": 10, "step": 10, "atk": 1, "goods": ["kuih", "air_kelapa", "baju_kulit", "kelewang"] },
+  "enemies": {
+    "slime": { "name": "Lendir", "hp": 10, "atk": 4, "speed": 40, "sight": 95, "radius": 7, "xp": 5, "gold": [1, 3], "respawn": 25,
+      "drops": [["kuih", 0.2], ["air_kelapa", 0.12], ["azimat_angin", 0.05]] },
+    "boss": { "name": "Raja Lendir", "hp": 170, "atk": 8, "speed": 52, "sight": 130, "radius": 16, "xp": 40, "gold": [20, 20], "respawn": 0,
+      "drops": [["baju_besi", 1], ["azimat_darah", 1]],
+      "slam": { "atk": 15, "radius": 46, "charge": 0.75, "leap": 0.45, "every": 4.2, "rageEvery": 2.8, "adds": 3 } }
+  }
+}

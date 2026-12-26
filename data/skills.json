@@ -1,0 +1,5 @@
+[
+  { "id": "spin", "name": "Libasan Pusing", "level": 2, "cost": 35, "cooldown": 3, "power": 1.5, "radius": 44 },
+  { "id": "dash", "name": "Tikaman Angin", "level": 3, "cost": 30, "cooldown": 4, "power": 2, "speed": 430, "time": 0.22, "width": 15 },
+  { "id": "wave", "name": "Semangat Keris", "level": 4, "cost": 45, "cooldown": 5, "power": 1.8, "speed": 190, "life": 0.9, "radius": 14 }
+]

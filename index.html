@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pusaka Kampung</title>
+<meta name="description" content="RPG pixel art kecil: lawan lendir dan selamatkan keris pusaka kampung.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" hidden>
+  <div class="panel stats">
+    <div class="row"><b id="level"></b><span id="hptext"></span></div>
+    <div class="bar hp"><i id="hpfill"></i></div>
+    <div class="bar en"><i id="enfill"></i></div>
+    <div class="bar xp"><i id="xpfill"></i></div>
+    <div class="row"><span id="atk"></span><span id="gold" class="gold"></span></div>
+  </div>
+  <div class="panel quest"><b>Quest</b><span id="objective"></span></div>
+  <div class="corner"><button data-key="KeyI" class="small">Beg <span class="k">(I)</span></button><button id="mute" class="small"></button></div>
+  <div id="skills">
+    <button data-key="Digit1" data-skill="spin"><kbd>1</kbd><small></small></button>
+    <button data-key="Digit2" data-skill="dash"><kbd>2</kbd><small></small></button>
+    <button data-key="Digit3" data-skill="wave"><kbd>3</kbd><small></small></button>
+    <button data-key="Digit4" id="potion"><kbd>4</kbd><small id="kuihn"></small></button>
+  </div>
+  <div id="boss" hidden><b>Raja Lendir</b><div class="bar boss"><i id="bossfill"></i></div></div>
+  <div id="prompt" hidden><kbd>E</kbd> <span id="prompttext"></span></div>
+  <div id="touch">
+    <div id="pad"><i></i></div>
+    <div class="btns"><button data-key="KeyQ" aria-label="Pusing kiri">↺</button><button data-key="KeyR" aria-label="Pusing kanan">↻</button><button data-key="KeyE">Cakap</button><button data-key="KeyK" class="dodge">Elak</button><button data-key="Space" class="big">Serang</button></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<div id="dialog" class="panel" hidden>
+  <b id="who"></b><p id="line"></p>
+  <span id="more"><i>E </i>▸</span>
+</div>
+<div id="panel" class="panel" role="dialog" aria-labelledby="ptitle" hidden>
+  <header><b id="ptitle"></b><button id="close" class="small">Tutup</button></header>
+  <p id="pstats"></p>
+  <div id="items"></div>
+</div>
+<main id="title">
+  <h1>Pusaka<br>Kampung</h1>
+  <div id="loading">Memuatkan<div class="bar xp"><i id="loadfill"></i></div></div>
+  <div id="menu" hidden>
+    <button id="continue">Sambung</button><button id="new">Main baru</button>
+    <p class="keys"><kbd>WASD</kbd> gerak <kbd>Space</kbd> serang <kbd>K</kbd> elak <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> skill<br><kbd>E</kbd> cakap <kbd>I</kbd> beg <kbd>Q</kbd><kbd>R</kbd> pusing kamera</p>
+  </div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+const SLOT = { weapon: 'Senjata', armor: 'Baju', charm: 'Azimat' };
+
+function skillIcon(id) {
+  const c = el('canvas'); c.width = c.height = 16; const g = c.getContext('2d'), dot = (x, y, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), 2, 2); };
+  if (id === 'spin') for (let i = 0; i < 30; i++) { const a = i * 0.18; dot(7 + Math.cos(a) * 6, 7 + Math.sin(a) * 6, i > 20 ? '#fff' : i > 10 ? '#9fd4ea' : '#4791c2'); }
+  if (id === 'dash') { for (let i = 0; i < 12; i++) dot(1 + i, 13 - i, i > 8 ? '#fff' : '#ced8e4'); for (let i = 0; i < 5; i++) { dot(i, 7 - i, '#67c1f0'); dot(6 + i, 14 - i, '#67c1f0'); } }
+  if (id === 'wave') for (let i = -8; i <= 8; i++) { const a = i * 0.16; dot(3 + Math.cos(a) * 9, 7 + Math.sin(a) * 7, '#fff6cf'); dot(1 + Math.cos(a) * 7, 7 + Math.sin(a) * 6, '#f08c3c'); }
+  return c;
+}
+
+export class UI {
+  constructor(game, stacks) {
+    Object.assign(this, { game, stacks, dialog: null, panel: null, toastT: 0 });
+    $('dialog').onclick = () => this.next();
+    $('close').onclick = () => this.closePanel();
+    for (const s of game.skills) document.querySelector(`[data-skill="${s.id}"]`).prepend(skillIcon(s.id));
+    $('potion').prepend(this.icon('kuih', 14));
+  }
+
+  get busy() { return !!(this.dialog || this.panel); }
+
+  hud() {
+    const { game } = this, p = game.player, q = game.quest, max = game.maxHp, E = game.bal.player.energy;
+    $('hpfill').style.width = `${(Math.max(0, p.hp) / max) * 100}%`; $('xpfill').style.width = `${(p.xp / game.xpNeed) * 100}%`; $('enfill').style.width = `${(p.energy / E) * 100}%`;
+    set('hptext', `${Math.max(0, p.hp)}/${max}`); set('level', `Tahap ${p.level}`); set('atk', `Serangan ${game.atk}`); set('gold', `${p.gold} syiling`);
+    set('objective', q ? q.objective + (q.count > 1 ? ` (${game.progress}/${q.count})` : '') : 'Quest selesai. Bebas meneroka!');
+    for (const s of game.skills) {
+      const b = document.querySelector(`[data-skill="${s.id}"]`), st = game.skillState(s);
+      if (b.dataset.state !== st) b.dataset.state = st;
+      b.style.setProperty('--cd', `${((p.cds[s.id] || 0) / s.cooldown) * 100}%`);
+      const n = b.querySelector('small'), t = st === 'locked' ? `Tahap ${s.level}` : s.name; if (n.textContent !== t) n.textContent = t;
+    }
+    set('kuihn', `Kuih ${p.bag.kuih || 0}`); $('potion').dataset.state = p.bag.kuih ? 'ok' : 'energy';
+    const t = !this.busy && game.nearby();
+    $('prompt').hidden = !t; if (t) set('prompttext', t.kind === 'chest' ? 'Buka peti' : `Cakap dengan ${t.o.name}`);
+    const boss = game.enemies.find((e) => e.type === 'boss' && !e.dead), near = boss && Math.hypot(boss.x - p.x, boss.y - p.y) < 190;
+    $('boss').hidden = !near; if (near) $('bossfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+  }
+
+  open(d) { this.dialog = { ...d, i: 0 }; d.before?.(); $('dialog').hidden = false; this.show(); }
+  show() { const d = this.dialog; $('who').textContent = d.name; $('line').textContent = d.lines[d.i]; }
+  next() {
+    const d = this.dialog;
+    if (!d) return;
+    if (++d.i < d.lines.length) { this.onTalk?.(); return this.show(); }
+    this.dialog = null; $('dialog').hidden = true; d.after?.();
+  }
+
+  // ---- beg dan kedai ----
+  icon(id, size = 24) {
+    const f = this.stacks[id].frame(0).img, k = el('canvas', 'icon'), x = f.getContext('2d').getImageData(0, 0, f.width, f.height).data;
+    let a = f.width, b = f.height, c = 0, d = 0; // potong ruang kosong
+    for (let i = 3, n = 0; i < x.length; i += 4, n++) if (x[i]) { const X = n % f.width, Y = Math.floor(n / f.width); a = Math.min(a, X); c = Math.max(c, X); b = Math.min(b, Y); d = Math.max(d, Y); }
+    k.width = k.height = size; k.getContext('2d').drawImage(f, a, b, c - a + 1, d - b + 1, Math.round((size - (c - a + 1)) / 2), Math.round((size - (d - b + 1)) / 2), c - a + 1, d - b + 1);
+    return k;
+  }
+
+  effects(it) {
+    const o = [];
+    if (it.atk) o.push(`Serangan +${it.atk}`); if (it.def) o.push(`Pertahanan +${it.def}`); if (it.hp) o.push(`Darah +${it.hp}`);
+    if (it.skill) o.push(`Kuasa skill +${it.skill * 100}%`); if (it.regen) o.push(`Pulih tenaga +${it.regen * 100}%`); if (it.heal) o.push(`Pulih ${it.heal} darah`); if (it.energy) o.push(`Pulih ${it.energy} tenaga`);
+    return o.join(', ');
+  }
+
+  row(icon, title, note, effect, label, onclick, disabled) {
+    const r = el('div', 'item'), t = el('div'), b = el('button', '', label);
+    t.append(el('b', '', title), el('span', 'fx', effect), el('span', 'note', note));
+    b.disabled = !!disabled; b.setAttribute('aria-label', `${label}: ${title}`);
+    b.onclick = () => { const all = this.buttons(), i = all.indexOf(b); onclick(); this.render(); const now = this.buttons(); (now[i] && !now[i].disabled ? now[i] : now.find((x) => !x.disabled))?.focus(); };
+    r.append(icon, t, b); return r;
+  }
+  buttons() { return [...$('items').querySelectorAll('button')]; }
+
+  openPanel(kind) { this.panel = kind; $('panel').hidden = false; $('items').scrollTop = 0; this.render(); this.buttons().find((b) => !b.disabled)?.focus(); }
+  closePanel() { this.panel = null; $('panel').hidden = true; document.activeElement?.blur(); }
+  focusMove(d) { const b = this.buttons().filter((x) => !x.disabled); if (b.length) b[(b.indexOf(document.activeElement) + d + b.length) % b.length].focus(); }
+
+  render() {
+    const { game } = this, p = game.player, out = [];
+    $('ptitle').textContent = this.panel === 'shop' ? 'Kedai Pak Besi' : 'Beg';
+    $('pstats').textContent = `Serangan ${game.atk}   Pertahanan ${game.def}   Darah ${Math.max(0, p.hp)}/${game.maxHp}   ${p.gold} syiling`;
+    if (this.panel === 'shop') {
+      const c = game.shopCost;
+      out.push(this.row(this.icon(p.equip.weapon), 'Asah senjata', 'Kekal walaupun tukar senjata.', `Serangan +${game.bal.shop.atk}`, `${c} syiling`, () => game.buy('asah'), p.gold < c));
+      for (const id of game.bal.shop.goods) {
+        const it = game.items[id], have = it.slot && p.bag[id];
+        out.push(this.row(this.icon(id), it.name + (!it.slot && p.bag[id] ? ` (ada ${p.bag[id]})` : ''), it.desc, this.effects(it), have ? 'Dah ada' : `${it.price} syiling`, () => game.buy(id), have || p.gold < it.price));
+      }
+    } else for (const id of Object.keys(game.items)) if (p.bag[id]) {
+      const it = game.items[id], on = it.slot && p.equip[it.slot] === id;
+      const useless = !it.slot && !((it.heal && p.hp < game.maxHp) || (it.energy && p.energy < game.bal.player.energy));
+      const r = this.row(this.icon(id), it.slot ? it.name : `${it.name} x${p.bag[id]}`, `${it.slot ? `${SLOT[it.slot]}. ` : ''}${it.desc}`, this.effects(it), on ? (it.slot === 'weapon' ? 'Dipakai' : 'Tanggal') : it.slot ? 'Pakai' : 'Guna', () => game.use(id), (on && it.slot === 'weapon') || useless);
+      r.classList.toggle('on', !!on); out.push(r);
+    }
+    $('items').replaceChildren(...out);
+  }
+
+  toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(this.toastT); this.toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+}

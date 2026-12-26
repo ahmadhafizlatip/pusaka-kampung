@@ -1,0 +1,66 @@
+// Bot ujian: main quest dari mula sampai tamat melalui input sebenar.
+// Guna: buka http://127.0.0.1:8123, mula game baru, kemudian: (await import('/tools/bot.js')).run()
+// run({ dodge: false }) main tanpa elak dan skill, untuk ukur kesukaran.
+export function run({ dodge = true, only = null } = {}) {
+  const R = window.__rpg, G = R.game, P = G.player, log = [], dist = (o) => Math.hypot(o.x - P.x, o.y - P.y);
+  let deaths = 0; const emit = G.emit; G.emit = (e, d) => { if (e === 'die') deaths++; emit(e, d); };
+  const cell = (v) => Math.floor(v / 8), key = (a) => a[0] + a[1] * 200;
+  function route(o) {
+    const S = [cell(P.x), cell(P.y)], E = [cell(o.x), cell(o.y)], prev = new Map([[key(S), null]]), q = [S];
+    for (const c of q) {
+      if (Math.hypot(c[0] - E[0], c[1] - E[1]) < 2.6) { const p = []; for (let z = c; z; z = prev.get(key(z))) p.unshift(z); return p; }
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const m = [c[0] + a, c[1] + b];
+        if (prev.has(key(m)) || G.blocked(m[0] * 8 + 4, m[1] * 8 + 4, 5.5)) continue;
+        prev.set(key(m), c); q.push(m);
+      }
+    }
+    return null;
+  }
+  function step(x, y, atk) {
+    const l = Math.hypot(x, y) || 1, a = R.view.cam.a, c = Math.cos(a), s = Math.sin(a);
+    R.input.stick = [(x * c - y * s) / l, (x * s + y * c) / l]; R.input.held = atk; R.tick(1 / 60);
+  }
+  function go(get, near) {
+    let path = null;
+    for (let t = 0; t < 5400; t++) {
+      const o = get(); if (!o || dist(o) < near) return 'ok';
+      if (t % 40 === 0) path = route(o);
+      if (!path) return 'TIADA LALUAN';
+      const i = path.findIndex((p) => Math.hypot(p[0] * 8 + 4 - P.x, p[1] * 8 + 4 - P.y) < 5); if (i >= 0) path = path.slice(i + 1);
+      const n = path[0] ? { x: path[0][0] * 8 + 4, y: path[0][1] * 8 + 4 } : o;
+      step(n.x - P.x, n.y - P.y, G.enemies.some((e) => !e.dead && dist(e) < 34));
+    }
+    return 'TAMAT MASA';
+  }
+  function talk() {
+    R.input.stick = [0, 0]; R.input.held = false; R.input.pressed.add('KeyE'); R.tick(1 / 60);
+    for (let n = 0; R.ui.dialog && n < 9; n++) { R.input.pressed.add('KeyE'); R.tick(1 / 60); }
+  }
+  function hunt(type) {
+    const st = G.stage, r = G.bal.enemies[type].radius;
+    for (let g = 0; g < 15000 && G.stage === st; g++) {
+      const e = G.enemies.filter((x) => x.type === type && !x.dead).sort((a, b) => dist(a) - dist(b))[0];
+      if (!e) { step(0, 0, false); continue; }
+      const d = dist(e), dx = e.x - P.x, dy = e.y - P.y;
+      if (dodge) {
+        if (P.hp < G.maxHp * 0.4) G.use('kuih');
+        const s = e.slam;
+        if (s && dist(s) < s.radius + 8) { if (s.t > 0.6 && !P.dash) R.input.pressed.add('KeyK'); step(P.x - s.x || 1, P.y - s.y, false); continue; }
+        if (d < r + 24) for (const [k, id] of [['Digit3', 'wave'], ['Digit1', 'spin']]) if (G.skillState(G.skills.find((x) => x.id === id)) === 'ok' && P.energy > 60) { R.input.pressed.add(k); break; }
+      }
+      if (d > r + 45) { const v = go(() => (e.dead ? null : e), r + 43); if (v !== 'ok') return v; }
+      else if (P.cool > 0.05 && d < r + 30) step(-dx, -dy, false);
+      else step(dx, dy, d < r + 24);
+    }
+    return G.stage > st ? 'ok' : 'TAMAT MASA';
+  }
+  const rec = (n, v = 'ok') => log.push(`${n}: ${v} | stage ${G.stage} tahap ${P.level} hp ${P.hp}/${G.maxHp} syiling ${P.gold} atk ${G.atk} def ${G.def} t ${Math.round(G.time)}s pengsan ${deaths}`);
+  const npc = (id) => go(() => G.npcs.find((n) => n.id === id), 22);
+  const visit = (id) => { const v = npc(id); talk(); rec(id, v); };
+  if (only) { rec(only, hunt(only)); G.emit = emit; return log.join('\n'); }
+  visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); visit('makkiah'); rec('raja', hunt('boss'));
+  const v = go(() => G.objects.find((o) => o.type === 'chest'), 26); talk(); rec('peti', v); visit('tok');
+  R.input.stick = [0, 0]; G.emit = emit;
+  return log.join('\n');
+}

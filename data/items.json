@@ -1,0 +1,11 @@
+{
+  "parang_lama": { "name": "Parang Lama", "slot": "weapon", "atk": 0, "desc": "Tumpul, tapi setia." },
+  "kelewang": { "name": "Kelewang", "slot": "weapon", "atk": 3, "price": 25, "desc": "Bilah panjang tempaan Pak Besi." },
+  "keris_pusaka": { "name": "Keris Pusaka", "slot": "weapon", "atk": 5, "skill": 0.25, "desc": "Semangat lama masih hidup di dalamnya." },
+  "baju_kulit": { "name": "Baju Kulit", "slot": "armor", "def": 1, "price": 20, "desc": "Ringan dan tahan lasak." },
+  "baju_besi": { "name": "Baju Besi", "slot": "armor", "def": 3, "desc": "Berat, tapi lendir pun gentar." },
+  "azimat_angin": { "name": "Azimat Angin", "slot": "charm", "regen": 0.4, "desc": "Tenaga pulih lebih cepat." },
+  "azimat_darah": { "name": "Azimat Darah", "slot": "charm", "hp": 12, "desc": "Degup jantung jadi lebih kuat." },
+  "kuih": { "name": "Kuih", "heal": 12, "price": 4, "desc": "Buatan Mak Kiah. Manis sikit." },
+  "air_kelapa": { "name": "Air Kelapa", "energy": 60, "price": 5, "desc": "Sejuk dan segar." }
+}
