@@ -455,3 +455,44 @@ def andas(Vol):
         v.box(19 + i, 19 + i, 9.5 - w, 9.5 + w, 12 + (i > 3), 14, BIRU)
     v.box(3, 5, 7, 12, 12, 14, BIRU)  # ekor segi empat
     v.save("anvil", tona=2)
+
+
+# ---- Fasa 2: pinggir kampung, kebun kelapa, sungai dan jambatan ----
+
+def kelapa(Vol):
+    v = Vol(48, 48, 50)
+    c = 23.5
+    for z in range(38):  # batang ramping bersegmen, condong sedikit ke +x
+        b = 4 * (z / 37) ** 2
+        r = 2.6 if z < 3 else 1.7
+        v.put((np.hypot(v.x - c - b, v.y - c) <= r) & (v.z == z), KAYU_D if z % 4 == 3 else KAYU)
+    tx = c + 4
+    for k in range(6):  # pelepah berasingan: atas daun, bawah daun gelap, anak daun bertangga
+        a = k * 2 * np.pi / 6 + .35
+        dx, dy = np.cos(a), np.sin(a)
+        for t in np.linspace(.08, 1, 70):
+            r = 19 * t
+            z = 41 + 5 * np.sin(t * 2.2) - 15 * t * t
+            wid = (2.1 * np.sin(np.pi * min(1, t * .86 + .12)) + .5) * (1 if int(t * 14) % 2 else .55)
+            px, py = tx + dx * r, c + dy * r
+            m = np.hypot(v.x - px, v.y - py) <= wid
+            v.put(m & (np.abs(v.z - round(z)) < .5), DAUN)
+            v.put(m & (np.abs(v.z - round(z) + 1) < .5), SEMAK)
+    for ddx, ddy in ((2.5, 1.5), (-1.5, 2), (0, -2.5), (-2, -1)):  # tandan kelapa padat di bawah mahkota
+        v.ell(tx + ddx - .5, c + ddy, 35, 2, 2, 2, KAYU)
+    v.save("palm", tona=2)
+
+
+def lampu(Vol):
+    # lampu tiang: tiang kayu, teras emas kecil dalam bingkai; beza daripada pelita yang tergantung
+    v = Vol(12, 12, 26)
+    v.box(4, 7, 4, 7, 0, 2, BATU)
+    v.box(5, 6, 5, 6, 3, 18, KAYU)
+    v.box(3, 8, 3, 8, 17, 18, KAYU)
+    for x in (3, 8):
+        for y in (3, 8):
+            v.box(x, x, y, y, 19, 22, KAYU)
+    v.box(4, 7, 4, 7, 19, 22, EMAS)
+    v.box(3, 8, 3, 8, 23, 23, KAYU)
+    v.box(4, 7, 4, 7, 24, 24, KAYU)
+    v.save("lamp", tona=2)

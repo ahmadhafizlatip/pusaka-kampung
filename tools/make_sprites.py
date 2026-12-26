@@ -173,27 +173,6 @@ def house(name, wall, roof, roof_d):
     v.save(name, grain=0.04)
 
 
-def palm():
-    v = Vol(48, 48, 50)
-    c = 23.5
-    for z in range(38):
-        b = 4 * (z / 37) ** 2
-        v.put((np.hypot(v.x - c - b, v.y - c) <= (3.2 if z < 4 else 2.2)) & (v.z == z), WOOD_D if z % 5 == 0 else (168, 126, 84))
-    tx = c + 4
-    for k in range(8):
-        a = k * np.pi / 4 + 0.2
-        for t in np.linspace(0, 1, 60):
-            r = 19 * t
-            z = 40 + 6 * np.sin(t * 2.4) - 11 * t * t
-            wid = 3.1 * np.sin(np.pi * min(1, t * 0.86 + 0.12)) + 0.8
-            px, py = tx + np.cos(a) * r, c + np.sin(a) * r
-            m = (np.hypot(v.x - px, v.y - py) <= wid) & (abs(v.z - z) <= 1)
-            v.put(m, (70, 152, 72) if k % 2 else (98, 180, 78))
-    for dx, dy in ((3, 0), (-3, 1), (0, 3), (0, -3)):
-        v.ell(tx + dx, c + dy, 37, 2.4, 2.4, 2.4, (128, 84, 48))
-    v.save("palm", grain=0.05)
-
-
 def props():
     for name, opened in (("chest", False), ("chest_open", True)):
         v = Vol(20, 18, 18)
@@ -229,13 +208,7 @@ def props():
         v.put((v.a[..., 3] > 0) & (v.x < 6) & (v.y > 8) & (v.z < 9), (88, 134, 82))
         v.save(name, grain=0.06)
 
-    v = Vol(12, 12, 26)
-    v.box(5, 6, 5, 6, 0, 18, WOOD_D)
-    v.box(4, 7, 4, 7, 0, 2, STONE)
-    v.box(3, 8, 3, 8, 17, 18, INK)
-    v.box(4, 7, 4, 7, 19, 22, (255, 212, 104))
-    v.box(3, 8, 3, 8, 23, 24, (178, 62, 58))
-    v.save("lamp", grain=0)
+    ad01.lampu(Vol)
 
     ad01.andas(Vol)
 
@@ -443,7 +416,7 @@ if __name__ == "__main__":
     slime("boss", 18, 21, *P, crown=True)
     slime("boss_squash", 18, 21, *P, crown=True, squash=1)
     ad01.semua(Vol)
-    palm()
+    ad01.kelapa(Vol)  # AD01 fasa 2
     # AD01 fasa 1: dua atau tiga gumpalan daun bertingkat di atas batang bercabang
     ad01.pokok(Vol, "tree", ad01.DAUN, ((-6, 5, 25, 9.5, 5.5), (7, -4, 28, 9, 5.5), (0, 1, 35, 7.5, 5)))
     ad01.pokok(Vol, "tree_dark", ad01.SEMAK, ((-5, 4, 26, 10.5, 6), (6, -4, 33, 9, 6)))
