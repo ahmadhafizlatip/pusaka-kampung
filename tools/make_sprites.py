@@ -37,7 +37,7 @@ class Vol:
     def save(s, name, grain=0.05, seed=1, tona=False):
         if tona:  # gaya AD01: warna rata, tona dipilih semasa dibakar dalam game
             Image.fromarray(np.concatenate(list(s.a), axis=1)).save(OUT / f"{name}.png")
-            META[name] = {"w": s.w, "l": s.l, "h": s.h, "tona": tona}
+            META[name] = {"w": s.w, "l": s.l, "h": s.h, "tona": tona, **({"late": 1} if LATE else {})}
             return
         rng = np.random.default_rng(seed)
         # bintik 2x2x2 supaya tekstur kekal bersih bila berpusing
@@ -194,18 +194,6 @@ def palm():
     v.save("palm", grain=0.05)
 
 
-def tree(name, a, b, d):
-    v = Vol(36, 36, 44)
-    c = 17.5
-    v.cyl(c, c, 3.4, 0, 20, WOOD_D)
-    v.cyl(c, c, 5, 0, 2, WOOD_D)
-    v.ell(c, c, 25, 15, 15, 10, d)
-    v.ell(c - 5, c + 4, 28, 10, 10, 9, a)
-    v.ell(c + 6, c - 3, 29, 10, 10, 9, a)
-    v.ell(c, c, 34, 10.5, 10.5, 8.5, b)
-    v.save(name, grain=0.1, seed=4)
-
-
 def props():
     for name, opened in (("chest", False), ("chest_open", True)):
         v = Vol(20, 18, 18)
@@ -225,24 +213,9 @@ def props():
             v.put(m, GOLD)
         v.save(name, grain=0.03)
 
-    v = Vol(20, 18, 13)
-    v.ell(9.5, 8.5, 1, 9, 7.5, 6, STONE)
-    v.ell(7, 8, 3, 5.5, 5, 5, STONE_L)
-    v.save("rock", grain=0.07)
-
-    v = Vol(18, 18, 12)
-    v.ell(8.5, 8.5, 4, 8, 8, 6.5, (62, 134, 72))
-    v.ell(7, 8, 6, 5.5, 5.5, 5, (94, 168, 80))
-    for x, y, z in ((4, 6, 9), (11, 5, 8), (8, 11, 9), (13, 11, 6), (4, 12, 6)):
-        v.box(x, x + 1, y, y + 1, z, z + 1, (238, 84, 104))
-    v.save("bush", grain=0.09)
-
-    v = Vol(18, 6, 12)
-    for x in (1, 14):
-        v.box(x, x + 2, 1, 4, 0, 11, WOOD_D)
-    v.box(0, 17, 2, 3, 3, 4, WOOD_L)
-    v.box(0, 17, 2, 3, 7, 8, WOOD_L)
-    v.save("fence")
+    ad01.batu(Vol)
+    ad01.belukar(Vol)
+    ad01.pagar(Vol)
 
     for name, h, top in (("pillar", 34, True), ("pillar_broken", 17, False)):
         v = Vol(16, 16, h)
@@ -264,11 +237,7 @@ def props():
     v.box(3, 8, 3, 8, 23, 24, (178, 62, 58))
     v.save("lamp", grain=0)
 
-    v = Vol(26, 20, 20)  # gerai besi: andas di atas tunggul
-    v.cyl(12.5, 9.5, 6, 0, 7, WOOD_D)
-    v.box(8, 17, 7, 12, 8, 10, (84, 88, 104))
-    v.box(4, 21, 6, 13, 11, 14, (116, 122, 140))
-    v.save("anvil", grain=0.03)
+    ad01.andas(Vol)
 
     v = Vol(10, 10, 9)
     v.put((np.hypot(v.x - 4.5, v.z - 4) <= 4) & (abs(v.y - 4.5) <= 1), GOLD)
@@ -411,13 +380,7 @@ def swamp():
     v.cyl(c, c, 1.8, 3, 8, GOLD)
     v.save("teratai", grain=0)
 
-    v = Vol(26, 8, 22)  # papan tanda
-    v.box(11, 14, 2, 4, 0, 21, WOOD_D)
-    v.box(1, 24, 4, 6, 9, 18, WOOD_L)
-    v.box(1, 24, 6, 6, 9, 9, WOOD_D)
-    v.box(5, 20, 5, 6, 15, 16, WOOD_D)
-    v.box(5, 16, 5, 6, 12, 13, WOOD_D)
-    v.save("papan")
+    ad01.papan(Vol)  # papan tanda
 
     v = Vol(44, 18, 26)  # akar penghalang
     rng = np.random.default_rng(9)
@@ -481,8 +444,9 @@ if __name__ == "__main__":
     slime("boss_squash", 18, 21, *P, crown=True, squash=1)
     ad01.semua(Vol)
     palm()
-    tree("tree", (72, 150, 78), (112, 184, 84), (46, 112, 76))
-    tree("tree_dark", (46, 118, 92), (74, 148, 98), (32, 84, 78))
+    # AD01 fasa 1: dua atau tiga gumpalan daun bertingkat di atas batang bercabang
+    ad01.pokok(Vol, "tree", ad01.DAUN, ((-6, 5, 25, 9.5, 5.5), (7, -4, 28, 9, 5.5), (0, 1, 35, 7.5, 5)))
+    ad01.pokok(Vol, "tree_dark", ad01.SEMAK, ((-5, 4, 26, 10.5, 6), (6, -4, 33, 9, 6)))
     props()
     LATE = True
     swamp()
