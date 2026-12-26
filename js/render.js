@@ -3,18 +3,25 @@ import { SQUASH } from './stacks.js';
 const PAL = {
   '.': ['#6fae5a', '#79b861', '#66a354'], ',': ['#cfa76c', '#d8b279', '#c49b61'], s: ['#e0cb8e', '#e8d59b', '#d6bf80'],
   '#': ['#8d909c', '#989ba6', '#7f828f'], '~': ['#3f86b8', '#4791c2', '#3a7dae'], '=': ['#9a6840', '#a87448', '#85573a'],
+  g: ['#5c8f5e', '#68a068', '#4f7f56'], d: ['#94795a', '#a08464', '#836a50'], w: ['#357381', '#3d7f8b', '#2f6875'], p: ['#857a72', '#93887d', '#766b66'],
 };
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const turnOf = (f) => Math.atan2(-f[0], f[1]); // sprite menghadap +y
 
 export class Renderer {
   constructor(canvas, stacks, map) {
-    Object.assign(this, { canvas, stacks, map, cam: { x: 0, y: 0, a: 0 }, shake: 0, parts: [], texts: [], rings: [] });
+    Object.assign(this, { canvas, stacks, map, grounds: new Map(), cam: { x: 0, y: 0, a: 0 }, shake: 0, parts: [], texts: [], rings: [] });
     this.out = canvas.getContext('2d');
     this.low = document.createElement('canvas'); this.g = this.low.getContext('2d');
     this.shade = document.createElement('canvas'); this.sg = this.shade.getContext('2d');
-    this.ground = this.paintGround();
+    this.setMap(map);
     this.resize();
+  }
+
+  setMap(map) {
+    this.map = map; this.parts = []; this.texts = []; this.rings = [];
+    if (!this.grounds.has(map)) this.grounds.set(map, this.paintGround());
+    this.ground = this.grounds.get(map);
   }
 
   resize() {
@@ -38,16 +45,17 @@ export class Renderer {
         if (wob !== '=' && wob !== '#') k = wob;
       }
       const p = PAL[k], patch = hash(x >> 3, y >> 3), h = hash(x + 9, y + 5);
-      let col = h < 0.05 ? p[1] : h > 0.95 ? p[2] : patch > 0.82 && k === '.' ? p[1] : p[0];
+      let col = h < 0.05 ? p[1] : h > 0.95 ? p[2] : patch > 0.82 && (k === '.' || k === 'g') ? p[1] : p[0];
       if (k === '#' && (x % T === 0 || y % T === 0)) col = p[2];
       if (k === '=') col = x % 8 === 0 ? p[2] : (x >> 3) % 2 ? p[0] : p[1];
       g.fillStyle = col; g.fillRect(x, y, 2, 2);
     }
     for (let i = 0; i < 2600; i++) { // rumput dan bunga kecil
       const x = Math.floor(hash(i, 1) * n * T), y = Math.floor(hash(i, 2) * n * T);
-      if (at(Math.floor(x / T), Math.floor(y / T)) !== '.') continue;
+      const k = at(Math.floor(x / T), Math.floor(y / T));
+      if (k !== '.' && k !== 'g') continue;
       if (i % 9 === 0) { g.fillStyle = ['#f6e27a', '#f4f0ea', '#f08ca0'][i % 3 === 0 ? (i / 9) % 3 : 0]; g.fillRect(x, y, 2, 2); }
-      else { g.fillStyle = '#5a9649'; g.fillRect(x, y, 1, 3); g.fillRect(x + 2, y + 1, 1, 2); }
+      else { g.fillStyle = k === 'g' ? '#47754f' : '#5a9649'; g.fillRect(x, y, 1, 3); g.fillRect(x + 2, y + 1, 1, 2); }
     }
     return c;
   }
@@ -80,9 +88,10 @@ export class Renderer {
       if (x < -m || y < -m || x > this.low.width + m || y > this.low.height + m + st.h) return;
       list.push({ st, x, y, z, f: st.frame(turn + a), ...extra });
     };
-    for (const o of game.objects) push(o.type === 'chest' && o.open ? 'chest_open' : o.type, o, o.turn);
+    for (const o of game.objects) if (game.active(o)) push(o.type === 'chest' && o.open ? 'chest_open' : o.type, o, o.turn);
+    for (const h of game.herbs) push('teratai', h, 0, Math.round(Math.sin(game.time * 2 + h.x)), { mark: true, markZ: 24 });
     for (const n of game.npcs) push(n.sprite, n, turnOf(n.face), 0, { mark: game.quest?.type === 'talk' && game.quest.target === n.id });
-    for (const e of game.enemies) if (!e.dead) push(e.type + (e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && e.type !== 'boss' ? e.hp / e.maxHp : 0 });
+    for (const e of game.enemies) if (!e.dead) push(e.type + (game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
     // bayang dodge/tikaman
     if (p.dash) for (const k of [3, 2, 1]) push('hero_walk0', { x: p.x - p.dash.dir[0] * k * 9, y: p.y - p.dash.dir[1] * k * 9 }, turnOf(p.face), 0, { alpha: 0.5 - k * 0.12, noShadow: true });
     for (const c of game.pickups) push(c.type, c, game.time * 3, 2 + Math.abs(Math.sin(game.time * 4 + c.x)) * 3 + Math.max(0, 0.35 - c.t) * 30);
@@ -95,14 +104,14 @@ export class Renderer {
   draw(game) {
     const { g, sg, low, shade, cam } = this, W = low.width, H = low.height;
     g.imageSmoothingEnabled = false;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2f5e4b'; g.fillRect(0, 0, W, H);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = this.map.mood?.edge || '#2f5e4b'; g.fillRect(0, 0, W, H);
     const c = Math.cos(cam.a), s = Math.sin(cam.a), [ox, oy] = this.project(0, 0);
     g.setTransform(c, s * SQUASH, -s, c * SQUASH, ox, oy); g.drawImage(this.ground, 0, 0);
     g.setTransform(1, 0, 0, 1, 0, 0);
     // kilauan air
     const T = this.map.tile, G = this.map.ground;
     g.fillStyle = '#9fd4ea';
-    for (let y = 0; y < G.length; y++) for (let x = 0; x < G.length; x++) if (G[y][x] === '~') {
+    for (let y = 0; y < G.length; y++) for (let x = 0; x < G.length; x++) if (G[y][x] === '~' || G[y][x] === 'w') {
       const h = hash(x, y), ph = (game.time * 0.35 + h) % 1;
       if (ph > 0.55) continue;
       const [X, Y] = this.project((x + 0.3 + hash(y, x) * 0.4) * T, (y + ph) * T);
@@ -112,13 +121,17 @@ export class Renderer {
     sg.clearRect(0, 0, W, H);
     for (const o of list) if (!o.noShadow) sg.drawImage(o.f.shadow, Math.round(o.x) - o.st.R, Math.round(o.y) - o.st.base);
     g.globalAlpha = 0.27; g.drawImage(shade, 0, 0); g.globalAlpha = 1;
-    for (const e of game.enemies) if (e.slam && !e.dead) this.telegraph(e.slam, game);
+    for (const e of game.enemies) { if (e.slam && !e.dead) this.telegraph(e.slam, game); if (e.charge && !e.dead) this.lane(e, game); }
     for (const q of this.rings) this.circle(q.x, q.y, q.r * (0.35 + 0.65 * q.t), q.col, q.t < 0.5 ? 3 : 2);
     this.slash(game);
     for (const w of game.waves) this.wave(w);
+    g.fillStyle = '#1e182866'; for (const s of game.shots) { const [x, y] = this.project(s.x, s.y); g.fillRect(Math.round(x) - 2, Math.round(y), 5, 2); }
     for (const o of list) this.blit(o, game);
     const hero = list.find((o) => o.hero); // nampak samar bila terlindung
     if (hero && !hero.hide) { g.globalAlpha = 0.3; this.blit({ ...hero, mark: false }, game); g.globalAlpha = 1; }
+    for (const s of game.shots) for (const [k, col, z] of [[7, '#1e1828', 10], [5, '#9be04a', 9], [2, '#eaffb0', 9]]) { const [x, y] = this.project(s.x, s.y); g.fillStyle = col; g.fillRect(Math.round(x) - (k >> 1), Math.round(y) - z - (k >> 1), k, k); }
+    for (const e of game.enemies) if (e.rest > 0 && !e.dead) for (let i = 0; i < 3; i++) { const [x, y] = this.project(e.x + e.face[0] * 14, e.y + e.face[1] * 14), a = game.time * 6 + i * 2.1; g.fillStyle = '#ffd34d'; g.fillRect(Math.round(x + Math.cos(a) * 9), Math.round(y - 20 + Math.sin(a) * 3), 3, 3); }
+    if (this.map.mood) this.mood(game);
     for (const p of this.parts) { const [x, y] = this.project(p.x, p.y); g.fillStyle = p.col; g.fillRect(Math.round(x), Math.round(y - p.z), p.s, p.s); }
 
     const o = this.out, k = this.scale, j = this.shake;
@@ -139,7 +152,37 @@ export class Renderer {
     if (o.white) g.filter = 'none';
     const X = Math.round(o.x);
     if (o.bar) { const Y = Math.round(o.y) - o.st.h - 9; g.fillStyle = '#1e1828'; g.fillRect(X - 9, Y, 18, 4); g.fillStyle = '#e8505b'; g.fillRect(X - 8, Y + 1, Math.ceil(16 * o.bar), 2); }
-    if (o.mark) { const Y = Math.round(o.y) - 42 + Math.round(Math.sin(game.time * 4) * 2); g.fillStyle = '#1e1828'; g.fillRect(X - 3, Y - 1, 6, 13); g.fillStyle = '#ffd34d'; g.fillRect(X - 2, Y, 4, 7); g.fillRect(X - 2, Y + 8, 4, 3); }
+    if (o.mark) { const Y = Math.round(o.y) - (o.markZ || 42) + Math.round(Math.sin(game.time * 4) * 2); g.fillStyle = '#1e1828'; g.fillRect(X - 3, Y - 1, 6, 13); g.fillStyle = '#ffd34d'; g.fillRect(X - 2, Y, 4, 7); g.fillRect(X - 2, Y + 8, 4, 3); }
+  }
+
+  // senja: gelapkan skrin, tinggalkan kolam cahaya di lampu dan hero, kemudian kelip-kelip
+  mood(game) {
+    const { sg, shade, g } = this, m = this.map.mood, W = shade.width, H = shade.height, glow = (x, y, r, a) => {
+      if (x < -r || y < -r || x > W + r || y > H + r) return;
+      const q = sg.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, m.light); q.addColorStop(1, m.light + '00');
+      sg.globalAlpha = a; sg.fillStyle = q; sg.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    sg.globalCompositeOperation = 'source-over'; sg.globalAlpha = 1; sg.fillStyle = m.tint; sg.fillRect(0, 0, W, H);
+    sg.globalCompositeOperation = 'lighter';
+    for (const o of game.objects) if (o.type === 'lamp' || o.type.startsWith('house')) { const [x, y] = this.project(o.x, o.y); glow(x, y - 14, o.type === 'lamp' ? 46 + Math.sin(game.time * 5 + o.x) * 2 : 60, 0.75); }
+    const [hx, hy] = this.project(game.player.x, game.player.y); glow(hx, hy - 10, 50, 0.4);
+    sg.globalAlpha = 1; sg.globalCompositeOperation = 'source-over';
+    g.globalCompositeOperation = 'multiply'; g.drawImage(shade, 0, 0); g.globalCompositeOperation = 'source-over';
+    const size = this.map.ground.length * this.map.tile;
+    for (let i = 0; i < m.fireflies; i++) {
+      const t = game.time * 0.25 + i * 7.3, on = Math.sin(game.time * 1.6 + i * 2.4);
+      if (on < -0.2) continue;
+      const [x, y] = this.project(hash(i, 3) * size + Math.sin(t) * 26, hash(i, 4) * size + Math.cos(t * 1.3) * 22), X = Math.round(x), Y = Math.round(y) - 14 - Math.round(Math.sin(t * 2) * 6);
+      g.fillStyle = '#d8ff7030'; g.fillRect(X - 2, Y - 2, 6, 6); g.fillStyle = on > 0.4 ? '#f4ffb8' : '#b8e060'; g.fillRect(X, Y, 2, 2);
+    }
+  }
+
+  lane(e, game) {
+    const { g } = this, c = game.bal.enemies[e.type].charge, s = e.charge, L = Math.max(0, c.length - s.gone) + 18, w = c.width, u = Math.min(1, s.t / s.wind), [dx, dy] = s.dir;
+    const quad = (len) => { g.beginPath(); for (const [a, b] of [[0, -w], [len, -w], [len, w], [0, w]]) g.lineTo(...this.project(e.x + dx * a - dy * b, e.y + dy * a + dx * b)); g.closePath(); };
+    g.fillStyle = '#e8303c'; g.globalAlpha = 0.24; quad(L); g.fill(); g.globalAlpha = 0.42; quad(L * u); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = '#ff5a5f';
+    for (let a = 0; a < L; a += 3) for (const b of [-w, w]) { const [X, Y] = this.project(e.x + dx * a - dy * b, e.y + dy * a + dx * b); g.fillRect(Math.round(X), Math.round(Y), 2, 2); }
   }
 
   circle(x, y, r, col, size = 2) {

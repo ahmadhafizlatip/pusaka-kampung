@@ -66,7 +66,14 @@ scatter(["tree", "tree_dark", "tree"], 44, lambda x, y: x > 30 and not (14 < y <
 scatter(["tree", "palm"], 26, lambda x, y: x < 23 and not village(x, y), 1.1)
 scatter(["bush", "rock"], 50, lambda x, y: True, .7)
 
+# jalan ke Paya Kelip-kelip (ditambah selepas taburan supaya bahagian lain kekal)
+for y in range(38, N):
+    for x in (14, 15): g[y][x] = ","
+objs[:] = [o for o in objs if not (12.6 < o["x"] / T < 17.4 and o["y"] / T > 38 and o["type"] != "fence")]
+add("papan", 17, 44)
+
 data = {
+    "name": "Kampung", "exits": [{"x": 15 * T, "y": 47 * T, "r": 18, "to": "paya", "tx": 24 * T, "ty": 5 * T, "needs": "nek"}],
     "tile": T, "ground": ["".join(r) for r in g], "spawn": {"x": 14 * T, "y": 33.5 * T}, "objects": objs,
     "npcs": [{"id": "tok", "x": 13 * T, "y": 28.6 * T}, {"id": "makkiah", "x": 10.2 * T, "y": 30 * T}, {"id": "pakbesi", "x": 18.4 * T, "y": 31.6 * T}],
     "enemies": [{"type": "slime", "x": round(x * T), "y": round(y * T)} for x, y in ((32, 27), (35, 31), (39, 28), (41, 24), (35, 21), (40, 19), (36, 17), (33, 35), (39, 36), (8, 12), (14, 9), (18, 16))],

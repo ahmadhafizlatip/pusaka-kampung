@@ -33,11 +33,11 @@ export class UI {
       b.style.setProperty('--cd', `${((p.cds[s.id] || 0) / s.cooldown) * 100}%`);
       const n = b.querySelector('small'), t = st === 'locked' ? `Tahap ${s.level}` : s.name; if (n.textContent !== t) n.textContent = t;
     }
-    set('kuihn', `Kuih ${p.bag.kuih || 0}`); $('potion').dataset.state = p.bag.kuih ? 'ok' : 'energy';
+    const heals = game.healCount; set('kuihn', `Pulih ${heals}`); $('potion').dataset.state = heals ? 'ok' : 'energy';
     const t = !this.busy && game.nearby();
-    $('prompt').hidden = !t; if (t) set('prompttext', t.kind === 'chest' ? 'Buka peti' : `Cakap dengan ${t.o.name}`);
-    const boss = game.enemies.find((e) => e.type === 'boss' && !e.dead), near = boss && Math.hypot(boss.x - p.x, boss.y - p.y) < 190;
-    $('boss').hidden = !near; if (near) $('bossfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+    $('prompt').hidden = !t; if (t) set('prompttext', t.kind === 'chest' ? 'Buka peti' : t.kind === 'collect' ? 'Petik teratai' : `Cakap dengan ${t.o.name}`);
+    const boss = game.enemies.find((e) => game.bal.enemies[e.type].boss && !e.dead), near = boss && Math.hypot(boss.x - p.x, boss.y - p.y) < 190;
+    $('boss').hidden = !near; if (near) set('bossname', game.bal.enemies[boss.type].name); if (near) $('bossfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
   }
 
   open(d) { this.dialog = { ...d, i: 0 }; d.before?.(); $('dialog').hidden = false; this.show(); }
@@ -74,18 +74,18 @@ export class UI {
   }
   buttons() { return [...$('items').querySelectorAll('button')]; }
 
-  openPanel(kind) { this.panel = kind; $('panel').hidden = false; $('items').scrollTop = 0; this.render(); this.buttons().find((b) => !b.disabled)?.focus(); }
+  openPanel(kind, npc) { this.panel = kind; this.keeper = npc; $('panel').hidden = false; $('items').scrollTop = 0; this.render(); this.buttons().find((b) => !b.disabled)?.focus(); }
   closePanel() { this.panel = null; $('panel').hidden = true; document.activeElement?.blur(); }
   focusMove(d) { const b = this.buttons().filter((x) => !x.disabled); if (b.length) b[(b.indexOf(document.activeElement) + d + b.length) % b.length].focus(); }
 
   render() {
     const { game } = this, p = game.player, out = [];
-    $('ptitle').textContent = this.panel === 'shop' ? 'Kedai Pak Besi' : 'Beg';
+    $('ptitle').textContent = this.panel === 'shop' ? this.keeper.shop : 'Beg';
     $('pstats').textContent = `Serangan ${game.atk}   Pertahanan ${game.def}   Darah ${Math.max(0, p.hp)}/${game.maxHp}   ${p.gold} syiling`;
     if (this.panel === 'shop') {
       const c = game.shopCost;
-      out.push(this.row(this.icon(p.equip.weapon), 'Asah senjata', 'Kekal walaupun tukar senjata.', `Serangan +${game.bal.shop.atk}`, `${c} syiling`, () => game.buy('asah'), p.gold < c));
-      for (const id of game.bal.shop.goods) {
+      if (this.keeper.asah) out.push(this.row(this.icon(p.equip.weapon), 'Asah senjata', 'Kekal walaupun tukar senjata.', `Serangan +${game.bal.shop.atk}`, `${c} syiling`, () => game.buy('asah'), p.gold < c));
+      for (const id of this.keeper.goods) {
         const it = game.items[id], have = it.slot && p.bag[id];
         out.push(this.row(this.icon(id), it.name + (!it.slot && p.bag[id] ? ` (ada ${p.bag[id]})` : ''), it.desc, this.effects(it), have ? 'Dah ada' : `${it.price} syiling`, () => game.buy(id), have || p.gold < it.price));
       }

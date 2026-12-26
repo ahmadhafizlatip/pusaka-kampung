@@ -11,7 +11,7 @@ Main secara tempatan: `python -m http.server 8123`, kemudian buka http://localho
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan | `data/items.json` |
 | Skill | `data/skills.json` |
-| Peta | `data/map.json` (dijana oleh `tools/make_map.py`) |
+| Peta | `data/map.json`, `data/map_paya.json` (dijana oleh `tools/make_map.py`, `tools/make_map_paya.py`) |
 | Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy) |
 | Peraturan game | `js/game.js` |
 

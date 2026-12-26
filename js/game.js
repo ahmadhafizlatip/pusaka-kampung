@@ -2,43 +2,70 @@
 const SOLID = {
   house_red: { hw: 24, hl: 19 }, house_blue: { hw: 24, hl: 19 }, fence: { hw: 9, hl: 3 }, anvil: { r: 9 },
   palm: { r: 4 }, tree: { r: 5 }, tree_dark: { r: 5 }, rock: { r: 8 }, bush: { r: 6 }, well: { r: 12 },
+  house_attap: { hw: 24, hl: 19 }, sampan: { hw: 10, hl: 25 }, papan: { hw: 11, hl: 3 }, akar: { hw: 20, hl: 7 }, bakau: { r: 8 }, bakau_tua: { r: 8 },
   pillar: { r: 8 }, pillar_broken: { r: 8 }, lamp: { r: 3 }, chest: { r: 8 },
 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class Game {
-  constructor({ map, story, balance, items, skills }, emit = () => {}, rand = Math.random) {
-    Object.assign(this, { map, story, bal: balance, items, skills, emit, rand });
-    this.objects = map.objects.map((o) => ({ ...o, turn: ((o.turn || 0) * Math.PI) / 180, solid: SOLID[o.type] }));
-    this.npcs = map.npcs.map((n) => ({ ...n, ...story.npcs[n.id], face: [0, 1], solid: { r: 6 } }));
+  constructor({ maps, story, balance, items, skills }, emit = () => {}, rand = Math.random) {
+    Object.assign(this, { story, bal: balance, items, skills, emit, rand });
+    this.worlds = {};
+    for (const [id, map] of Object.entries(maps)) this.worlds[id] = {
+      map,
+      objects: map.objects.map((o) => ({ ...o, turn: ((o.turn || 0) * Math.PI) / 180, solid: SOLID[o.type] })),
+      npcs: map.npcs.map((n) => ({ ...n, ...story.npcs[n.id], face: [0, 1], solid: { r: 6 } })),
+    };
     this.reset();
   }
 
+  setWorld(id) {
+    this.mapId = id; Object.assign(this, this.worlds[id]);
+    this.enemies = this.map.enemies.map((e) => this.spawn(e));
+    this.pickups = []; this.waves = []; this.shots = [];
+    this.maybeSpawnBoss();
+  }
+
+  enter(id, x, y) {
+    Object.assign(this.player, { x, y, dash: null, kx: 0, ky: 0 });
+    this.setWorld(id); this.emit('map');
+  }
+
+  stageOf(id) { return this.story.quest.findIndex((q) => q.id === id); }
+  // halangan dengan `until` hilang bila quest itu bermula
+  active(o) { return !o.until || this.stage < this.stageOf(o.until); }
+  get herbs() { return this.quest?.type === 'collect' ? (this.map.collect || []).filter((c) => c.type === this.quest.target && !this.taken.includes(c.id)) : []; }
+
   reset() {
+    this.stage = 0; this.progress = 0; this.taken = []; this.map = this.worlds.kampung.map;
     const p = this.bal.player;
     this.player = { ...this.map.spawn, face: [0, 1], hp: p.hp, maxHp: p.hp, atk: p.atk, level: 1, xp: 0, gold: 0, upgrades: 0,
       energy: p.energy, bag: { parang_lama: 1, kuih: 2 }, equip: { weapon: 'parang_lama', armor: null, charm: null },
       moving: false, walk: 0, attackT: 0, cool: 0, inv: 0, ghost: 0, dash: null, spinT: 0, cds: {}, kx: 0, ky: 0 };
-    this.stage = 0; this.progress = 0; this.time = 0; this.pickups = []; this.waves = [];
-    this.enemies = this.map.enemies.map((e) => this.spawn(e));
-    this.objects.forEach((o) => { if (o.type === 'chest') o.open = false; });
+    this.time = 0;
+    this.syncChests();
+    this.setWorld('kampung');
+  }
+
+  syncChests() {
+    for (const w of Object.values(this.worlds)) for (const o of w.objects)
+      if (o.type === 'chest') o.open = this.stage > this.story.quest.findIndex((q) => q.type === 'open' && q.target === o.id);
   }
 
   save() {
     const { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag, equip } = this.player;
-    return { v: 2, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip } }, stage: this.stage, progress: this.progress };
+    return { v: 2, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip } }, stage: this.stage, progress: this.progress, map: this.mapId, taken: [...this.taken] };
   }
 
   load(s) {
     if (s?.v !== 1 && s?.v !== 2) return false;
     this.reset();
     Object.assign(this.player, s.player);
-    this.stage = s.stage; this.progress = s.progress;
+    this.stage = s.stage; this.progress = s.progress; this.taken = s.taken || [];
     const q = this.story.quest;
     if (s.v === 1 && this.stage > q.findIndex((x) => x.type === 'open')) { this.player.atk -= 2; this.gain('keris_pusaka'); this.use('keris_pusaka'); } // simpanan lama: +2 kini datang dari keris
-    const chest = this.objects.find((o) => o.type === 'chest');
-    chest.open = this.stage > q.findIndex((x) => x.type === 'open');
-    this.maybeSpawnBoss();
+    this.syncChests();
+    this.setWorld(this.worlds[s.map] ? s.map : 'kampung');
     return true;
   }
 
@@ -82,12 +109,20 @@ export class Game {
   spawn(e) {
     const b = this.bal.enemies[e.type];
     return { type: e.type, x: e.x, y: e.y, home: { x: e.x, y: e.y }, hp: b.hp, maxHp: b.hp, face: [0, 1], vx: 0, vy: 0, kx: 0, ky: 0,
-      hop: this.rand() * 1.2, z: 0, hurt: 0, dead: 0, slam: null, slamCd: 2.5 };
+      hop: this.rand() * 1.2, z: 0, hurt: 0, dead: 0, slam: null, slamCd: 2.5, charge: null, chargeCd: 2, rest: 0, raged: false, shootCd: 1 + this.rand() * 1.5, aim: false, walk: 0 };
   }
 
   maybeSpawnBoss() {
-    if (this.quest?.type === 'kill' && this.quest.target === 'boss' && !this.enemies.some((e) => e.type === 'boss'))
+    const type = this.map.boss?.type;
+    if (type && this.quest?.type === 'kill' && this.quest.target === type && !this.enemies.some((e) => e.type === type))
       this.enemies.push(this.spawn(this.map.boss));
+  }
+
+  // beri item quest; pakai terus kalau slot kosong atau senjatanya lebih kuat
+  award(id) {
+    const slot = this.items[id].slot, old = this.items[this.player.equip[slot]];
+    this.gain(id);
+    if (slot && this.player.equip[slot] !== id && (!old || (slot === 'weapon' && (old.atk || 0) < this.items[id].atk))) this.use(id);
   }
 
   advance(n = 1) {
@@ -96,21 +131,21 @@ export class Game {
     this.progress += n;
     if (this.progress < (q.count || 1)) return this.emit('quest');
     if (q.gold) this.player.gold += q.gold;
-    if (q.item) { this.gain(q.item); this.use(q.item); }
+    if (q.item) this.award(q.item);
     this.stage++; this.progress = 0;
     this.maybeSpawnBoss();
     this.emit('quest', { done: true });
   }
 
-  blocked(x, y, r) {
+  blocked(x, y, r, air = false) { // air: peluru boleh lalu atas air
     const t = this.map.tile, g = this.map.ground;
     for (const [dx, dy] of [[-r, 0], [r, 0], [0, -r], [0, r]]) {
       const c = g[Math.floor((y + dy) / t)]?.[Math.floor((x + dx) / t)];
-      if (!c || c === '~') return true;
+      if (!c || (!air && (c === '~' || c === 'w'))) return true;
     }
     for (const list of [this.objects, this.npcs]) for (const o of list) {
       const s = o.solid;
-      if (!s || Math.abs(o.x - x) > 60 || Math.abs(o.y - y) > 60) continue;
+      if (!s || !this.active(o) || Math.abs(o.x - x) > 60 || Math.abs(o.y - y) > 60) continue;
       if (s.r) { if (Math.hypot(o.x - x, o.y - y) < s.r + r) return true; continue; }
       const c = Math.cos(o.turn), n = Math.sin(o.turn), dx = x - o.x, dy = y - o.y;
       const lx = Math.abs(dx * c + dy * n), ly = Math.abs(-dx * n + dy * c);
@@ -120,7 +155,9 @@ export class Game {
   }
 
   move(o, dx, dy, r) {
-    const stuck = this.blocked(o.x, o.y, r); // jangan terperangkap kalau dah bertindih
+    // kalau badan dah tersangkut di tepi, guna badan lebih kecil; bebas bergerak hanya kalau titik tengah pun tersekat
+    if (this.blocked(o.x, o.y, r)) r *= 0.4;
+    const stuck = this.blocked(o.x, o.y, r);
     if (stuck || !this.blocked(o.x + dx, o.y, r)) o.x += dx;
     if (stuck || !this.blocked(o.x, o.y + dy, r)) o.y += dy;
   }
@@ -147,8 +184,11 @@ export class Game {
     p.attackT = Math.max(0, p.attackT - dt); p.cool = Math.max(0, p.cool - dt); p.inv = Math.max(0, p.inv - dt);
     if (input.attack && p.cool <= 0 && !p.dash && p.spinT <= 0) this.attack();
     for (const e of this.enemies) this.updateEnemy(e, dt);
-    this.enemies = this.enemies.filter((e) => !(e.dead && (e.type === 'boss' || e.temp)));
-    this.updateWaves(dt);
+    this.enemies = this.enemies.filter((e) => !(e.dead && (this.bal.enemies[e.type].boss || e.temp)));
+    this.updateWaves(dt); this.updateShots(dt);
+    const home = this.mapId;
+    this.checkExits();
+    if (this.mapId !== home) return;
     for (const c of this.pickups) {
       c.t += dt;
       if (c.t > 0.35 && dist(c, p) < 26) { const d = dist(c, p) || 1, m = Math.min(d, 130 * dt); c.x += ((p.x - c.x) / d) * m; c.y += ((p.y - c.y) / d) * m; }
@@ -161,6 +201,34 @@ export class Game {
     }
     this.pickups = this.pickups.filter((c) => !c.gone && c.t < 40);
   }
+
+  checkExits() {
+    let inside = false;
+    for (const x of this.map.exits || []) if (dist(x, this.player) < x.r) {
+      inside = true;
+      if (!x.needs || this.stage >= this.stageOf(x.needs)) return this.enter(x.to, x.tx, x.ty);
+      if (!this.warned) this.emit('exitLocked');
+    }
+    this.warned = inside;
+  }
+
+  updateShots(dt) {
+    const p = this.player;
+    for (const s of this.shots) {
+      s.x += s.dir[0] * s.speed * dt; s.y += s.dir[1] * s.speed * dt; s.t -= dt;
+      if (this.blocked(s.x, s.y, 2, true)) s.t = 0;
+      else if (dist(s, p) < 8 && p.ghost <= 0 && p.inv <= 0) { s.t = 0; this.hurt(s.atk, s); }
+      if (s.t <= 0) this.emit('splat', s);
+    }
+    this.shots = this.shots.filter((s) => s.t > 0);
+  }
+
+  // ubat paling kecil yang cukup, kalau tiada guna yang paling besar
+  quickHeal() {
+    const miss = this.maxHp - this.player.hp, own = Object.keys(this.player.bag).filter((id) => this.items[id].heal).sort((a, b) => this.items[a].heal - this.items[b].heal);
+    return this.use(own.find((id) => this.items[id].heal >= miss) || own.at(-1));
+  }
+  get healCount() { return Object.entries(this.player.bag).reduce((n, [id, c]) => n + (this.items[id].heal ? c : 0), 0); }
 
   knock(o, dt, r) {
     if (!o.kx && !o.ky) return;
@@ -185,7 +253,8 @@ export class Game {
 
   strike(e, power, from = this.player) {
     const d = dist(e, from) || 1, crit = this.rand() < 0.12;
-    const dmg = Math.round((this.atk + this.rand() * 2) * power * (crit ? 1.8 : 1)), k = e.type === 'boss' ? 50 : 210;
+    const b = this.bal.enemies[e.type], weak = e.rest > 0 ? b.charge.weak : 1; // lebih sakit semasa pening
+    const dmg = Math.round((this.atk + this.rand() * 2) * power * weak * (crit ? 1.8 : 1)), k = b.boss ? 50 : 210;
     e.hp -= dmg; e.hurt = 0.18;
     e.kx = ((e.x - from.x) / d) * k; e.ky = ((e.y - from.y) / d) * k;
     this.emit('hit', { e, dmg, crit });
@@ -254,7 +323,7 @@ export class Game {
 
   kill(e) {
     const b = this.bal.enemies[e.type], p = this.player;
-    e.dead = 0.001; e.kx = e.ky = 0;
+    e.dead = 0.001; e.kx = e.ky = 0; e.slam = e.charge = null;
     const n = b.gold[0] + Math.floor(this.rand() * (b.gold[1] - b.gold[0] + 1));
     for (let i = 0; i < n; i++) this.drop('coin', e);
     for (const [id, chance] of e.temp ? [] : b.drops) {
@@ -287,14 +356,20 @@ export class Game {
       return;
     }
     e.hurt = Math.max(0, e.hurt - dt);
-    this.knock(e, dt, b.radius * 0.7);
+    this.knock(e, dt, b.charge ? 10 : b.radius * 0.7); // mesti sama dengan radius gerakan
     const d = dist(e, p), far = dist(e, e.home);
+    if (b.charge) return this.updateCharger(e, b, d, dt);
+    if (b.shoot && this.updateShooter(e, b, d, dt)) return;
     if (b.slam && this.updateSlam(e, b, d, far, dt)) return;
     e.hop -= dt;
     if (e.hop <= 0) { // lompat sekali, rehat sekejap
       e.hop = 1.0 + this.rand() * 0.25;
       let tx, ty, s = b.speed * 1.7;
-      if (d < b.sight && far < 190) { tx = p.x - e.x; ty = p.y - e.y; }
+      if (d < b.sight && far < 190) {
+        tx = p.x - e.x; ty = p.y - e.y;
+        if (b.shoot && d < 75) { tx = -tx; ty = -ty; } // penembak jaga jarak
+        else if (b.shoot && d < 115) [tx, ty] = [-ty, tx];
+      }
       else if (far > 40) { tx = e.home.x - e.x; ty = e.home.y - e.y; }
       else { const a = this.rand() * 7; tx = Math.cos(a); ty = Math.sin(a); s *= 0.5; }
       const l = Math.hypot(tx, ty) || 1;
@@ -303,7 +378,60 @@ export class Game {
     const air = (e.hop - 0.45) / 0.55; // >0 semasa di udara
     e.z = air > 0 && air < 1 ? Math.sin(air * Math.PI) * (e.type === 'boss' ? 12 : 7) : 0;
     if (air > 0 && air < 1) this.move(e, e.vx * dt, e.vy * dt, b.radius * 0.7);
-    if (d < b.radius + 5 && p.inv <= 0 && p.ghost <= 0) this.hurt(b.atk, e);
+    this.touch(e, b, d);
+  }
+
+  touch(e, b, d) { if (d < b.radius + 5 && this.player.inv <= 0 && this.player.ghost <= 0) this.hurt(b.atk, e); }
+
+  // Katak: berhenti, kembungkan badan, kemudian ludah. Pulangkan true semasa membidik.
+  updateShooter(e, b, d, dt) {
+    const c = b.shoot, p = this.player;
+    if (d > b.sight && !e.aim) return false;
+    e.shootCd -= dt;
+    if (e.shootCd > c.aim || (!e.aim && e.z > 0)) return false;
+    e.aim = true; e.z = 0; e.face = [(p.x - e.x) / (d || 1), (p.y - e.y) / (d || 1)];
+    if (e.shootCd <= 0) {
+      e.aim = false; e.shootCd = c.every; e.hop = 0.5;
+      this.shots.push({ x: e.x + e.face[0] * 9, y: e.y + e.face[1] * 9, dir: [...e.face], speed: c.speed, t: c.life, atk: c.atk });
+      this.emit('spit', e);
+    }
+    this.touch(e, b, d);
+    return true;
+  }
+
+  // Buaya: tanda lorong di tanah, terkam lurus, kemudian pening. Bila mengamuk, terkam dua kali.
+  updateCharger(e, b, d, dt) {
+    if (dist(e, e.home) > 200 || this.blocked(e.x, e.y, 1)) Object.assign(e, { x: e.home.x, y: e.home.y, charge: null, chargeCd: 2 }); // jangan sampai hilang dari sarang
+    const c = b.charge, p = this.player;
+    if (e.rest > 0) { e.rest -= dt; return this.touch(e, b, d); }
+    if (e.hp < e.maxHp / 2 && !e.raged) { e.raged = true; this.emit('rage', e); }
+    const s = e.charge;
+    if (!s) {
+      if (d < b.sight) {
+        const k = 1 - Math.exp(-5 * dt), l = d || 1;
+        let fx = e.face[0] + ((p.x - e.x) / l - e.face[0]) * k, fy = e.face[1] + ((p.y - e.y) / l - e.face[1]) * k;
+        const m = Math.hypot(fx, fy) || 1; e.face = [fx / m, fy / m];
+        if (d > b.radius + 8) { this.move(e, e.face[0] * b.speed * dt, e.face[1] * b.speed * dt, 10); e.walk += dt * 6; }
+        if ((e.chargeCd -= dt) <= 0) this.startCharge(e, c, c.wind, e.raged ? 1 : 0);
+      }
+      return this.touch(e, b, d);
+    }
+    s.t += dt;
+    if (s.t < s.wind) return this.touch(e, b, d);
+    const step = c.speed * dt, x = e.x, y = e.y;
+    this.move(e, s.dir[0] * step, s.dir[1] * step, 10);
+    s.gone += step;
+    if (dist(e, p) < b.radius + c.width * 0.5 && p.ghost <= 0 && p.inv <= 0) this.hurt(c.atk, e);
+    if (s.gone < c.length && Math.hypot(e.x - x, e.y - y) > step * 0.3) return;
+    e.charge = null;
+    if (s.chain) return this.startCharge(e, c, c.chainWind, s.chain - 1);
+    e.rest = c.rest; e.chargeCd = c.every; this.emit('dizzy', e);
+  }
+
+  startCharge(e, c, wind, chain) {
+    const p = this.player, d = dist(e, p) || 1, dir = [(p.x - e.x) / d, (p.y - e.y) / d];
+    e.face = [...dir]; e.charge = { t: 0, wind, dir, chain, gone: 0 };
+    this.emit('charge', e);
   }
 
   // Raja: tanda bulatan di tanah, lompat, hentam. Pulangkan true semasa serangan berjalan.
@@ -342,9 +470,8 @@ export class Game {
     const p = this.player, lost = Math.floor(p.gold / 2);
     p.gold -= lost; p.hp = this.maxHp; p.energy = this.bal.player.energy; p.inv = 2; p.dash = null; p.spinT = 0; p.kx = p.ky = 0;
     Object.assign(p, this.map.spawn, { face: [0, 1] });
-    const boss = this.enemies.find((e) => e.type === 'boss');
-    this.enemies = this.enemies.filter((e) => !e.temp); this.waves = [];
-    if (boss) boss.raged = false;
+    const boss = this.enemies.find((e) => this.bal.enemies[e.type].boss);
+    this.enemies = this.enemies.filter((e) => !e.temp); this.waves = []; this.shots = [];
     if (boss) Object.assign(boss, this.spawn(this.map.boss));
     this.emit('die', { lost });
   }
@@ -355,6 +482,7 @@ export class Game {
     const see = (o, kind) => { const d = dist(o, p); if (d < bd) { bd = d; best = { kind, o }; } };
     this.npcs.forEach((n) => see(n, 'npc'));
     this.objects.forEach((o) => { if (o.type === 'chest' && !o.open) see(o, 'chest'); });
+    this.herbs.forEach((o) => see(o, 'collect'));
     return best;
   }
 
@@ -362,16 +490,17 @@ export class Game {
   interact() {
     const t = this.nearby(), q = this.quest;
     if (!t) return null;
+    if (t.kind === 'collect') { this.taken.push(t.o.id); this.emit('collect', t.o); this.advance(); return null; }
     if (t.kind === 'chest') {
-      if (q?.type !== 'open' || q.target !== t.o.id) return { name: 'Peti', lines: ['Peti ni terkunci oleh kuasa lendir.'] };
-      return { name: 'Peti Pusaka', lines: q.lines, before: () => { t.o.open = true; }, after: () => this.advance() };
+      if (q?.type !== 'open' || q.target !== t.o.id) return { name: 'Peti', lines: ['Peti ni terkunci oleh satu kuasa ganjil.'] };
+      return { name: 'Peti Lama', lines: q.lines, before: () => { t.o.open = true; }, after: () => this.advance() };
     }
     const n = t.o, p = this.player, d = dist(n, p) || 1;
     n.face = [(p.x - n.x) / d, (p.y - n.y) / d]; p.face = [-n.face[0], -n.face[1]];
     if (q?.type === 'talk' && q.target === n.id) return { name: n.name, lines: q.lines, after: () => this.advance() };
-    if (n.heal) return { name: n.name, lines: n.lines, after: () => { p.hp = this.maxHp; p.energy = this.bal.player.energy; this.emit('heal'); } };
-    if (n.shop) return { name: n.name, lines: n.lines, after: () => this.emit('shop') };
-    if (n.id === 'tok' && q?.reminder) return { name: n.name, lines: q.reminder };
-    return { name: n.name, lines: n.lines };
+    const reminder = q?.reminder && (q.guide || 'tok') === n.id ? q.reminder : null;
+    if (n.heal) return { name: n.name, lines: reminder || n.lines, after: () => { p.hp = this.maxHp; p.energy = this.bal.player.energy; this.emit('heal'); } };
+    if (n.shop) return { name: n.name, lines: n.lines, after: () => this.emit('shop', n) };
+    return { name: n.name, lines: reminder || n.lines };
   }
 }

@@ -76,11 +76,14 @@ export class Stack {
 export async function loadStacks(onProgress) {
   const meta = await (await fetch('assets/sprites/sprites.json')).json(), out = {}, names = Object.keys(meta);
   await Promise.all(names.map(async (n) => { const im = new Image(); im.src = `assets/sprites/${n}.png`; await im.decode(); out[n] = new Stack(im, meta[n]); }));
+  const early = names.filter((n) => !meta[n].late), late = names.filter((n) => meta[n].late).flatMap((n) => Array.from({ length: ANGLES }, (_, i) => [n, i]));
   let done = 0, last = performance.now();
-  for (const n of names) for (let i = 0; i < ANGLES; i++) {
+  for (const n of early) for (let i = 0; i < ANGLES; i++) {
     out[n].frame((i / ANGLES) * TAU); done++;
-    if (performance.now() - last > 30) { onProgress(done / (names.length * ANGLES)); await new Promise((r) => setTimeout(r)); last = performance.now(); }
+    if (performance.now() - last > 30) { onProgress(done / (early.length * ANGLES)); await new Promise((r) => setTimeout(r)); last = performance.now(); }
   }
   onProgress(1);
-  return out;
+  // baki dibakar sedikit demi sedikit semasa main; frame() tetap bakar serta-merta kalau perlu lebih awal
+  const bakeNext = () => { for (const t = performance.now(); late.length && performance.now() - t < 3;) { const [n, i] = late.shift(); out[n].frame((i / ANGLES) * TAU); } };
+  return { stacks: out, bakeNext };
 }

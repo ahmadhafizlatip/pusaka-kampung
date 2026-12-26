@@ -11,6 +11,7 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parents[1] / "assets" / "sprites"
 META = {}
+LATE = False  # sprite kawasan kedua: dibakar perlahan-lahan semasa main
 
 
 class Vol:
@@ -39,7 +40,7 @@ class Vol:
         ramp = 0.86 + 0.2 * (s.z / max(1, s.h - 1))
         s.a[..., :3] = np.clip(s.a[..., :3] * (ramp * (1 + n * grain))[..., None], 0, 255)
         Image.fromarray(np.concatenate(list(s.a), axis=1)).save(OUT / f"{name}.png")
-        META[name] = {"w": s.w, "l": s.l, "h": s.h}
+        META[name] = {"w": s.w, "l": s.l, "h": s.h, **({"late": 1} if LATE else {})}
 
 
 WOOD, WOOD_D, WOOD_L = (150, 96, 56), (104, 64, 42), (186, 130, 80)
@@ -338,6 +339,156 @@ def items():
     v.save("air_kelapa", grain=0.03)
 
 
+def swamp():
+    M = ((134, 116, 84), (88, 74, 62), (178, 160, 118))
+    slime("lumpur", 9, 11, *M)
+    slime("lumpur_squash", 9, 11, *M, squash=1)
+    human("nek", (120, 168, 120), (70, 96, 92), scarf=(226, 226, 214))
+    human("awang", (232, 190, 92), (72, 84, 116), hair=(52, 40, 38), sash=(168, 62, 58))
+    house("house_attap", (150, 112, 78), (172, 146, 92), (126, 102, 66))
+
+    for name, q in (("katak", 0), ("katak_squash", 1)):
+        v = Vol(22, 22, 14)
+        c, G, D, L = 10.5, (214, 104, 60), (150, 58, 56), (250, 196, 104)
+        for s in (-1, 1):
+            v.ell(c + s * 7, c - 3, 2.5, 3, 5, 3, D)
+            v.box(c + s * 6 - 1, c + s * 6 + 1, 15, 18, 0, 1, D)
+        v.ell(c, c, 4 - q * 0.5, 7.4 + q * 0.5, 8, 5 - q, G)
+        v.ell(c, c + 3, 2.5, 5.5, 5.5, 3, L)
+        for s in (-1, 1):
+            v.ell(c + s * 4, c + 4, 8 - q, 2.6, 2.6, 3, G)
+            v.put((abs(v.x - c - s * 4) <= 1) & (v.y >= c + 5) & (v.z >= 7 - q) & (v.z <= 9 - q) & (v.a[..., 3] > 0), INK)
+        for x, y in ((7, 6), (13, 8), (9, 11)):
+            v.put((abs(v.x - x) <= 1) & (abs(v.y - y) <= 1) & (v.z > 5) & (v.a[..., 3] > 0), D)
+        v.save(name, grain=0.02)
+
+    W, WD, WL = (226, 230, 222), (164, 176, 180), (250, 250, 240)
+    for name, step, jaw in (("buaya", 0, 0), ("buaya_walk", 3, 0), ("buaya_open", 0, 4)):
+        v = Vol(34, 72, 20)
+        c = 16.5
+        for i, y in enumerate((22, 42)):
+            for s in (-1, 1):
+                k = step * s * (1 if i else -1)
+                v.box(c + s * 9 - 2, c + s * 9 + 2, y - 2 + k, y + 3 + k, 0, 4, WD)
+                v.box(c + s * 10 - 2, c + s * 10 + 2, y + 2 + k, y + 5 + k, 0, 1, WD)
+        for y in range(2, 22):  # ekor
+            r = 1.6 + (y - 2) * 0.3
+            v.put((v.y == y) & (abs(v.x - c - np.sin(y * 0.3 + step) * (22 - y) * 0.16) <= r) & (v.z >= 1) & (v.z <= 3 + r), W)
+        v.ell(c, 32, 5, 9, 17, 6.4, W)
+        v.put((v.a[..., 3] > 0) & (v.z <= 2) & (v.y > 18) & (v.y < 48), WL)
+        for y in range(6, 46, 4):  # sisik belakang
+            col = v.a[:, y, 16, 3]
+            top = int(np.nonzero(col)[0].max()) if col.any() else 3
+            for s in (-1, 1):
+                v.box(c + s * 2.5 - 1, c + s * 2.5 + 1, y, y + 1, top - 1, top + 1, WD)
+        v.ell(c, 49, 6, 7.5, 6, 5, W)
+        v.box(12, 21, 50, 67, 2, 4, W)  # rahang bawah
+        v.box(12, 21, 50, 67, 5 + jaw, 7 + jaw, W)
+        if jaw:
+            v.box(13, 20, 49, 65, 5, 5, (214, 78, 92))
+            for y in range(53, 67, 4):
+                for x in (12, 20):
+                    v.box(x, x + 1, y, y + 1, 3 + jaw, 4 + jaw, WL)
+        for s in (-1, 1):
+            v.ell(c + s * 4.5, 50, 10 + jaw / 2, 2.4, 2.8, 2.6, W)
+            v.box(c + s * 5.5 - 1, c + s * 5.5 + 1, 51, 53, 9 + jaw // 2, 11 + jaw // 2, (222, 52, 66))
+            v.box(c + s * 2.5 - .5, c + s * 2.5 + .5, 65, 66, 8 + jaw, 8 + jaw, INK)
+        v.save(name, grain=0.04)
+
+    for name, a, b, seed in (("bakau", (64, 128, 88), (100, 160, 92), 2), ("bakau_tua", (52, 100, 92), (78, 132, 104), 3)):
+        v = Vol(42, 42, 44)
+        c = 20.5
+        for k in range(7):  # akar jangkang
+            t = k * 2 * np.pi / 7 + seed
+            for u in np.linspace(0, 1, 30):
+                r, z = 13 * u, 15 * (1 - u * u)
+                v.put((np.hypot(v.x - c - np.cos(t) * r, v.y - c - np.sin(t) * r) <= 1.5) & (abs(v.z - z) <= 1.2), (116, 84, 66))
+        v.cyl(c, c, 3, 13, 28, WOOD_D)
+        v.ell(c, c, 31, 18, 18, 6, tuple(int(q * 0.72) for q in a))
+        v.ell(c - 7, c + 5, 34, 11, 11, 6, a)
+        v.ell(c + 8, c - 4, 35, 11, 11, 6, a)
+        v.ell(c, c, 38, 11, 11, 5, b)
+        v.save(name, grain=0.1, seed=seed)
+
+    v = Vol(18, 18, 20)  # mensiang
+    rng = np.random.default_rng(5)
+    for i in range(16):
+        x, y, h = rng.integers(2, 15), rng.integers(2, 15), rng.integers(9, 17)
+        v.box(x, x + 1, y, y + 1, 0, h, (120, 158, 84) if i % 2 else (88, 128, 80))
+        if i % 3 == 0:
+            v.box(x, x + 1, y, y + 1, h, h + 3, (134, 82, 54))
+    v.save("mensiang")
+
+    v = Vol(20, 20, 11)  # teratai
+    c = 9.5
+    v.cyl(c, c, 9, 0, 1, (70, 146, 98))
+    for r0, z0, n, col in ((6, 3, 8, (232, 112, 168)), (4, 5, 6, (250, 168, 204))):
+        for k in range(n):
+            t = k * 2 * np.pi / n
+            v.ell(c + np.cos(t) * r0 * 0.7, c + np.sin(t) * r0 * 0.7, z0, 2.4, 2.4, 2.6, col)
+    v.cyl(c, c, 1.8, 3, 8, GOLD)
+    v.save("teratai", grain=0)
+
+    v = Vol(26, 8, 22)  # papan tanda
+    v.box(11, 14, 2, 4, 0, 21, WOOD_D)
+    v.box(1, 24, 4, 6, 9, 18, WOOD_L)
+    v.box(1, 24, 6, 6, 9, 9, WOOD_D)
+    v.box(5, 20, 5, 6, 15, 16, WOOD_D)
+    v.box(5, 16, 5, 6, 12, 13, WOOD_D)
+    v.save("papan")
+
+    v = Vol(44, 18, 26)  # akar penghalang
+    rng = np.random.default_rng(9)
+    for k in range(9):
+        x0, w, h, ph = rng.uniform(4, 40), rng.uniform(4, 11), rng.uniform(12, 23), rng.uniform(5, 12)
+        for u in np.linspace(0, np.pi, 50):
+            v.put(np.sqrt((v.x - x0 - np.cos(u) * w) ** 2 + (v.y - ph - np.sin(u * 2) * 3) ** 2 + (v.z - np.sin(u) * h) ** 2) <= 2.1, (112, 78, 98) if k % 2 else (84, 58, 82))
+    for k in range(12):
+        x, y, z = rng.integers(3, 40), rng.integers(3, 14), rng.integers(4, 20)
+        v.put((abs(v.x - x) <= 1) & (abs(v.y - y) <= 1) & (abs(v.z - z) <= 1) & (v.a[..., 3] > 0), (170, 232, 90))
+    v.save("akar")
+
+    v = Vol(22, 54, 12)  # sampan
+    for y in range(54):
+        t = abs(y - 26.5) / 27
+        w, z = 9.5 * (1 - t ** 3), int(5 * t ** 3)
+        s = (v.y == y) & (abs(v.x - 10.5) <= w)
+        v.put(s & (v.z >= z) & (v.z <= z + 5), WOOD)
+        v.put(s & (v.z == z + 5), WOOD_L)
+        if t < 0.88:
+            v.a[(v.y == y) & (abs(v.x - 10.5) <= w - 2) & (v.z >= z + 2)] = 0
+    for y in (16, 34):
+        v.box(3, 18, y, y + 3, 4, 5, WOOD_L)
+    v.save("sampan")
+
+    v = Vol(20, 20, 4)  # sundang
+    t, side = (v.x - v.y) / 2 ** 0.5, (v.x + v.y - 19) / 2 ** 0.5
+    v.put((abs(side) <= 1.8 + (t + 4) * 0.13) & (t > -4) & (t < 11) & (v.z >= 1) & (v.z <= 2), (226, 232, 220))
+    v.put((side > 0.8 + (t + 4) * 0.13) & (abs(side) <= 1.8 + (t + 4) * 0.13) & (t > -4) & (t < 11) & (v.z == 2), (110, 214, 186))
+    v.put((abs(side) <= 1.5) & (t <= -4) & (t > -11), (70, 108, 100))
+    v.put((abs(side) <= 3.6) & (abs(t + 4) <= 1), GOLD)
+    v.save("sundang_buaya", grain=0)
+    v = Vol(20, 18, 5)
+    v.box(5, 14, 2, 15, 0, 4, W)
+    v.box(1, 18, 2, 7, 0, 3, W)
+    v.box(8, 11, 2, 4, 2, 4, INK)
+    v.put((v.a[..., 3] > 0) & (v.y > 4) & ((v.x // 2 + v.y // 2) % 2 == 0) & (v.z >= 3), (110, 188, 172))
+    v.save("baju_sisik", grain=0)
+    v = Vol(16, 18, 5)
+    r = np.hypot(v.x - 7.5, v.y - 6)
+    v.put((r <= 6.4) & (r >= 4.4) & (v.z <= 1), (84, 118, 84))
+    r = np.hypot(v.x - 7.5, v.y - 12)
+    v.put((r <= 4.6) & (v.z <= 3), WOOD_L)
+    v.put((r <= 2.8) & (v.z <= 4), (226, 255, 120))
+    v.save("azimat_kelip", grain=0)
+    v = Vol(12, 12, 13)
+    v.cyl(5.5, 5.5, 5, 0, 6, (158, 82, 62))
+    v.cyl(5.5, 5.5, 3, 7, 9, (158, 82, 62))
+    v.cyl(5.5, 5.5, 3.6, 10, 11, (146, 206, 110))
+    v.put((np.hypot(v.x - 5.5, v.y - 5.5) <= 5) & (v.z == 3), GOLD)
+    v.save("ubat_akar", grain=0)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     humans()
@@ -353,5 +504,7 @@ if __name__ == "__main__":
     tree("tree", (72, 150, 78), (112, 184, 84), (46, 112, 76))
     tree("tree_dark", (46, 118, 92), (74, 148, 98), (32, 84, 78))
     props()
+    LATE = True
+    swamp()
     (OUT / "sprites.json").write_text(json.dumps(META, indent=1))
     print(len(META), "sprite siap")

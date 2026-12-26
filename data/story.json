@@ -3,7 +3,9 @@
   "npcs": {
     "tok": { "name": "Tok Penghulu", "sprite": "tok", "lines": ["Kampung kita tenang semula. Terima kasih, anak muda."] },
     "makkiah": { "name": "Mak Kiah", "sprite": "makkiah", "heal": true, "lines": ["Eh, pucatnya muka! Meh makan kuih dulu.", "Hah, dah segar. Hati-hati kat seberang sungai tu."] },
-    "pakbesi": { "name": "Pak Besi", "sprite": "pakbesi", "shop": true, "lines": ["Pedang tumpul bahaya, tahu? Tengoklah apa yang aku ada."] }
+    "pakbesi": { "name": "Pak Besi", "sprite": "pakbesi", "shop": "Kedai Pak Besi", "asah": true, "goods": ["kuih", "air_kelapa", "baju_kulit", "kelewang"], "lines": ["Pedang tumpul bahaya, tahu? Tengoklah apa yang aku ada."] },
+    "nek": { "name": "Nek Siti", "sprite": "nek", "heal": true, "lines": ["Duduk dulu, cu. Biar nenek sapu ubat."] },
+    "awang": { "name": "Awang Sampan", "sprite": "awang", "shop": "Sampan Awang", "goods": ["ubat_akar", "kuih", "air_kelapa"], "lines": ["Katak merah tu meludah dari jauh. Elak dulu, baru serbu.", "Nak bekal? Murah je."] }
   },
   "quest": [
     { "id": "mula", "type": "talk", "target": "tok", "objective": "Jumpa Tok Penghulu dekat perigi",
@@ -17,6 +19,18 @@
     { "id": "peti", "type": "open", "target": "pusaka", "objective": "Buka peti di runtuhan",
       "lines": ["Kau jumpa Keris Pusaka!", "Kau genggam hulunya. Terasa hangat."], "item": "keris_pusaka", "reminder": ["Raja dah tumbang? Petinya ada kat runtuhan tu."] },
     { "id": "pulang", "type": "talk", "target": "tok", "objective": "Bawa keris kepada Tok Penghulu", "gold": 50,
-      "lines": ["Keris Pusaka! Tak sangka aku dapat tengok lagi.", "Dia dah pilih tuan baru. Simpanlah keris tu, pahlawan.", "Tamat. Terima kasih sebab main! Kau masih boleh meneroka."] }
+      "lines": ["Keris Pusaka! Tak sangka aku dapat tengok lagi.", "Dia dah pilih tuan baru. Simpanlah keris tu, pahlawan.", "Rehatlah dulu. Nanti jumpa aku balik, ada satu lagi hal."] },
+    { "id": "khabar", "type": "talk", "target": "tok", "objective": "Jumpa Tok Penghulu semula",
+      "lines": ["Air sungai kita dah mula keruh, dan ikan mati.", "Puncanya dari Paya Kelip-kelip di selatan. Nek Siti, bidan paya, minta tolong.", "Ikut jalan ke selatan, lepas pagar. Hati-hati."] },
+    { "id": "nek", "type": "talk", "target": "nek", "objective": "Pergi ke Paya Kelip-kelip di selatan dan jumpa Nek Siti", "guide": "tok", "reminder": ["Paya tu di selatan. Ikut jalan lepas pagar kampung."],
+      "lines": ["Sampai juga kau, cu. Buaya Putih, penunggu paya ni, dah jadi gila.", "Ada sumpahan racun dalam badannya. Akar sihir pula menutup jalan ke sarangnya.", "Carikan nenek 4 kuntum teratai. Tumbuhnya di pulau-pulau kecil sekitar paya."] },
+    { "id": "teratai", "type": "collect", "target": "teratai", "count": 4, "objective": "Petik teratai di paya", "guide": "nek", "reminder": ["Cari pulau kecil di barat, di tengah, di timur dan di tenggara. Ikut titi."] },
+    { "id": "rawat", "type": "talk", "target": "nek", "objective": "Bawa teratai kepada Nek Siti", "item": "azimat_kelip",
+      "lines": ["Cantik! Cukup untuk leraikan akar tu.", "Ambil Azimat Kelip-kelip ni. Bekal untuk kau.", "Buaya tu menerkam lurus. Elak ke tepi, dan serang masa dia pening!"] },
+    { "id": "buaya", "type": "kill", "target": "buaya", "count": 1, "objective": "Tenangkan Buaya Putih di sarangnya, selatan paya", "guide": "nek", "reminder": ["Sarangnya di hujung titi ke selatan. Elak ke tepi bila dia menerkam."] },
+    { "id": "sarang", "type": "open", "target": "sarang", "objective": "Buka peti di sarang buaya", "item": "sundang_buaya", "guide": "nek", "reminder": ["Ada peti lama di sarang tu, cu."],
+      "lines": ["Kau jumpa Sundang Buaya!", "Air di sekeliling kau mula jernih semula."] },
+    { "id": "tamat", "type": "talk", "target": "tok", "objective": "Balik beritahu Tok Penghulu", "gold": 100, "guide": "nek", "reminder": ["Paya dah tenang. Pergilah beritahu Tok Penghulu."],
+      "lines": ["Air sungai dah jernih! Budak-budak dah berani mandi.", "Dua kali kau selamatkan kami. Nama kau akan disebut lama di sini.", "Tamat buat masa ini. Terima kasih sebab main!"] }
   ]
 }

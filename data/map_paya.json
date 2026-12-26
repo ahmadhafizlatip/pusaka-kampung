@@ -1,0 +1,1118 @@
+{
+ "name": "Paya Kelip-kelip",
+ "tile": 16,
+ "ground": [
+  "wwwwwwwwwwwwwwwwwwwwwww==wwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwww==wwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwggggggggggwwwwgggggddggwwwwwwwggggggggggwwww",
+  "wwwwgggggggggggwwwwggggddggggwwwwggggggggggggwww",
+  "wwwgggggggggggggwwwggggddgggggggggggggggggggggww",
+  "wwwggggggggggggggggggggddgggggggggggggggggggggww",
+  "wwwggggggggggggggggggggddgggggggggggggggggggggww",
+  "wwwggggggggggggggggggggddgggggggggggggggggggggww",
+  "wwwggggggggggggggggggggddgggggggggggggggggggggww",
+  "wwwggggggggggggggggggggddgggggggggggggggggwgggww",
+  "wwwggggggggggggggggggggddggggggggggggggggwwwggww",
+  "wwwggggggggggggddddddddddddddddddddggggggwwwwgww",
+  "wwwggggggggggggddddddddddddddddddddggggggwwwwwww",
+  "wwgwggggggggggggggwggggddggggwgggggggggggwwwwwww",
+  "wwgwwwggggwwwwwwwwgggggddgggwwwwwwwgggggggwwwwww",
+  "wwggwwwwwwwwwwwwwwgggggddggwwwwwwwwggggggggwwwww",
+  "wwggwwwwwwwwwwwwwggggggddgwwwwwwwwwggggwwwwwwwww",
+  "wwgggwwwwwwwwwwwwggggggddgwwwwwwwwwgggwwggwwwwww",
+  "wwgggwwwwwwwwwwwwdddddddddd========dd==ddggwwwww",
+  "wwggwwggwwww====ddddddd===d========dd=ddddggwwww",
+  "wwgwwggdd==d====dddggwwddgwwwwwwwwgggwgdddggwgww",
+  "wwgwgggddd=dddgggggggwgddggwwwwwwwgggwwddggwwgww",
+  "wwgwgggddgwggggggggggwgddggwgwwwwgggggw=dgwwggww",
+  "wwgwwggggwwggggggggggwgddggwggggggggggd==wwgggww",
+  "wwwgwwggwwgggggggggggwgddggwggggggggggdddgggggww",
+  "wwwggwwwwggggggggggggwwddgwwggggggggggddggggggww",
+  "wwwwggggggggggggggwgggg==wggggggggggggddggggggww",
+  "wwwwgggggggggggggwwwwgg==ggggggggggggdddggwwwgww",
+  "wwwwwgggggggggggwwwwwww==wwwgggggggggdddwwwwwwww",
+  "wwwwwgggggggggggwwwwwww==wwwwwggggggw==wwwwwwwww",
+  "wwwwwggggggggggwwwwwwppppppwwwwggggwwddwwwwwwwww",
+  "wwwwwwggggggggwwwwwwppppppppwwwwggwwgddgwwwwwwww",
+  "wwwwwwgggggggwwwwwwppppppppppwwwggwggddggwwwwwww",
+  "wwwwwgggggggwwwwwwppppppppppppwwwwwggddggwwwwwww",
+  "wwggggggggwwwwwwwppppppppppppppwwwwwggggwwwwwwww",
+  "wwggggggggwwwwwwwppppppppppppppwwwwwwggwwggwwwww",
+  "wwggggggggwwwwwwwppppppppppppppwwwwgwwwwgggggwww",
+  "wwggggggggwwwwwwwppppppppppppppwwwwgggggggggggww",
+  "wwgggggggggwwwwwwppppppppppppppwwwwgggggggggggww",
+  "wwggggggggggwwwwwppppppppppppppwwwggggggggggggww",
+  "wwgggggggggggggwwwppppppppppppwwwwggggggggggggww",
+  "wwggggggggggggggwwwppppppppppwwwwwggggggggggggww",
+  "wwggggggggggggggwwwwppppppppwwwwwgggggggggggggww",
+  "wwgggggggggggggggwwwwppppppwwwwgggggggggggggggww",
+  "wwwwggggggggggggggwwwwwwwwwwwwggggggggggggggggww",
+  "wwwwwgggggggggggggggwwwwwwwwggggggggggggggggggww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+  "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww"
+ ],
+ "spawn": {
+  "x": 320,
+  "y": 185.6
+ },
+ "mood": {
+  "tint": "#9a9ccb",
+  "light": "#ffd9a0",
+  "edge": "#2d5f69",
+  "fireflies": 70
+ },
+ "exits": [
+  {
+   "x": 384,
+   "y": 25.6,
+   "r": 18,
+   "to": "kampung",
+   "tx": 240,
+   "ty": 696.0
+  }
+ ],
+ "objects": [
+  {
+   "type": "house_attap",
+   "x": 224,
+   "y": 112
+  },
+  {
+   "type": "sampan",
+   "x": 608,
+   "y": 141,
+   "turn": 20
+  },
+  {
+   "type": "papan",
+   "x": 426,
+   "y": 64
+  },
+  {
+   "type": "lamp",
+   "x": 346,
+   "y": 112
+  },
+  {
+   "type": "lamp",
+   "x": 426,
+   "y": 176
+  },
+  {
+   "type": "lamp",
+   "x": 288,
+   "y": 205
+  },
+  {
+   "type": "lamp",
+   "x": 480,
+   "y": 205
+  },
+  {
+   "type": "lamp",
+   "x": 352,
+   "y": 272
+  },
+  {
+   "type": "lamp",
+   "x": 416,
+   "y": 422
+  },
+  {
+   "type": "lamp",
+   "x": 352,
+   "y": 422
+  },
+  {
+   "type": "lamp",
+   "x": 298,
+   "y": 544
+  },
+  {
+   "type": "lamp",
+   "x": 470,
+   "y": 544
+  },
+  {
+   "type": "lamp",
+   "x": 298,
+   "y": 646
+  },
+  {
+   "type": "lamp",
+   "x": 470,
+   "y": 646
+  },
+  {
+   "type": "akar",
+   "x": 384,
+   "y": 454,
+   "until": "buaya"
+  },
+  {
+   "type": "chest",
+   "x": 384,
+   "y": 666,
+   "id": "sarang"
+  },
+  {
+   "type": "bakau",
+   "x": 171,
+   "y": 603,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 600,
+   "y": 20,
+   "turn": 45
+  },
+  {
+   "type": "bakau_tua",
+   "x": 700,
+   "y": 529,
+   "turn": 270
+  },
+  {
+   "type": "bakau_tua",
+   "x": 471,
+   "y": 35,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 712,
+   "y": 27,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 508,
+   "y": 361,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 755,
+   "y": 299,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 62,
+   "y": 458,
+   "turn": 225
+  },
+  {
+   "type": "bakau_tua",
+   "x": 269,
+   "y": 457,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 619,
+   "y": 591,
+   "turn": 90
+  },
+  {
+   "type": "bakau",
+   "x": 314,
+   "y": 750,
+   "turn": 225
+  },
+  {
+   "type": "bakau_tua",
+   "x": 746,
+   "y": 568,
+   "turn": 0
+  },
+  {
+   "type": "bakau_tua",
+   "x": 31,
+   "y": 168,
+   "turn": 90
+  },
+  {
+   "type": "bakau_tua",
+   "x": 670,
+   "y": 460,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 216,
+   "y": 585,
+   "turn": 270
+  },
+  {
+   "type": "bakau",
+   "x": 29,
+   "y": 344,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 659,
+   "y": 500,
+   "turn": 180
+  },
+  {
+   "type": "bakau",
+   "x": 542,
+   "y": 664,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 308,
+   "y": 434,
+   "turn": 180
+  },
+  {
+   "type": "bakau",
+   "x": 731,
+   "y": 463,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 684,
+   "y": 231,
+   "turn": 45
+  },
+  {
+   "type": "bakau_tua",
+   "x": 455,
+   "y": 252,
+   "turn": 180
+  },
+  {
+   "type": "bakau_tua",
+   "x": 620,
+   "y": 741,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 248,
+   "y": 753,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 28,
+   "y": 505,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 141,
+   "y": 401,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 746,
+   "y": 752,
+   "turn": 270
+  },
+  {
+   "type": "bakau",
+   "x": 164,
+   "y": 261,
+   "turn": 180
+  },
+  {
+   "type": "bakau_tua",
+   "x": 71,
+   "y": 31,
+   "turn": 90
+  },
+  {
+   "type": "bakau_tua",
+   "x": 740,
+   "y": 171,
+   "turn": 225
+  },
+  {
+   "type": "bakau",
+   "x": 24,
+   "y": 385,
+   "turn": 270
+  },
+  {
+   "type": "bakau",
+   "x": 189,
+   "y": 15,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 287,
+   "y": 12,
+   "turn": 90
+  },
+  {
+   "type": "bakau_tua",
+   "x": 670,
+   "y": 193,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 750,
+   "y": 502,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 17,
+   "y": 614,
+   "turn": 90
+  },
+  {
+   "type": "bakau_tua",
+   "x": 690,
+   "y": 736,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 757,
+   "y": 425,
+   "turn": 225
+  },
+  {
+   "type": "bakau_tua",
+   "x": 439,
+   "y": 754,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 752,
+   "y": 231,
+   "turn": 135
+  },
+  {
+   "type": "bakau",
+   "x": 30,
+   "y": 696,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 392,
+   "y": 756,
+   "turn": 315
+  },
+  {
+   "type": "bakau_tua",
+   "x": 20,
+   "y": 213,
+   "turn": 180
+  },
+  {
+   "type": "bakau",
+   "x": 77,
+   "y": 253,
+   "turn": 90
+  },
+  {
+   "type": "bakau",
+   "x": 212,
+   "y": 517,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 238,
+   "y": 257,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 660,
+   "y": 262,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 117,
+   "y": 285,
+   "turn": 180
+  },
+  {
+   "type": "bakau",
+   "x": 742,
+   "y": 383,
+   "turn": 90
+  },
+  {
+   "type": "bakau",
+   "x": 507,
+   "y": 230,
+   "turn": 270
+  },
+  {
+   "type": "bakau",
+   "x": 46,
+   "y": 544,
+   "turn": 90
+  },
+  {
+   "type": "bakau_tua",
+   "x": 93,
+   "y": 392,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 550,
+   "y": 11,
+   "turn": 315
+  },
+  {
+   "type": "bakau_tua",
+   "x": 77,
+   "y": 315,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 56,
+   "y": 754,
+   "turn": 0
+  },
+  {
+   "type": "bakau_tua",
+   "x": 512,
+   "y": 753,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 87,
+   "y": 500,
+   "turn": 90
+  },
+  {
+   "type": "bakau",
+   "x": 731,
+   "y": 266,
+   "turn": 90
+  },
+  {
+   "type": "bakau_tua",
+   "x": 587,
+   "y": 564,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 687,
+   "y": 152,
+   "turn": 180
+  },
+  {
+   "type": "bakau_tua",
+   "x": 507,
+   "y": 689,
+   "turn": 225
+  },
+  {
+   "type": "bakau_tua",
+   "x": 480,
+   "y": 406,
+   "turn": 315
+  },
+  {
+   "type": "bakau_tua",
+   "x": 684,
+   "y": 75,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 628,
+   "y": 695,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 697,
+   "y": 607,
+   "turn": 225
+  },
+  {
+   "type": "bakau_tua",
+   "x": 576,
+   "y": 70,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 147,
+   "y": 41,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 131,
+   "y": 471,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 177,
+   "y": 700,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 715,
+   "y": 649,
+   "turn": 0
+  },
+  {
+   "type": "bakau_tua",
+   "x": 209,
+   "y": 405,
+   "turn": 135
+  },
+  {
+   "type": "bakau",
+   "x": 493,
+   "y": 120,
+   "turn": 225
+  },
+  {
+   "type": "bakau",
+   "x": 550,
+   "y": 377,
+   "turn": 270
+  },
+  {
+   "type": "bakau",
+   "x": 298,
+   "y": 246,
+   "turn": 270
+  },
+  {
+   "type": "bakau",
+   "x": 106,
+   "y": 157,
+   "turn": 180
+  },
+  {
+   "type": "bakau_tua",
+   "x": 666,
+   "y": 649,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 159,
+   "y": 557,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 217,
+   "y": 649,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 724,
+   "y": 343,
+   "turn": 315
+  },
+  {
+   "type": "bakau_tua",
+   "x": 103,
+   "y": 433,
+   "turn": 45
+  },
+  {
+   "type": "bakau_tua",
+   "x": 552,
+   "y": 479,
+   "turn": 90
+  },
+  {
+   "type": "bakau_tua",
+   "x": 701,
+   "y": 396,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 554,
+   "y": 432,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 72,
+   "y": 90,
+   "turn": 225
+  },
+  {
+   "type": "bakau",
+   "x": 226,
+   "y": 460,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 252,
+   "y": 693,
+   "turn": 315
+  },
+  {
+   "type": "mensiang",
+   "x": 64,
+   "y": 372,
+   "turn": 180
+  },
+  {
+   "type": "mensiang",
+   "x": 510,
+   "y": 624,
+   "turn": 45
+  },
+  {
+   "type": "mensiang",
+   "x": 196,
+   "y": 274,
+   "turn": 45
+  },
+  {
+   "type": "mensiang",
+   "x": 35,
+   "y": 63,
+   "turn": 270
+  },
+  {
+   "type": "mensiang",
+   "x": 303,
+   "y": 715,
+   "turn": 225
+  },
+  {
+   "type": "mensiang",
+   "x": 87,
+   "y": 737,
+   "turn": 45
+  },
+  {
+   "type": "mensiang",
+   "x": 464,
+   "y": 353,
+   "turn": 225
+  },
+  {
+   "type": "mensiang",
+   "x": 509,
+   "y": 263,
+   "turn": 225
+  },
+  {
+   "type": "mensiang",
+   "x": 302,
+   "y": 72,
+   "turn": 225
+  },
+  {
+   "type": "mensiang",
+   "x": 202,
+   "y": 238,
+   "turn": 135
+  },
+  {
+   "type": "mensiang",
+   "x": 755,
+   "y": 62,
+   "turn": 180
+  },
+  {
+   "type": "mensiang",
+   "x": 744,
+   "y": 127,
+   "turn": 135
+  },
+  {
+   "type": "mensiang",
+   "x": 255,
+   "y": 614,
+   "turn": 180
+  },
+  {
+   "type": "mensiang",
+   "x": 55,
+   "y": 425,
+   "turn": 270
+  },
+  {
+   "type": "mensiang",
+   "x": 547,
+   "y": 755,
+   "turn": 225
+  },
+  {
+   "type": "mensiang",
+   "x": 349,
+   "y": 370,
+   "turn": 135
+  },
+  {
+   "type": "mensiang",
+   "x": 439,
+   "y": 698,
+   "turn": 315
+  },
+  {
+   "type": "mensiang",
+   "x": 109,
+   "y": 752,
+   "turn": 315
+  },
+  {
+   "type": "mensiang",
+   "x": 520,
+   "y": 55,
+   "turn": 180
+  },
+  {
+   "type": "mensiang",
+   "x": 546,
+   "y": 578,
+   "turn": 90
+  },
+  {
+   "type": "mensiang",
+   "x": 26,
+   "y": 304,
+   "turn": 0
+  },
+  {
+   "type": "mensiang",
+   "x": 305,
+   "y": 484,
+   "turn": 270
+  },
+  {
+   "type": "mensiang",
+   "x": 15,
+   "y": 447,
+   "turn": 180
+  },
+  {
+   "type": "mensiang",
+   "x": 246,
+   "y": 16,
+   "turn": 45
+  },
+  {
+   "type": "mensiang",
+   "x": 430,
+   "y": 465,
+   "turn": 270
+  },
+  {
+   "type": "mensiang",
+   "x": 33,
+   "y": 103,
+   "turn": 180
+  },
+  {
+   "type": "mensiang",
+   "x": 642,
+   "y": 558,
+   "turn": 0
+  },
+  {
+   "type": "mensiang",
+   "x": 188,
+   "y": 737,
+   "turn": 45
+  },
+  {
+   "type": "mensiang",
+   "x": 356,
+   "y": 722,
+   "turn": 315
+  },
+  {
+   "type": "mensiang",
+   "x": 636,
+   "y": 20,
+   "turn": 315
+  },
+  {
+   "type": "mensiang",
+   "x": 469,
+   "y": 740,
+   "turn": 315
+  },
+  {
+   "type": "mensiang",
+   "x": 560,
+   "y": 524,
+   "turn": 0
+  },
+  {
+   "type": "mensiang",
+   "x": 434,
+   "y": 361,
+   "turn": 315
+  },
+  {
+   "type": "mensiang",
+   "x": 348,
+   "y": 328,
+   "turn": 90
+  },
+  {
+   "type": "mensiang",
+   "x": 462,
+   "y": 710,
+   "turn": 180
+  },
+  {
+   "type": "mensiang",
+   "x": 56,
+   "y": 209,
+   "turn": 90
+  },
+  {
+   "type": "mensiang",
+   "x": 17,
+   "y": 733,
+   "turn": 0
+  },
+  {
+   "type": "mensiang",
+   "x": 333,
+   "y": 24,
+   "turn": 0
+  },
+  {
+   "type": "mensiang",
+   "x": 159,
+   "y": 368,
+   "turn": 90
+  },
+  {
+   "type": "mensiang",
+   "x": 757,
+   "y": 715,
+   "turn": 45
+  },
+  {
+   "type": "mensiang",
+   "x": 739,
+   "y": 611,
+   "turn": 90
+  },
+  {
+   "type": "mensiang",
+   "x": 539,
+   "y": 253,
+   "turn": 135
+  },
+  {
+   "type": "mensiang",
+   "x": 537,
+   "y": 629,
+   "turn": 0
+  },
+  {
+   "type": "mensiang",
+   "x": 356,
+   "y": 753,
+   "turn": 270
+  },
+  {
+   "type": "mensiang",
+   "x": 582,
+   "y": 751,
+   "turn": 0
+  },
+  {
+   "type": "mensiang",
+   "x": 194,
+   "y": 546,
+   "turn": 270
+  },
+  {
+   "type": "bush",
+   "x": 213,
+   "y": 180,
+   "turn": 270
+  },
+  {
+   "type": "rock",
+   "x": 729,
+   "y": 103,
+   "turn": 0
+  },
+  {
+   "type": "rock",
+   "x": 181,
+   "y": 459,
+   "turn": 315
+  },
+  {
+   "type": "bush",
+   "x": 84,
+   "y": 585,
+   "turn": 45
+  },
+  {
+   "type": "bush",
+   "x": 172,
+   "y": 155,
+   "turn": 0
+  },
+  {
+   "type": "rock",
+   "x": 718,
+   "y": 132,
+   "turn": 90
+  },
+  {
+   "type": "bush",
+   "x": 114,
+   "y": 524,
+   "turn": 45
+  },
+  {
+   "type": "rock",
+   "x": 336,
+   "y": 157,
+   "turn": 45
+  },
+  {
+   "type": "rock",
+   "x": 88,
+   "y": 706,
+   "turn": 270
+  },
+  {
+   "type": "bush",
+   "x": 598,
+   "y": 659,
+   "turn": 0
+  },
+  {
+   "type": "rock",
+   "x": 582,
+   "y": 342,
+   "turn": 90
+  },
+  {
+   "type": "bush",
+   "x": 147,
+   "y": 515,
+   "turn": 135
+  }
+ ],
+ "npcs": [
+  {
+   "id": "nek",
+   "x": 280.0,
+   "y": 169.6
+  },
+  {
+   "id": "awang",
+   "x": 528,
+   "y": 160
+  }
+ ],
+ "collect": [
+  {
+   "id": "teratai0",
+   "type": "teratai",
+   "x": 112,
+   "y": 352
+  },
+  {
+   "id": "teratai1",
+   "type": "teratai",
+   "x": 656,
+   "y": 320
+  },
+  {
+   "id": "teratai2",
+   "type": "teratai",
+   "x": 392,
+   "y": 368
+  },
+  {
+   "id": "teratai3",
+   "type": "teratai",
+   "x": 608,
+   "y": 528
+  }
+ ],
+ "enemies": [
+  {
+   "type": "katak",
+   "x": 144,
+   "y": 326
+  },
+  {
+   "type": "lumpur",
+   "x": 208,
+   "y": 320
+  },
+  {
+   "type": "katak",
+   "x": 634,
+   "y": 352
+  },
+  {
+   "type": "lumpur",
+   "x": 544,
+   "y": 304
+  },
+  {
+   "type": "lumpur",
+   "x": 480,
+   "y": 298
+  },
+  {
+   "type": "katak",
+   "x": 416,
+   "y": 346
+  },
+  {
+   "type": "lumpur",
+   "x": 384,
+   "y": 320
+  },
+  {
+   "type": "katak",
+   "x": 630,
+   "y": 502
+  },
+  {
+   "type": "lumpur",
+   "x": 618,
+   "y": 432
+  },
+  {
+   "type": "lumpur",
+   "x": 272,
+   "y": 310
+  }
+ ],
+ "boss": {
+  "type": "buaya",
+  "x": 384,
+  "y": 608
+ }
+}

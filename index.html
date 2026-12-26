@@ -10,6 +10,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="fade"></div>
 <div id="hud" hidden>
   <div class="panel stats">
     <div class="row"><b id="level"></b><span id="hptext"></span></div>
@@ -26,7 +27,7 @@
     <button data-key="Digit3" data-skill="wave"><kbd>3</kbd><small></small></button>
     <button data-key="Digit4" id="potion"><kbd>4</kbd><small id="kuihn"></small></button>
   </div>
-  <div id="boss" hidden><b>Raja Lendir</b><div class="bar boss"><i id="bossfill"></i></div></div>
+  <div id="boss" hidden><b id="bossname"></b><div class="bar boss"><i id="bossfill"></i></div></div>
   <div id="prompt" hidden><kbd>E</kbd> <span id="prompttext"></span></div>
   <div id="touch">
     <div id="pad"><i></i></div>

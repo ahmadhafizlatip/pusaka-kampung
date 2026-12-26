@@ -6,6 +6,10 @@
   "baju_besi": { "name": "Baju Besi", "slot": "armor", "def": 3, "desc": "Berat, tapi lendir pun gentar." },
   "azimat_angin": { "name": "Azimat Angin", "slot": "charm", "regen": 0.4, "desc": "Tenaga pulih lebih cepat." },
   "azimat_darah": { "name": "Azimat Darah", "slot": "charm", "hp": 12, "desc": "Degup jantung jadi lebih kuat." },
+  "sundang_buaya": { "name": "Sundang Buaya", "slot": "weapon", "atk": 9, "skill": 0.35, "desc": "Ditempa dari taring penunggu paya." },
+  "baju_sisik": { "name": "Baju Sisik Putih", "slot": "armor", "def": 5, "desc": "Sisik buaya putih. Sejuk dan keras." },
+  "azimat_kelip": { "name": "Azimat Kelip-kelip", "slot": "charm", "hp": 15, "regen": 0.3, "desc": "Cahaya kecil yang tak pernah padam." },
   "kuih": { "name": "Kuih", "heal": 12, "price": 4, "desc": "Buatan Mak Kiah. Manis sikit." },
-  "air_kelapa": { "name": "Air Kelapa", "energy": 60, "price": 5, "desc": "Sejuk dan segar." }
+  "air_kelapa": { "name": "Air Kelapa", "energy": 60, "price": 5, "desc": "Sejuk dan segar." },
+  "ubat_akar": { "name": "Ubat Akar", "heal": 30, "price": 12, "desc": "Pahit gila, tapi berkesan." }
 }

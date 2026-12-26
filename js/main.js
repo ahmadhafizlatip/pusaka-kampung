@@ -10,8 +10,8 @@ const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) 
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storan disekat */ } } };
 
 async function boot() {
-  const [map, story, balance, items, skills, stacks] = await Promise.all([json('map'), json('story'), json('balance'), json('items'), json('skills'), loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; })]);
-  const game = new Game({ map, story, balance, items, skills }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, map), input = new Input(), ui = new UI(game, stacks);
+  const [kampung, paya, story, balance, items, skills, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; })]);
+  const game = new Game({ maps: { kampung, paya }, story, balance, items, skills }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks);
   let playing = false, target = 0, saveT = 0;
   const persist = () => store.set(game.save());
 
@@ -20,22 +20,32 @@ async function boot() {
     if (['swing', 'hurt', 'pickup', 'heal', 'level', 'kill', 'hit', 'dodge', 'charge', 'slam'].includes(ev)) play(ev);
     if (ev === 'hit') { view.text(d.e.x, d.e.y, `${d.dmg}${d.crit ? '!' : ''}`, d.crit ? '#ffd34d' : '#ffffff'); view.shake = Math.max(view.shake, d.crit ? 3 : 1.5); }
     if (ev === 'hurt') { view.text(p.x, p.y, `-${d.dmg}`, '#ff6b74', 32); view.shake = 4; }
-    if (ev === 'kill') view.burst(d.x, d.y, d.type === 'boss' ? '#a860d6' : '#54c878', d.type === 'boss' ? 50 : 14);
+    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); }
     if (ev === 'level') { view.text(p.x, p.y, 'NAIK TAHAP!', '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 20); if (d) ui.toast(`Skill baru: ${d.name} (kekunci ${skills.indexOf(d) + 1})`); }
     if (ev === 'heal') { view.text(p.x, p.y, 'HP penuh', '#8ff0a0', 32); persist(); }
     if (ev === 'dodge') view.burst(p.x, p.y, '#e0cb8e', 5, 1);
     if (ev === 'skill') { play(d.id); if (d.id === 'spin') { view.ring(p.x, p.y, d.radius, '#cfe6f2'); view.ring(p.x, p.y, d.radius - 7, '#ffffff', 0.28); } }
     if (ev === 'slam') { view.shake = 7; view.ring(d.x, d.y, balance.enemies.boss.slam.radius, '#e0c4f4', 0.4); view.burst(d.x, d.y, '#8d909c', 26, 2); }
-    if (ev === 'rage') ui.toast('Raja Lendir mengamuk!');
+    if (ev === 'rage') ui.toast(`${balance.enemies[d.type].name} mengamuk!`);
+    if (ev === 'dizzy') { play('slam'); view.shake = 5; view.burst(d.x, d.y, '#857a72', 16, 2); view.text(d.x, d.y, 'Pening!', '#ffd34d', 30); }
+    if (ev === 'spit') play('spit');
+    if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
+    if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#faa8cc', 14); ui.toast('Dapat teratai'); }
+    if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');
+    if (ev === 'map') { scene(); play('talk'); ui.toast(game.map.name); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
     if (ev === 'locked') { play('no'); ui.toast(`${d.name} dibuka pada tahap ${d.level}`); }
     if (ev === 'pickup' && d.type !== 'coin') ui.toast(`Dapat ${items[d.type].name}${items[d.type].slot ? '. Tekan I untuk pakai' : ''}`);
     if (ev === 'use') { play('heal'); view.text(p.x, p.y, d.heal ? `+${d.heal}` : 'Segar!', '#8ff0a0', 32); }
     if (ev === 'equip') { play('talk'); persist(); }
     if (ev === 'buy') { play('quest'); persist(); }
-    if (ev === 'shop') ui.openPanel('shop');
+    if (ev === 'shop') ui.openPanel('shop', d);
     if (ev === 'quest') { if (d?.done) { play('quest'); ui.toast(game.quest ? 'Quest dikemas kini' : 'Kau pahlawan kampung!'); } persist(); }
     if (ev === 'die') { ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
+  }
+  function scene() { // tukar peta: kamera terus ke hero, skrin pudar masuk
+    view.setMap(game.map); view.cam.x = game.player.x; view.cam.y = game.player.y;
+    $('fade').getAnimations().forEach((a) => a.cancel()); $('fade').animate([{ opacity: 1 }, { opacity: 0 }], 500);
   }
   ui.onTalk = () => play('talk');
 
@@ -53,7 +63,7 @@ async function boot() {
       } else if (input.hit('KeyI')) {
         game.player.moving = false; ui.openPanel('bag');
       } else {
-        if (input.hit('Digit4') && !game.use('kuih')) { play('no'); ui.toast(game.player.bag.kuih ? 'Darah dah penuh' : 'Kuih dah habis'); }
+        if (input.hit('Digit4') && !game.quickHeal()) { play('no'); ui.toast(game.healCount ? 'Darah dah penuh' : 'Kuih dan ubat dah habis'); }
         const d = input.hit('KeyE', 'Enter') && game.interact();
         if (d) { game.player.moving = false; ui.open(d); play('talk'); } else game.update(dt, input.world(view.cam.a));
       }
@@ -63,7 +73,7 @@ async function boot() {
     view.cam.a += (target - view.cam.a) * (1 - Math.exp(-9 * dt));
     if (Math.abs(target - view.cam.a) < 0.002) view.cam.a = target;
     const f = 1 - Math.exp(-8 * dt); view.cam.x += (game.player.x - view.cam.x) * f; view.cam.y += (game.player.y - view.cam.y) * f;
-    view.update(dt); view.draw(game);
+    view.update(dt); view.draw(game); bakeNext();
     if (playing) ui.hud();
   }
 
@@ -72,7 +82,7 @@ async function boot() {
   function start(saved) {
     unlock(); if (!saved || !game.load(saved)) { game.reset(); persist(); }
     target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2;
-    view.cam.x = game.player.x; view.cam.y = game.player.y;
+    scene();
     playing = true; $('title').hidden = true; $('hud').hidden = false; document.activeElement?.blur();
   }
   view.cam.x = game.player.x; view.cam.y = game.player.y;

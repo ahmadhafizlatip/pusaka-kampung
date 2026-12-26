@@ -5,13 +5,14 @@ export function run({ dodge = true, only = null } = {}) {
   const R = window.__rpg, G = R.game, P = G.player, log = [], dist = (o) => Math.hypot(o.x - P.x, o.y - P.y);
   let deaths = 0; const emit = G.emit; G.emit = (e, d) => { if (e === 'die') deaths++; emit(e, d); };
   const cell = (v) => Math.floor(v / 8), key = (a) => a[0] + a[1] * 200;
-  function route(o) {
+  const route = (o) => routeWith(o, 5.5) || routeWith(o, 4.5) || routeWith(o, 3.9);
+  function routeWith(o, r) {
     const S = [cell(P.x), cell(P.y)], E = [cell(o.x), cell(o.y)], prev = new Map([[key(S), null]]), q = [S];
     for (const c of q) {
       if (Math.hypot(c[0] - E[0], c[1] - E[1]) < 2.6) { const p = []; for (let z = c; z; z = prev.get(key(z))) p.unshift(z); return p; }
       for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const m = [c[0] + a, c[1] + b];
-        if (prev.has(key(m)) || G.blocked(m[0] * 8 + 4, m[1] * 8 + 4, 5.5)) continue;
+        if (prev.has(key(m)) || G.blocked(m[0] * 8 + 4, m[1] * 8 + 4, r)) continue;
         prev.set(key(m), c); q.push(m);
       }
     }
@@ -26,7 +27,7 @@ export function run({ dodge = true, only = null } = {}) {
     for (let t = 0; t < 5400; t++) {
       const o = get(); if (!o || dist(o) < near) return 'ok';
       if (t % 40 === 0) path = route(o);
-      if (!path) return 'TIADA LALUAN';
+      if (!path) return `TIADA LALUAN hero ${P.x.toFixed(1)},${P.y.toFixed(1)} tersekat5:${G.blocked(P.x, P.y, 5)} tersekat1:${G.blocked(P.x, P.y, 1)} sasaran ${o.x.toFixed(1)},${o.y.toFixed(1)}`;
       const i = path.findIndex((p) => Math.hypot(p[0] * 8 + 4 - P.x, p[1] * 8 + 4 - P.y) < 5); if (i >= 0) path = path.slice(i + 1);
       const n = path[0] ? { x: path[0][0] * 8 + 4, y: path[0][1] * 8 + 4 } : o;
       step(n.x - P.x, n.y - P.y, G.enemies.some((e) => !e.dead && dist(e) < 34));
@@ -47,6 +48,8 @@ export function run({ dodge = true, only = null } = {}) {
         if (P.hp < G.maxHp * 0.4) G.use('kuih');
         const s = e.slam;
         if (s && dist(s) < s.radius + 8) { if (s.t > 0.6 && !P.dash) R.input.pressed.add('KeyK'); step(P.x - s.x || 1, P.y - s.y, false); continue; }
+        if (e.charge && !P.dash) { const c = e.charge; if (c.t > c.wind - 0.12) R.input.pressed.add('KeyK'); const sd = (P.x - e.x) * -c.dir[1] + (P.y - e.y) * c.dir[0] < 0 ? -1 : 1; step(-c.dir[1] * sd, c.dir[0] * sd, false); continue; }
+        const shot = G.shots.find((q) => dist(q) < 24); if (shot && !P.dash && P.energy > 22) { R.input.pressed.add('KeyK'); step(-shot.dir[1], shot.dir[0], false); continue; }
         if (d < r + 24) for (const [k, id] of [['Digit3', 'wave'], ['Digit1', 'spin']]) if (G.skillState(G.skills.find((x) => x.id === id)) === 'ok' && P.energy > 60) { R.input.pressed.add(k); break; }
       }
       if (d > r + 45) { const v = go(() => (e.dead ? null : e), r + 43); if (v !== 'ok') return v; }
@@ -60,7 +63,12 @@ export function run({ dodge = true, only = null } = {}) {
   const visit = (id) => { const v = npc(id); talk(); rec(id, v); };
   if (only) { rec(only, hunt(only)); G.emit = emit; return log.join('\n'); }
   visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); visit('makkiah'); rec('raja', hunt('boss'));
-  const v = go(() => G.objects.find((o) => o.type === 'chest'), 26); talk(); rec('peti', v); visit('tok');
+  const chest = (n) => { const v = go(() => G.objects.find((o) => o.type === 'chest'), 26); talk(); rec(n, v); };
+  const travel = (to) => { const x = G.map.exits.find((q) => q.to === to), from = G.mapId; if (!x) throw new Error(`Bot di ${from}, bukan di peta sebelum ${to}\n${log.join('\n')}`); const v = go(() => (G.mapId === from ? x : null), 8); for (let i = 0; i < 90 && G.mapId === from; i++) step(x.x - P.x, x.y - P.y, false); rec(`ke ${to}`, G.mapId === to ? v : 'GAGAL'); };
+  chest('peti'); visit('tok'); G.use('baju_besi'); G.use('azimat_darah'); visit('tok');
+  travel('paya'); visit('nek'); rec('akar menutup', routeWith(G.map.boss, 3.9) ? 'BOCOR' : 'ok');
+  for (let i = 0; i < 4; i++) { const h = G.herbs.sort((a, b) => dist(a) - dist(b))[0], v = go(() => h, 22); talk(); rec('teratai', v); }
+  visit('nek'); visit('awang'); R.ui.closePanel(); G.buy('ubat_akar'); rec('buaya', hunt('buaya')); chest('sarang'); travel('kampung'); visit('tok');
   R.input.stick = [0, 0]; G.emit = emit;
   return log.join('\n');
 }

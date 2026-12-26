@@ -57,3 +57,4 @@ h1 { font-size: clamp(48px, 11vw, 112px); line-height: .9; font-weight: 900; let
   .btns .dodge { background: #9fd4ea; } body:has(#dialog:not([hidden]), #panel:not([hidden])) :is(#touch, #skills) { display: none; }
 }
 @media (max-width: 600px) { .item { grid-template-columns: 40px 1fr auto; gap: 8px; } .icon { width: 40px; height: 40px; } .item button { min-width: 78px; } .note { font-size: 11px; } }
+#fade { position: fixed; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
