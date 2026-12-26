@@ -8,7 +8,7 @@ const PAL = {
 // siang di Kampung: [asas, terang, bayang]
 const SIANG = { ...PAL, '.': ['#85ad48', '#96b94e', '#749c41'], ',': ['#e6ad68', '#f3bd79', '#d49b58'], s: ['#efd08c', '#f8de9f', '#ddbb78'],
   '#': ['#a3958a', '#b5a698', '#877c78'], '~': ['#20878a', '#2a9594', '#1b757a'], '=': ['#91512d', '#a9643a', '#70402a'] };
-const GERAK = { well: ['well', 'well1', 'well2'], pisang: ['pisang', 'pisang1', 'pisang2'] };
+const GERAK = { well: ['well', 'well1', 'well2'], pisang: ['pisang', 'pisang1', 'pisang2'], pisangb: ['pisangb', 'pisangb1', 'pisangb2'] };
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const turnOf = (f) => Math.atan2(-f[0], f[1]); // sprite menghadap +y
 
@@ -94,7 +94,58 @@ export class Renderer {
       if (k === '.') { if (i % 14 === 0) { g.fillStyle = i % 4 ? '#fff3d6' : '#ffe481'; g.fillRect(X, Y, 2, 2); } else { g.fillStyle = i % 3 ? '#658c3c' : '#b8ce59'; g.fillRect(X, Y, 2, 3); g.fillRect(X + 3, Y + 1, 2, 2); } }
       else if (k === ',' && i % 3 === 0) { g.fillStyle = '#ffd28b'; g.fillRect(X, Y, 4, 2); g.fillStyle = '#bc844c'; g.fillRect(X + 1, Y + 2, 3, 1); }
     }
+    for (const o of this.map.objects) if (o.type === 'well') { this.paintWellCourt(g, o, T); this.paintWellFlowers(g, o, T, kind, H); }
     return c;
+  }
+
+  // lantai batu keliling perigi: dibakar sekali ke tanah, jadi ikut berpusing dan bayang tetap melintasinya
+  paintWellCourt(g, well, T) {
+    // blok 2 px seperti tanah lain, supaya sambungan tak pecah bila tanah diputar
+    const tones = ['#e8c693', '#eecf9d', '#e2bd89'], joint = '#bf8d5d', R = Math.round(T * 1.55), mid = R * 0.62, inner = 12;
+    const ox = well.x & ~1, oy = well.y & ~1;
+    for (let y = -R; y <= R; y += 2) for (let x = -R; x <= R; x += 2) {
+      const cx = ox + x + 1 - well.x, cy = oy + y + 1 - well.y, r = Math.hypot(cx, cy);
+      if (r > R) continue;
+      let col;
+      if (r < inner) col = '#d49b58'; // tanah padat di bawah perigi, bukan cakera gelap
+      else {
+        const outer = r >= mid, s = (Math.atan2(cy, cx) / Math.PI + 1) * (outer ? 8 : 6) + (outer ? 0.5 : 0), stone = Math.floor(s), arc = (s - stone) * (Math.PI * r / (outer ? 8 : 6));
+        if (R - r < 2) col = '#c99462'; // bibir luar sederhana: cukup memisah, tak bergerigi pada sudut serong
+        else if (arc < 1.6 || Math.abs(r - mid) < 1) col = joint;
+        else if (R - r < 4 && cy < -4) col = '#f6dcae'; // tepi diterangi cahaya dunia
+        else col = tones[Math.floor(hash(stone, outer ? 31 : 17) * tones.length)];
+      }
+      g.fillStyle = col; g.fillRect(ox + x, oy + y, 2, 2);
+    }
+  }
+
+  // rumpun bunga kecil di bahu jalan dekat perigi sahaja; jalan masuk, kaki pelita dan NPC dibiarkan lapang
+  paintWellFlowers(g, well, T, kind, H) {
+    const at = (x, y) => (x < 0 || y < 0 || x >= H || y >= H ? null : kind[y * H + x]);
+    const clear = [...this.map.objects.filter((o) => o.type === 'pelita').map((o) => [o.x, o.y, 12]), ...(this.map.npcs || []).map((n) => [n.x, n.y, 14]), [this.map.spawn.x, this.map.spawn.y, 14]];
+    const a0 = T * 3.6, R = T * 6, dirt = []; // jalan masuk: lengkok tanah yang memotong bulatan sekitar perigi
+    for (let i = 0; i < 96; i++) { const t = (i / 96) * Math.PI * 2; dirt.push(at(Math.floor((well.x + Math.cos(t) * a0) / 2), Math.floor((well.y + Math.sin(t) * a0) / 2)) === ','); }
+    for (let i = 0; i < 96; i++) if (dirt[i] && !dirt[(i + 95) % 96]) {
+      let j = i; while (dirt[(j + 1) % 96] && j - i < 96) j++;
+      const t = ((i + j) / 2 / 96) * Math.PI * 2; clear.push([well.x + Math.cos(t) * a0, well.y + Math.sin(t) * a0, T * 1.6]);
+    }
+    const x0 = Math.max(4, Math.floor((well.x - R) / 2)), x1 = Math.min(H - 5, Math.ceil((well.x + R) / 2)), y0 = Math.max(4, Math.floor((well.y - R) / 2)), y1 = Math.min(H - 5, Math.ceil((well.y + R) / 2));
+    for (let y = y0 - (y0 % 4); y <= y1; y += 4) for (let x = x0 - (x0 % 4); x <= x1; x += 4) {
+      const X = x * 2, Y = y * 2;
+      if (Math.hypot(X - well.x, Y - well.y) > R || at(x, y) !== '.' || hash(x, y + 5) > 0.34) continue;
+      if (![1, 2, 3, 4].some((d) => at(x + d, y) === ',' || at(x - d, y) === ',' || at(x, y + d) === ',' || at(x, y - d) === ',')) continue;
+      if (clear.some(([cx, cy, r]) => Math.hypot(X - cx, Y - cy) < r)) continue;
+      const n = hash(x, y) < 0.5 ? 2 : 3, yellow = hash(y, x) < 0.45;
+      for (const [dx, dy] of [[-1, 0], [1, -1], [0, 1]].slice(0, n)) {
+        const u = x + dx * 2, v = y + dy * 2;
+        if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]].some(([a, b]) => at(u + a, v + b) !== '.')) continue; // tak melimpah ke jalan
+        const bx = u * 2, by = v * 2;
+        g.fillStyle = '#4c7434'; g.fillRect(bx - 2, by + 2, 6, 2); // daun gelap di kaki, bunga tak terapung
+        g.fillStyle = '#b8ce59'; g.fillRect(bx - 2, by, 2, 2);
+        g.fillStyle = yellow ? '#ffe481' : '#fff3d6'; g.fillRect(bx, by - 2, 4, 4);
+        g.fillStyle = yellow ? '#ebaf2c' : '#ffe481'; g.fillRect(bx + 2, by, 2, 2);
+      }
+    }
   }
 
   project(x, y) {
@@ -127,7 +178,7 @@ export class Renderer {
     };
     for (const o of game.objects) if (game.active(o)) push(o.type === 'chest' && o.open ? 'chest_open' : this.pose(o, game.time), o, o.turn, 0, { still: true });
     for (const h of game.herbs) push('teratai', h, 0, Math.round(Math.sin(game.time * 2 + h.x)), { mark: true, markZ: 24 });
-    for (const n of game.npcs) push(n.sprite, n, turnOf(n.face), 0, { mark: game.quest?.type === 'talk' && game.quest.target === n.id });
+    for (const n of game.npcs) push(n.sprite, n, this.npcTurn(n, a), 0, { npc: true, mark: game.quest?.type === 'talk' && game.quest.target === n.id });
     for (const e of game.enemies) if (!e.dead) push(e.type + (game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
     // bayang dodge/tikaman
     if (p.dash) for (const k of [3, 2, 1]) push('hero_walk0', { x: p.x - p.dash.dir[0] * k * 9, y: p.y - p.dash.dir[1] * k * 9 }, turnOf(p.face), 0, { alpha: 0.5 - k * 0.12, noShadow: true });
@@ -145,6 +196,41 @@ export class Renderer {
     if (o.type === 'well') return g[Math.floor((t / 1.6) * 3) % 3];
     const s = Math.sin((t / (3 + hash(o.x, o.y) * 2)) * Math.PI * 2 + hash(o.y, o.x) * 6.3);
     return g[s > 0.45 ? 1 : s < -0.45 ? 2 : 0];
+  }
+
+  // Semasa dialog, NPC menoleh paling jauh 45 darjah dari kamera supaya wajahnya kekal nampak. Rupa sahaja; n.face tak berubah.
+  npcTurn(n, a) {
+    const t = turnOf(n.face);
+    if (this.talk !== n) return t;
+    const v = Math.atan2(Math.sin(t + a), Math.cos(t + a));
+    return Math.max(-Math.PI / 4, Math.min(Math.PI / 4, v)) - a;
+  }
+
+  // bahagian wajah NPC yang tak dilindungi pada sudut a (0 hingga 1)
+  faceSeen(game, n, a) {
+    const c = Math.cos(a), s = Math.sin(a), at = (o) => { const dx = o.x - n.x, dy = o.y - n.y; return [Math.round(dx * c - dy * s), Math.round((dx * s + dy * c) * SQUASH)]; };
+    const v = this.npcTurn(n, a) + a, front = [], mask = (name, o, turn) => {
+      const [x, y] = at(o); if (y <= 0) return;
+      const st = this.stacks[name], i = ((Math.round(((turn + a) / (Math.PI * 2)) * 32) % 32) + 32) % 32, f = st.any[i]; if (f) front.push([x - st.R, y - st.base, st.R * 2, f.mask]);
+    };
+    mask('hero_idle', game.player, turnOf(game.player.face));
+    for (const o of game.objects) if (Math.hypot(o.x - n.x, o.y - n.y) < 90 && game.active(o)) mask(o.type, o, o.turn);
+    for (const o of game.npcs) if (o !== n) mask(o.sprite, o, turnOf(o.face));
+    let seen = 0, all = 0;
+    for (let u = -4; u <= 4; u += 2) for (let z = 11; z <= 19; z += 2) {
+      const X = Math.round(u * Math.cos(v) - 4.5 * Math.sin(v)), Y = Math.round((u * Math.sin(v) + 4.5 * Math.cos(v)) * SQUASH) - z; all++;
+      if (!front.some(([x, y, w, m]) => X >= x && X < x + w && Y >= y && m[(Y - y) * w + X - x])) seen++;
+    }
+    return seen / all;
+  }
+
+  // sudut paling dekat yang menunjukkan wajah; kalau tiada yang cukup jelas, yang terbaik
+  talkAngle(game, n, from) {
+    const old = this.talk; this.talk = n;
+    let best = from, top = -1;
+    for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const a = from + (k * Math.PI) / 4, q = this.faceSeen(game, n, a); if (q > top + 0.001) { top = q; best = a; } if (q >= 0.9) break; }
+    this.talk = old; this.talkSeen = top;
+    return best;
   }
 
   // pudarkan objek di depan hanya bila sebahagian besar hero terlindung
@@ -187,13 +273,14 @@ export class Renderer {
     for (const w of game.waves) this.wave(w);
     g.fillStyle = '#1e182866'; for (const s of game.shots) { const [x, y] = this.project(s.x, s.y); g.fillRect(Math.round(x) - 2, Math.round(y), 5, 2); }
     for (const o of list) this.blit(o, game);
-    for (const o of list) if (o.mark) this.mark(o, game);
+    this.lamps = this.map.siang ? list.filter((o) => o.o.type === 'pelita').map((o) => { const t = o.o.turn + cam.a; return { o, x: Math.round(o.x - Math.cos(t) * 7), y: Math.round(o.y - Math.sin(t) * 7 * SQUASH) - 14, dim: 0 }; }) : [];
+    for (const o of list) if (o.mark) { if (o.npc && this.map.siang) this.quest(o, game); else this.mark(o, game); }
     const hero = list.find((o) => o.hero); // nampak samar bila terlindung
-    if (hero && !hero.hide) { g.globalAlpha = 0.3; this.blit(hero, game); g.globalAlpha = 1; }
+    if (hero && !hero.hide && !this.talk) { g.globalAlpha = 0.3; this.blit(hero, game); g.globalAlpha = 1; }
     for (const s of game.shots) for (const [k, col, z] of [[7, '#1e1828', 10], [5, '#9be04a', 9], [2, '#eaffb0', 9]]) { const [x, y] = this.project(s.x, s.y); g.fillStyle = col; g.fillRect(Math.round(x) - (k >> 1), Math.round(y) - z - (k >> 1), k, k); }
     for (const e of game.enemies) if (e.rest > 0 && !e.dead) for (let i = 0; i < 3; i++) { const [x, y] = this.project(e.x + e.face[0] * 14, e.y + e.face[1] * 14), a = game.time * 6 + i * 2.1; g.fillStyle = '#ffd34d'; g.fillRect(Math.round(x + Math.cos(a) * 9), Math.round(y - 20 + Math.sin(a) * 3), 3, 3); }
     if (this.map.mood) this.mood(game);
-    if (this.map.siang) for (const o of list) if (o.o.type === 'pelita') this.halo(o);
+    if (this.map.siang) for (const o of list) if (o.o.type === 'pelita') this.halo(o, this.lamps.find((l) => l.o === o).dim);
     for (const p of this.parts) { const [x, y] = this.project(p.x, p.y); g.fillStyle = p.col; g.fillRect(Math.round(x), Math.round(y - p.z), p.s, p.s); }
 
     const o = this.out, k = this.scale, j = this.shake;
@@ -222,11 +309,41 @@ export class Renderer {
     const Y = Math.round(o.y) - (o.markZ || o.f.top + 14) + Math.round(Math.sin(game.time * 2) * 0.6); g.fillStyle = '#302023'; g.fillRect(X - 3, Y - 1, 6, 13); g.fillStyle = '#ebaf2c'; g.fillRect(X - 2, Y, 4, 7); g.fillRect(X - 2, Y + 8, 4, 3); g.fillStyle = '#ffe481'; g.fillRect(X - 2, Y, 2, 6); g.fillRect(X - 2, Y + 8, 2, 2);
   }
 
+  // Tanda misi di atas kepala NPC. Kekal 3 piksel seni (12 px pada 720p) dari tepi dan luar panel HUD;
+  // kalau bertembung dengan pelita, ia beranjak sedikit dengan penunjuk kecil ke arah kepala.
+  quest(o, game) {
+    const { g, low } = this, W = low.width, H = low.height, hx = Math.round(o.x), head = Math.round(o.y) - o.f.top, k = this.scale;
+    const ox = Math.round((this.canvas.width - W * k) / 2), oy = Math.round((this.canvas.height - H * k) / 2), dpr = window.devicePixelRatio || 1;
+    const hud = (this.hud || []).filter((r) => r.width).map((r) => [(r.left * dpr - ox) / k - 2, (r.top * dpr - oy) / k - 2, (r.right * dpr - ox) / k + 2, (r.bottom * dpr - oy) / k + 2]);
+    const lamps = this.lamps.map((l) => [l.x - 4, l.y - 6, l.x + 4, l.y + 6]), hit = (x, y, b) => x + 5 > b[0] && x - 5 < b[2] && y + 15 > b[1] && y - 1 < b[3];
+    const edge = 4 + Math.max(0, -Math.floor(ox / k)), low0 = 4 + Math.max(0, Math.ceil(-oy / k)), top = Math.max(low0, head - 17), shown = hx > 0 && hx < W && Math.round(o.y) > 0 && head < H;
+    let bx = 0, by = head - 17, cost = 1e9;
+    if (shown) for (const dy of [0, 5, 10]) for (const d of [0, 6, -6, 9, -9, 12, -12, 15, -15, 18, -18]) {
+      const x = Math.min(W - edge - 5, Math.max(edge + 5, hx + d)), y = top + dy, over = y + 15 > head && Math.abs(x - hx) < 13;
+      const v = Math.abs(x - hx) + dy * 1.5 + (over ? 60 : 0) + (hud.some((b) => hit(x, y, b)) ? 300 : 0) + (lamps.some((b) => hit(x, y, b)) ? 80 : 0);
+      if (v < cost) { cost = v; bx = x - hx; by = y; }
+    }
+    // beranjak lembut, tanpa melompat antara dua tempat
+    const s = (this.shift ||= { x: bx, y: by - head, t: game.time }), e = 1 - Math.exp(-12 * Math.min(0.1, Math.max(0, game.time - s.t)));
+    if (this.shiftOf !== o.o || game.time - s.t > 0.5 || game.time < s.t) { s.x = bx; s.y = by - head; } this.shiftOf = o.o;
+    s.x += (bx - s.x) * e; s.y += (by - head - s.y) * e; s.t = game.time;
+    const X = hx + Math.round(s.x), Y = shown ? Math.max(low0, head + Math.round(s.y)) : by;
+    for (const l of this.lamps) l.dim = Math.max(0, Math.min(1, 1.6 - Math.hypot(l.x - X, l.y - Y - 7) / 16));
+    const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };
+    const dx = hx - X, side = Math.abs(dx) > 3; // penunjuk ke arah kepala
+    const tip = side ? [[Math.sign(dx) * 5 - (dx < 0 ? 1 : 0), 6], [Math.sign(dx) * 6 - (dx < 0 ? 1 : 0), 7]] : [];
+    for (const [x, y] of tip) px(x - 1, y - 1, 3, 4, '#302023');
+    px(-4, -1, 8, 15, '#302023'); px(-5, 0, 10, 13, '#302023');
+    for (const [x, y] of tip) px(x, y, 1, 2, '#ebaf2c');
+    px(-3, 0, 6, 8, '#ebaf2c'); px(-2, 8, 4, 1, '#a76218'); px(-2, 10, 4, 3, '#ebaf2c'); px(-3, 0, 2, 7, '#ffe481'); px(-2, 10, 2, 2, '#ffe481');
+  }
+
   // cahaya pelita waktu siang: lembut dan tak berkelip
-  halo(o) {
+  halo(o, dim) {
+    if (dim > 0.95) return;
     if (!this.haloImg) { const c = this.haloImg = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); for (const [r, a] of [[14, 0.1], [9, 0.14], [5, 0.2]]) { x.fillStyle = `rgba(255,228,129,${a})`; x.beginPath(); x.arc(16, 16, r, 0, 7); x.fill(); } }
     const a = o.o.turn + this.cam.a; // lengan pelita menghala ke -x
-    this.g.drawImage(this.haloImg, Math.round(o.x - Math.cos(a) * 5) - 16, Math.round(o.y - Math.sin(a) * 5 * SQUASH) - 30);
+    this.g.globalAlpha = 1 - dim; this.g.drawImage(this.haloImg, Math.round(o.x - Math.cos(a) * 5) - 16, Math.round(o.y - Math.sin(a) * 5 * SQUASH) - 30); this.g.globalAlpha = 1;
   }
 
   // senja: gelapkan skrin, tinggalkan kolam cahaya di lampu dan hero, kemudian kelip-kelip

@@ -128,7 +128,7 @@ export class Stack {
   }
 }
 
-const VARIAN = ['well1', 'well2', 'pisang1', 'pisang2']; // bingkai gerak: dibakar masa main
+const VARIAN = ['well1', 'well2', 'pisang1', 'pisang2', 'pisangb1', 'pisangb2']; // bingkai gerak: dibakar masa main
 
 export async function loadStacks(onProgress) {
   const meta = await (await fetch('assets/sprites/sprites.json')).json(), out = {}, names = Object.keys(meta), queue = [];

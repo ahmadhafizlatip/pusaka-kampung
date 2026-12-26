@@ -76,7 +76,7 @@ add("papan", 17, 44)
 def tukar(x, y, t, **k):
     o = next(o for o in objs if (o["x"], o["y"]) == (x, y)); o["type"] = t; o.update(k)
 for x, y in ((184, 464), (285, 464), (184, 534), (371, 467), (371, 518)): tukar(x, y, "pelita")
-tukar(203, 408, "pisang", turn=0); tukar(204, 565, "semak")
+tukar(203, 408, "pisangb", turn=0); tukar(204, 565, "semak")
 tukar(345, 538, "pisang", turn=0, r=6); tukar(88, 488, "raya")
 for x, y in ((196, 440), (262, 452), (176, 478), (272, 520), (262, 556), (326, 466)): add("rumpun", x / T, y / T, turn=(x * 7) % 360 // 45 * 45)
 

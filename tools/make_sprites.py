@@ -108,11 +108,6 @@ def human(name, shirt, pants, hat=None, hair=INK, step=0, attack=False, scarf=No
     v.save(name, grain=0.025)
 
 
-def humans():
-    human("makkiah", (220, 96, 128), (150, 58, 108), scarf=(250, 206, 110))
-    human("pakbesi", (118, 78, 58), (66, 62, 74), hair=(48, 38, 40), sash=(70, 52, 46), beard=(48, 38, 40))
-
-
 def slime(name, r, h, col, dark, light, crown=False, squash=0):
     size = 2 * r + 4
     v = Vol(size, size, h + 3 + (7 if crown else 0))
@@ -478,7 +473,6 @@ def swamp():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    humans()
     G = ((84, 200, 120), (44, 142, 104), (164, 240, 160))
     P = ((168, 96, 214), (110, 58, 164), (216, 160, 244))
     slime("slime", 8, 10, *G)

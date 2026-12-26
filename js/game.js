@@ -3,7 +3,7 @@ const SOLID = {
   house_red: { hw: 24, hl: 19 }, house_blue: { hw: 24, hl: 19 }, fence: { hw: 9, hl: 3 }, anvil: { r: 9 },
   palm: { r: 4 }, tree: { r: 5 }, tree_dark: { r: 5 }, rock: { r: 8 }, bush: { r: 6 }, well: { r: 12 },
   house_attap: { hw: 24, hl: 19 }, sampan: { hw: 10, hl: 25 }, papan: { hw: 11, hl: 3 }, akar: { hw: 20, hl: 7 }, bakau: { r: 8 }, bakau_tua: { r: 8 },
-  pillar: { r: 8 }, pillar_broken: { r: 8 }, lamp: { r: 3 }, pelita: { r: 3 }, pisang: { r: 8 }, raya: { r: 6 }, semak: { r: 8 }, chest: { r: 8 },
+  pillar: { r: 8 }, pillar_broken: { r: 8 }, lamp: { r: 3 }, pelita: { r: 3 }, pisang: { r: 8 }, pisangb: { r: 8 }, raya: { r: 6 }, semak: { r: 8 }, chest: { r: 8 },
 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
