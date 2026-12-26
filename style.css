@@ -58,3 +58,12 @@ h1 { font-size: clamp(48px, 11vw, 112px); line-height: .9; font-weight: 900; let
 }
 @media (max-width: 600px) { .item { grid-template-columns: 40px 1fr auto; gap: 8px; } .icon { width: 40px; height: 40px; } .item button { min-width: 78px; } .note { font-size: 11px; } }
 #fade { position: fixed; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
+#tabs { display: flex; gap: 6px; } #tabs .tab[aria-selected=true] { background: var(--gold); }
+.entry { display: grid; gap: 3px; background: #352c45; padding: 10px 12px; } .entry.done { background: #2b2438; color: #cfc4da; }
+.entry .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .entry .head b { color: var(--gold); font-size: 17px; }
+.entry .head button:disabled { background: var(--gold); cursor: default; } .entry > button { justify-self: start; margin-top: 4px; }
+.entry .goal { margin: 4px 0 2px; } .subs { list-style: none; padding: 0; margin-top: 6px; display: grid; gap: 2px; font-weight: 400; }
+.subs .ok { color: #9fe39a; } .subs .now { color: var(--paper); font-weight: 700; } .subs .later { color: #8f84a0; }
+.clue .tag { justify-self: start; padding: 1px 7px; font-size: 12px; color: var(--ink); background: #cfc4da; } .clue.dilihat .tag { background: #9fd4ea; } .clue.disahkan .tag { background: #9fe39a; }
+.clue p { font-weight: 400; } .empty { font-weight: 400; color: #cfc4da; padding: 8px 2px; }
+@media (max-width: 600px) { .entry .head { flex-wrap: wrap; } .entry .head b { font-size: 15px; } .subs, .clue p { font-size: 12px; } }

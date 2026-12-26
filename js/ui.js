@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
 const SLOT = { weapon: 'Senjata', armor: 'Baju', charm: 'Azimat' };
+const TABS = [['utama', 'Utama'], ['sampingan', 'Sampingan'], ['petunjuk', 'Petunjuk']];
+const CLUE = { dilihat: 'Dilihat sendiri', dakwaan: 'Kata saksi', disahkan: 'Bukti disahkan' };
 
 function skillIcon(id) {
   const c = el('canvas'); c.width = c.height = 16; const g = c.getContext('2d'), dot = (x, y, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), 2, 2); };
@@ -26,6 +28,8 @@ export class UI {
     const { game } = this, p = game.player, q = game.quest, max = game.maxHp, E = game.bal.player.energy;
     $('hpfill').style.width = `${(Math.max(0, p.hp) / max) * 100}%`; $('xpfill').style.width = `${(p.xp / game.xpNeed) * 100}%`; $('enfill').style.width = `${(p.energy / E) * 100}%`;
     set('hptext', `${Math.max(0, p.hp)}/${max}`); set('level', `Tahap ${p.level}`); set('atk', `Serangan ${game.atk}`); set('gold', `${p.gold} syiling`);
+    const m = game.misi.tracked?.misi;
+    set('qtitle', m ? `${game.misi.pin ? 'Disemat: ' : ''}${m.tajuk}` : 'Quest');
     set('objective', q ? q.objective + (q.count > 1 ? ` (${game.progress}/${q.count})` : '') : 'Quest selesai. Bebas meneroka!');
     for (const s of game.skills) {
       const b = document.querySelector(`[data-skill="${s.id}"]`), st = game.skillState(s);
@@ -74,12 +78,13 @@ export class UI {
   }
   buttons() { return [...$('items').querySelectorAll('button')]; }
 
-  openPanel(kind, npc) { this.panel = kind; this.keeper = npc; $('panel').hidden = false; $('items').scrollTop = 0; this.render(); this.buttons().find((b) => !b.disabled)?.focus(); }
+  openPanel(kind, npc) { this.panel = kind; this.keeper = npc; this.tab = 'utama'; $('tabs').hidden = kind !== 'jurnal'; $('panel').hidden = false; $('items').scrollTop = 0; this.render(); this.buttons().find((b) => !b.disabled)?.focus(); }
   closePanel() { this.panel = null; $('panel').hidden = true; document.activeElement?.blur(); }
   focusMove(d) { const b = this.buttons().filter((x) => !x.disabled); if (b.length) b[(b.indexOf(document.activeElement) + d + b.length) % b.length].focus(); }
 
   render() {
     const { game } = this, p = game.player, out = [];
+    if (this.panel === 'jurnal') return this.journal();
     $('ptitle').textContent = this.panel === 'shop' ? this.keeper.shop : 'Beg';
     $('pstats').textContent = `Serangan ${game.atk}   Pertahanan ${game.def}   Darah ${Math.max(0, p.hp)}/${game.maxHp}   ${p.gold} syiling`;
     if (this.panel === 'shop') {
@@ -96,6 +101,60 @@ export class UI {
       r.classList.toggle('on', !!on); out.push(r);
     }
     $('items').replaceChildren(...out);
+  }
+
+  // ---- jurnal ----
+  tabMove(d) { const i = TABS.findIndex(([id]) => id === this.tab); this.tab = TABS[(i + d + TABS.length) % TABS.length][0]; this.render(); }
+
+  journal() {
+    const { misi } = this.game, cur = misi.current(), out = [];
+    $('ptitle').textContent = 'Jurnal';
+    $('tabs').replaceChildren(...TABS.map(([id, name]) => {
+      const n = id === 'petunjuk' ? misi.petunjuk.size : misi.list.filter((m) => m.jenis === id && misi.questOpen(m) && !misi.questDone(m)).length;
+      const b = el('button', 'small tab', n ? `${name} (${n})` : name);
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === this.tab);
+      b.onclick = () => { this.tab = id; this.render(); b.blur(); };
+      return b;
+    }));
+    const tracked = misi.tracked?.misi.id;
+    $('pstats').textContent = tracked ? `Pada HUD: ${misi.quests[tracked].tajuk}` : 'Semua misi utama selesai.';
+    if (this.tab === 'petunjuk') {
+      for (const c of misi.clues.filter((x) => misi.petunjuk.has(x.id)).reverse()) {
+        const r = el('div', `entry clue ${c.jenis}`);
+        r.append(el('span', 'tag', CLUE[c.jenis]), el('p', '', c.teks), el('span', 'note', `${c.tempat} · daripada ${c.dari} · ${misi.quests[c.misi].tajuk}`));
+        out.push(r);
+      }
+      if (!out.length) out.push(el('p', 'empty', 'Belum ada petunjuk. Dengar cerita orang kampung.'));
+    } else {
+      const list = misi.list.filter((m) => m.jenis === this.tab && misi.questOpen(m));
+      for (const m of list.filter((x) => !misi.questDone(x))) out.push(this.questCard(m, cur.filter((c) => c.misi === m), tracked === m.id));
+      for (const m of list.filter((x) => misi.questDone(x)).reverse()) {
+        const r = el('div', 'entry done'); r.append(el('b', '', `✓ ${m.tajuk}`), el('span', 'note', `${m.bab} · selesai`)); out.push(r);
+      }
+      if (!out.length) out.push(el('p', 'empty', this.tab === 'sampingan' ? 'Tiada misi sampingan buat masa ini.' : 'Tiada misi.'));
+    }
+    $('items').replaceChildren(...out);
+  }
+
+  questCard(m, cur, pinned) {
+    const { misi } = this.game, step = cur[0]?.step, r = el('div', 'entry'), subs = el('ol', 'subs');
+    const done = m.sub.filter((s) => s.wajib && misi.subDone(s)).length, need = m.sub.filter((s) => s.wajib).length;
+    for (const s of m.sub) {
+      const now = cur.some((c) => c.sub === s), li = el('li', misi.subDone(s) ? 'ok' : now ? 'now' : 'later');
+      const c = now && step.count > 1 ? ` (${misi.count(step.id)}/${step.count})` : '';
+      li.textContent = `${misi.subDone(s) ? '✓' : now ? '▸' : '·'} ${s.tajuk}${c}`; subs.append(li);
+    }
+    const head = el('div', 'head'), b = el('button', 'small', pinned ? 'Disemat' : 'Semat pada HUD');
+    b.disabled = pinned; b.onclick = () => { this.game.pin(m.id); this.render(); };
+    head.append(el('b', '', m.tajuk), b);
+    r.append(head, el('span', 'note', `${m.bab} · ${done}/${need} submisi`));
+    if (step) {
+      r.append(el('p', 'goal', `Tujuan: ${step.objective}${step.count > 1 ? ` (${misi.count(step.id)}/${step.count})` : ''}`));
+      r.append(el('span', 'note', `Tempat terakhir: ${step.tempat}`), el('span', 'note', `Maklumat daripada: ${step.dari}`));
+    }
+    r.append(subs);
+    if (misi.pin && pinned && m.jenis !== 'utama') { const back = el('button', 'small', 'Kembali ke misi utama'); back.onclick = () => { this.game.pin(null); this.render(); }; r.append(back); }
+    return r;
   }
 
   toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(this.toastT); this.toastT = setTimeout(() => t.classList.remove('on'), 2400); }

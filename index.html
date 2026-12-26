@@ -19,8 +19,8 @@
     <div class="bar xp"><i id="xpfill"></i></div>
     <div class="row"><span id="atk"></span><span id="gold" class="gold"></span></div>
   </div>
-  <div class="panel quest"><b>Quest</b><span id="objective"></span></div>
-  <div class="corner"><button data-key="KeyI" class="small">Beg <span class="k">(I)</span></button><button id="mute" class="small"></button></div>
+  <div class="panel quest"><b id="qtitle">Quest</b><span id="objective"></span></div>
+  <div class="corner"><button data-key="KeyI" class="small">Beg <span class="k">(I)</span></button><button data-key="KeyL" class="small">Jurnal <span class="k">(L)</span></button><button id="mute" class="small"></button></div>
   <div id="skills">
     <button data-key="Digit1" data-skill="spin"><kbd>1</kbd><small></small></button>
     <button data-key="Digit2" data-skill="dash"><kbd>2</kbd><small></small></button>
@@ -41,6 +41,7 @@
 </div>
 <div id="panel" class="panel" role="dialog" aria-labelledby="ptitle" hidden>
   <header><b id="ptitle"></b><button id="close" class="small">Tutup</button></header>
+  <div id="tabs" role="tablist" hidden></div>
   <p id="pstats"></p>
   <div id="items"></div>
 </div>
@@ -49,7 +50,7 @@
   <div id="loading">Memuatkan<div class="bar xp"><i id="loadfill"></i></div></div>
   <div id="menu" hidden>
     <button id="continue">Sambung</button><button id="new">Main baru</button>
-    <p class="keys"><kbd>WASD</kbd> gerak <kbd>Space</kbd> serang <kbd>K</kbd> elak <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> skill<br><kbd>E</kbd> cakap <kbd>I</kbd> beg <kbd>Q</kbd><kbd>R</kbd> pusing kamera</p>
+    <p class="keys"><kbd>WASD</kbd> gerak <kbd>Space</kbd> serang <kbd>K</kbd> elak <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> skill<br><kbd>E</kbd> cakap <kbd>I</kbd> beg <kbd>L</kbd> jurnal <kbd>Q</kbd><kbd>R</kbd> pusing kamera</p>
   </div>
 </main>
 <script type="module" src="js/main.js"></script>

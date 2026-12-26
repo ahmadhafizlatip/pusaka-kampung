@@ -7,30 +7,59 @@
     "nek": { "name": "Nek Siti", "sprite": "nek", "heal": true, "lines": ["Duduk dulu, cu. Biar nenek sapu ubat."] },
     "awang": { "name": "Awang Sampan", "sprite": "awang", "shop": "Sampan Awang", "goods": ["ubat_akar", "kuih", "air_kelapa"], "lines": ["Katak merah tu meludah dari jauh. Elak dulu, baru serbu.", "Nak bekal? Murah je."] }
   },
+  "misi": [
+    { "id": "bab1", "jenis": "utama", "bab": "Bab 1 · Keris Pusaka", "tajuk": "Ambil semula pusaka",
+      "sub": [
+        { "id": "bab1.permintaan", "tajuk": "Dengar permintaan Tok", "langkah": ["mula"] },
+        { "id": "bab1.lendir", "tajuk": "Hapuskan lima lendir dan lapor kepada Tok", "langkah": ["lendir", "lapor"] },
+        { "id": "bab1.raja", "tajuk": "Kalahkan Raja Lendir", "langkah": ["raja"] },
+        { "id": "bab1.peti", "tajuk": "Buka peti keris", "langkah": ["peti"] },
+        { "id": "bab1.pulang", "tajuk": "Bawa keris kepada Tok", "langkah": ["pulang"] }
+      ] },
+    { "id": "bab2", "jenis": "utama", "bab": "Bab 2 · Paya Kelip-kelip", "tajuk": "Pulihkan air", "perlu": ["bab1"],
+      "sub": [
+        { "id": "bab2.khabar", "tajuk": "Terima khabar Tok dan jumpa Nek Siti", "langkah": ["khabar", "nek"] },
+        { "id": "bab2.teratai", "tajuk": "Petik empat teratai", "langkah": ["teratai"] },
+        { "id": "bab2.akar", "tajuk": "Kembali kepada Nek untuk meleraikan akar", "langkah": ["rawat"] },
+        { "id": "bab2.buaya", "tajuk": "Tewaskan Buaya Putih dan buka peti di sarang", "langkah": ["buaya", "sarang"] },
+        { "id": "bab2.lapor", "tajuk": "Lapor kepada Tok selepas air jernih", "langkah": ["tamat"] }
+      ] }
+  ],
+  "petunjuk": [
+    { "id": "p.lendir", "bila": "mula", "misi": "bab1", "jenis": "dakwaan", "dari": "Tok Penghulu", "tempat": "Hutan seberang sungai", "teks": "Lendir memenuhi hutan seberang sungai. Orang kampung tak berani lalu." },
+    { "id": "p.raja", "bila": "lapor", "misi": "bab1", "jenis": "dakwaan", "dari": "Tok Penghulu", "tempat": "Runtuhan batu, utara", "teks": "Raja Lendir duduk di runtuhan batu dan menjaga peti Keris Pusaka kampung." },
+    { "id": "p.keris", "bila": "peti", "misi": "bab1", "jenis": "dilihat", "dari": "Kau sendiri", "tempat": "Runtuhan batu, utara", "teks": "Keris Pusaka memang ada dalam peti. Hulunya terasa hangat bila digenggam." },
+    { "id": "p.tuan", "bila": "pulang", "misi": "bab1", "jenis": "dakwaan", "dari": "Tok Penghulu", "tempat": "Kampung", "teks": "Kata Tok, keris itu dah pilih tuan baru." },
+    { "id": "p.keruh", "bila": "khabar", "misi": "bab2", "jenis": "dakwaan", "dari": "Tok Penghulu", "tempat": "Sungai kampung", "teks": "Air sungai keruh dan ikan mati. Puncanya dari Paya Kelip-kelip di selatan." },
+    { "id": "p.buaya", "bila": "nek", "misi": "bab2", "jenis": "dakwaan", "dari": "Nek Siti", "tempat": "Paya Kelip-kelip", "teks": "Buaya Putih, penunggu paya, jadi gila. Ada sumpahan racun dalam badannya." },
+    { "id": "p.akar", "bila": "nek", "misi": "bab2", "jenis": "dakwaan", "dari": "Nek Siti", "tempat": "Titi ke sarang buaya", "teks": "Akar sihir menutup jalan ke sarang Buaya Putih." },
+    { "id": "p.terlerai", "bila": "rawat", "misi": "bab2", "jenis": "disahkan", "dari": "Nek Siti", "tempat": "Titi ke sarang buaya", "teks": "Empat teratai cukup untuk meleraikan akar sihir. Jalan ke sarang dah terbuka." },
+    { "id": "p.jernih", "bila": "sarang", "misi": "bab2", "jenis": "dilihat", "dari": "Kau sendiri", "tempat": "Sarang buaya", "teks": "Selepas Buaya Putih tenang, air di sekeliling sarang mula jernih semula." }
+  ],
   "quest": [
-    { "id": "mula", "type": "talk", "target": "tok", "objective": "Jumpa Tok Penghulu dekat perigi",
+    { "id": "mula", "tempat": "Kampung, simpang perigi", "dari": "Tok Penghulu", "type": "talk", "target": "tok", "objective": "Jumpa Tok Penghulu dekat perigi",
       "lines": ["Syukur kau dah sampai. Kampung ni ada masalah besar.", "Lendir dah penuh kat hutan seberang sungai. Orang tak berani lalu.", "Tolong hapuskan 5 ekor lendir. Ikut jalan ke timur, lalu jambatan."] },
-    { "id": "lendir", "type": "kill", "target": "slime", "count": 5, "objective": "Hapuskan lendir",
+    { "id": "lendir", "tempat": "Hutan seberang sungai, timur kampung", "dari": "Tok Penghulu", "type": "kill", "target": "slime", "count": 5, "objective": "Hapuskan lendir",
       "reminder": ["Lendir banyak kat hutan sebelah timur. Ikut jalan, lalu jambatan."] },
-    { "id": "lapor", "type": "talk", "target": "tok", "objective": "Balik jumpa Tok Penghulu", "gold": 15,
+    { "id": "lapor", "tempat": "Kampung, simpang perigi", "dari": "Tok Penghulu", "type": "talk", "target": "tok", "objective": "Balik jumpa Tok Penghulu", "gold": 15,
       "lines": ["Hebat! Tapi itu cuma anak-anaknya.", "Raja Lendir duduk kat runtuhan batu di utara. Dia jaga peti Keris Pusaka kampung kita.", "Ambil 15 syiling ni. Jumpa Pak Besi dulu, beli kelengkapan.", "Kalau raja tu melompat, tengok bulatan merah kat tanah. Cepat-cepat elak!"] },
-    { "id": "raja", "type": "kill", "target": "boss", "count": 1, "objective": "Kalahkan Raja Lendir di runtuhan utara",
+    { "id": "raja", "tempat": "Runtuhan batu, utara hutan", "dari": "Tok Penghulu", "type": "kill", "target": "boss", "count": 1, "objective": "Kalahkan Raja Lendir di runtuhan utara",
       "reminder": ["Runtuhan tu di hujung jalan, seberang sungai lepas tu ke utara."] },
-    { "id": "peti", "type": "open", "target": "pusaka", "objective": "Buka peti di runtuhan",
+    { "id": "peti", "tempat": "Runtuhan batu, utara hutan", "dari": "Tok Penghulu", "type": "open", "target": "pusaka", "objective": "Buka peti di runtuhan",
       "lines": ["Kau jumpa Keris Pusaka!", "Kau genggam hulunya. Terasa hangat."], "item": "keris_pusaka", "reminder": ["Raja dah tumbang? Petinya ada kat runtuhan tu."] },
-    { "id": "pulang", "type": "talk", "target": "tok", "objective": "Bawa keris kepada Tok Penghulu", "gold": 50,
+    { "id": "pulang", "tempat": "Kampung, simpang perigi", "dari": "Tok Penghulu", "type": "talk", "target": "tok", "objective": "Bawa keris kepada Tok Penghulu", "gold": 50,
       "lines": ["Keris Pusaka! Tak sangka aku dapat tengok lagi.", "Dia dah pilih tuan baru. Simpanlah keris tu, pahlawan.", "Rehatlah dulu. Nanti jumpa aku balik, ada satu lagi hal."] },
-    { "id": "khabar", "type": "talk", "target": "tok", "objective": "Jumpa Tok Penghulu semula",
+    { "id": "khabar", "tempat": "Kampung, simpang perigi", "dari": "Tok Penghulu", "type": "talk", "target": "tok", "objective": "Jumpa Tok Penghulu semula",
       "lines": ["Air sungai kita dah mula keruh, dan ikan mati.", "Puncanya dari Paya Kelip-kelip di selatan. Nek Siti, bidan paya, minta tolong.", "Ikut jalan ke selatan, lepas pagar. Hati-hati."] },
-    { "id": "nek", "type": "talk", "target": "nek", "objective": "Pergi ke Paya Kelip-kelip di selatan dan jumpa Nek Siti", "guide": "tok", "reminder": ["Paya tu di selatan. Ikut jalan lepas pagar kampung."],
+    { "id": "nek", "tempat": "Paya Kelip-kelip, selatan kampung", "dari": "Tok Penghulu", "type": "talk", "target": "nek", "objective": "Pergi ke Paya Kelip-kelip di selatan dan jumpa Nek Siti", "guide": "tok", "reminder": ["Paya tu di selatan. Ikut jalan lepas pagar kampung."],
       "lines": ["Sampai juga kau, cu. Buaya Putih, penunggu paya ni, dah jadi gila.", "Ada sumpahan racun dalam badannya. Akar sihir pula menutup jalan ke sarangnya.", "Carikan nenek 4 kuntum teratai. Tumbuhnya di pulau-pulau kecil sekitar paya."] },
-    { "id": "teratai", "type": "collect", "target": "teratai", "count": 4, "objective": "Petik teratai di paya", "guide": "nek", "reminder": ["Cari pulau kecil di barat, di tengah, di timur dan di tenggara. Ikut titi."] },
-    { "id": "rawat", "type": "talk", "target": "nek", "objective": "Bawa teratai kepada Nek Siti", "item": "azimat_kelip",
+    { "id": "teratai", "tempat": "Pulau-pulau kecil di paya", "dari": "Nek Siti", "type": "collect", "target": "teratai", "count": 4, "objective": "Petik teratai di paya", "guide": "nek", "reminder": ["Cari pulau kecil di barat, di tengah, di timur dan di tenggara. Ikut titi."] },
+    { "id": "rawat", "tempat": "Paya Kelip-kelip, pondok Nek Siti", "dari": "Nek Siti", "type": "talk", "target": "nek", "objective": "Bawa teratai kepada Nek Siti", "item": "azimat_kelip",
       "lines": ["Cantik! Cukup untuk leraikan akar tu.", "Ambil Azimat Kelip-kelip ni. Bekal untuk kau.", "Buaya tu menerkam lurus. Elak ke tepi, dan serang masa dia pening!"] },
-    { "id": "buaya", "type": "kill", "target": "buaya", "count": 1, "objective": "Tenangkan Buaya Putih di sarangnya, selatan paya", "guide": "nek", "reminder": ["Sarangnya di hujung titi ke selatan. Elak ke tepi bila dia menerkam."] },
-    { "id": "sarang", "type": "open", "target": "sarang", "objective": "Buka peti di sarang buaya", "item": "sundang_buaya", "guide": "nek", "reminder": ["Ada peti lama di sarang tu, cu."],
+    { "id": "buaya", "tempat": "Sarang buaya, selatan paya", "dari": "Nek Siti", "type": "kill", "target": "buaya", "count": 1, "objective": "Tenangkan Buaya Putih di sarangnya, selatan paya", "guide": "nek", "reminder": ["Sarangnya di hujung titi ke selatan. Elak ke tepi bila dia menerkam."] },
+    { "id": "sarang", "tempat": "Sarang buaya, selatan paya", "dari": "Nek Siti", "type": "open", "target": "sarang", "objective": "Buka peti di sarang buaya", "item": "sundang_buaya", "guide": "nek", "reminder": ["Ada peti lama di sarang tu, cu."],
       "lines": ["Kau jumpa Sundang Buaya!", "Air di sekeliling kau mula jernih semula."] },
-    { "id": "tamat", "type": "talk", "target": "tok", "objective": "Balik beritahu Tok Penghulu", "gold": 100, "guide": "nek", "reminder": ["Paya dah tenang. Pergilah beritahu Tok Penghulu."],
+    { "id": "tamat", "tempat": "Kampung, simpang perigi", "dari": "Nek Siti", "type": "talk", "target": "tok", "objective": "Balik beritahu Tok Penghulu", "gold": 100, "guide": "nek", "reminder": ["Paya dah tenang. Pergilah beritahu Tok Penghulu."],
       "lines": ["Air sungai dah jernih! Budak-budak dah berani mandi.", "Dua kali kau selamatkan kami. Nama kau akan disebut lama di sini.", "Tamat buat masa ini. Terima kasih sebab main!"] }
   ]
 }
