@@ -13,6 +13,7 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Guru Kampung (Pak Jali, Cik Seri): kedudukan, dialog ikut langkah, rupa, pemerhatian | `data/guru.json` (`npc`, `guru`, `petunjuk`) |
 | Slot ilmu HUD (butang 1-3): Beg → Ilmu, `player.slot` | `js/game.js` `setSlot`, `js/ui.js` `ilmuku` |
 | Tetikus: klik kiri serang ke arah kursor, klik kanan ilmu pilihan (Beg → Ilmu → Pilih slot → Klik kanan), `player.tetikus` | `js/input.js`, `js/game.js` `setTetikus`/`aimAt`, `js/render.js` `unproject`, ujian `tools/test_tetikus.js` |
+| Kamera semasa dialog NPC: sudut Q/R dan kedudukan kekal, tiada pusingan automatik (NPC sahaja menoleh ke kamera, `npcTurn`) | `js/main.js` `tick`, `js/render.js` `npcTurn`, ujian `tools/test_kamera.js` |
 | Haiwan liar (anjing, beruang, ular): statistik, amaran, bahan | `data/balance.json` (`serang`, `bahan`), titik muncul dalam peta (`selepas`), logik `updateLiar` dalam `js/game.js` |
 | Misi utama/sampingan, submisi, petunjuk jurnal | `data/story.json` (`misi`, `petunjuk`; langkah dalam `quest`), logik dalam `js/misi.js` |
 | Ujian misi dan simpanan lama | `tools/test_misi.js`, `tools/bot.js` (lihat komen dalam fail) |
