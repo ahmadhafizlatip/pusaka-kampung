@@ -67,6 +67,9 @@ data = {
     "enemies": [{"type": t, "x": round(x * T), "y": round(y * T)} for t, x, y in enemies],
     "boss": {"type": "buaya", "x": AX * T, "y": 38 * T},
 }
+# ular tedung di semak bakau (reka-guru-raksasa.md), muncul selepas nek; tambahan sahaja
+liar = [("ular", 18, 17, "nek"), ("ular", 20, 24, "nek"), ("ular", 37, 23, "nek")]
+data["enemies"] += [{"type": t, "x": x * T + 8, "y": y * T + 8, "selepas": s} for t, x, y, s in liar]
 # semua tempat penting mesti boleh dicapai dari pintu masuk
 seen, q = {(24, 5)}, deque([(24, 5)])
 while q:
@@ -74,7 +77,7 @@ while q:
     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         c = (x + a, y + b)
         if c not in seen and 0 <= c[0] < N and 0 <= c[1] < N and g[c[1]][c[0]] != "w": seen.add(c); q.append(c)
-for x, y in spots + [(24, 38), (17.5, 10.6), (33, 10)] + [(a, b) for _, a, b in enemies]:
+for x, y in spots + [(24, 38), (17.5, 10.6), (33, 10)] + [(a, b) for _, a, b in enemies] + [(a, b) for _, a, b, _ in liar]:
     assert (int(x), int(y)) in seen, ("tak boleh dicapai", x, y)
 Path(__file__).resolve().parents[1].joinpath("data/map_paya.json").write_text(json.dumps(data, indent=1))
 print(len(objs), "objek"); print("\n".join(data["ground"]))

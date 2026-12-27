@@ -11,8 +11,8 @@ const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) 
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storan disekat */ } } };
 
 async function boot() {
-  const [kampung, paya, story, balance, items, skills, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; })]);
-  const game = new Game({ maps: { kampung, paya }, story, balance, items, skills }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks);
+  const [kampung, paya, story, balance, items, skills, guru, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; })]);
+  const game = new Game({ maps: { kampung, paya }, story, balance, items, skills, guru }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks);
   let playing = false, target = 0, saveT = 0, home = null; // home: sudut asal semasa kamera dialog
   let intro = null, talking = false;
   const lagu = () => (game.mapId === 'paya' ? 'paya' : 'kampung');
@@ -33,6 +33,11 @@ async function boot() {
     if (ev === 'rage') ui.toast(`${balance.enemies[d.type].name} mengamuk!`);
     if (ev === 'dizzy') { play('slam'); view.shake = 5; view.burst(d.x, d.y, '#857a72', 16, 2); view.text(d.x, d.y, 'Pening!', '#ffd34d', 30); }
     if (ev === 'spit') play('spit');
+    if (ev === 'amaran') { play(balance.enemies[d.type].serang.bunyi); duck(0.4, 0.5); } // haiwan liar: amaran berbentuk di tanah + satu bunyi
+    if (ev === 'liarSerang' && d.type === 'beruang_liar') { play('slam'); view.shake = 4; view.burst(d.x + d.face[0] * 20, d.y + d.face[1] * 20, '#857a72', 12, 2); }
+    if (ev === 'bahan') { play('pickup'); view.burst(d.x, d.y, '#fff3d6', 8); ui.toast(`Dapat ${items[d.id].name}${d.n > 1 ? ` ×${d.n}` : ''} (Beg → Bahan)`); }
+    if (ev === 'sell') { play('pickup'); persist(); }
+    if (ev === 'petunjuk') { play('quest'); ui.toast('Petunjuk baharu'); persist(); }
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
     if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#faa8cc', 14); ui.toast('Dapat teratai'); }
     if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');

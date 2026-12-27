@@ -29,7 +29,7 @@ def rr(v, cx, cy, rx, ry, z0, z1, col, n=4):
     v.put((abs((v.x - cx) / rx) ** n + abs((v.y - cy) / ry) ** n <= 1) & (v.z >= z0) & (v.z <= z1), col)
 
 
-def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0, corak=None, belakang=False, labuh=False, tukul=False):
+def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0, corak=None, belakang=False, labuh=False, tukul=False, pendek=(), alat=None):
     v = Vol(24, 34, 32)
     X, Y = 11.5, 15.5
     hero = name.startswith("hero")
@@ -89,6 +89,10 @@ def orang(Vol, name, baju, seluar, sampin, kepala, step=0, attack=False, nafas=0
     muka(8, 9, h + 2, h + 4, GELAP)
     muka(14, 15, h + 2, h + 4, GELAP)
     kepala(v, X, Y, h)
+    if pendek:  # lebih rendah daripada Pewaris: buang lapisan badan, kaki dan tapak kekal
+        v.a = np.concatenate([np.delete(v.a, list(pendek), axis=0), np.zeros((len(pendek), *v.a.shape[1:]), np.uint8)])
+    if alat:  # tongkat, bakul: selepas dipendekkan supaya tak terpotong
+        alat(v, X, Y, h - len(pendek))
     v.save(name, tona=1)
 
 
@@ -118,9 +122,8 @@ def songkok(v, X, Y, h):
     rr(v, X, Y - .3, 6.5, 5.3, h + 6, h + 10, HITAM, 3)
 
 
-def tudung(v, X, Y, h):
+def tudung(v, X, Y, h, KAIN=(250, 206, 110), LIPAT=(222, 160, 72)):
     on = lambda: v.a[..., 3] > 0
-    KAIN, LIPAT = (250, 206, 110), (222, 160, 72)
     muka = (abs(v.x - X) <= 4.6) & (v.y > Y + 1.5) & (v.z >= h + 1) & (v.z <= h + 5)
     kulit = on() & muka
     simpan = v.a[kulit].copy()

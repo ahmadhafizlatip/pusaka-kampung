@@ -94,8 +94,18 @@ export class UI {
         const it = game.items[id], have = it.slot && p.bag[id];
         out.push(this.row(this.icon(id), it.name + (!it.slot && p.bag[id] ? ` (ada ${p.bag[id]})` : ''), it.desc, this.effects(it), have ? 'Dah ada' : `${it.price} syiling`, () => game.buy(id), have || p.gold < it.price));
       }
+      if (this.keeper.asah) for (const id of Object.keys(game.items)) { // Pak Besi beli lebihan bahan sahaja
+        const it = game.items[id], extra = game.lebihan(id);
+        if (!it.jual || !p.bag[id]) continue;
+        out.push(this.row(this.icon(id), `Jual ${it.name} (ada ${p.bag[id]})`, extra ? `Lebihan ${extra}. Bahan untuk guru disimpan.` : 'Tiada lebihan. Semua masih diperlukan guru.', 'Bahan', `+${it.jual} syiling`, () => game.sell(id), !extra));
+      }
     } else for (const id of Object.keys(game.items)) if (p.bag[id]) {
       const it = game.items[id], on = it.slot && p.equip[it.slot] === id;
+      if (it.bahan) { // Beg → Bahan: untuk guru, tiada beban atau pereputan
+        const need = game.bahanPerlu(id);
+        out.push(this.row(this.icon(id), `${it.name} x${p.bag[id]}`, `Bahan. ${it.desc}${need ? ` Guru masih perlukan ${need}.` : ''}`, '', 'Bahan', () => {}, true));
+        continue;
+      }
       const useless = !it.slot && !((it.heal && p.hp < game.maxHp) || (it.energy && p.energy < game.bal.player.energy));
       const r = this.row(this.icon(id), it.slot ? it.name : `${it.name} x${p.bag[id]}`, `${it.slot ? `${SLOT[it.slot]}. ` : ''}${it.desc}`, this.effects(it), on ? (it.slot === 'weapon' ? 'Dipakai' : 'Tanggal') : it.slot ? 'Pakai' : 'Guna', () => game.use(id), (on && it.slot === 'weapon') || useless);
       r.classList.toggle('on', !!on); out.push(r);

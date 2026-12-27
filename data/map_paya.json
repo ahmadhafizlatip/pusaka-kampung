@@ -1108,6 +1108,24 @@
    "type": "lumpur",
    "x": 272,
    "y": 310
+  },
+  {
+   "type": "ular",
+   "x": 296,
+   "y": 280,
+   "selepas": "nek"
+  },
+  {
+   "type": "ular",
+   "x": 328,
+   "y": 392,
+   "selepas": "nek"
+  },
+  {
+   "type": "ular",
+   "x": 600,
+   "y": 376,
+   "selepas": "nek"
   }
  ],
  "boss": {

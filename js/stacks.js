@@ -10,6 +10,7 @@ const TONA = new Map([
   ['151c39', '293d74', '4f68a2'], ['831d2b', 'd83336', 'ff6956'], ['a76218', 'ebaf2c', 'ffe481'], ['304a68', '4e748e', '7ba3b4'],
   ['cbb28c', 'fae4b9', 'fff3d6'], ['6a263e', '913751', 'b65468'], ['cc845c', 'f0b280', 'ffcb9a'], ['241d24', '2e282e', '4c444c'],
   ['387430', '70ac34', 'b0d64a'], ['265c32', '428838', '6cae44'], ['a06830', 'e2ac54', 'f8d080'],
+  ['854824', 'c47d38', 'f0b65d'], ['231e25', '40343a', '655256'], ['434322', '858331', 'c5bc59'], ['2e4228', '4a6834', '6e8c44'], ['22625f', '3a9692', '6cc4b4'], // guru dan haiwan liar
 ].map((t) => { const v = t.map((x) => { const n = parseInt(x, 16); return [n >> 16, (n >> 8) & 255, n & 255]; }); if (t[1] === 'c75c41' || t[1] === '4e748e') v.atap = true; return [parseInt(t[1], 16), v]; })); // atap: satah besar kekal tona asas
 
 export class Stack {
