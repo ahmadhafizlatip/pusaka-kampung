@@ -85,6 +85,15 @@ export function run() {
   g.misi.selesai.add('bubu_lapor'); ok(/simpul/.test(g.bual(S).lines.join(' ')), 'Cik Seri selepas bubu_lapor');
   ok(!/awang|pendayung|cincin/i.test(JSON.stringify([J.bual, J.periksa, S.bual, g.misi.clues.find((c) => c.id === 'p.tongkat')])), 'nama dalang atau petunjuk cincin dalam dialog guru');
 
+  // 9. ular yang berehat dekat Nek tidak menyekat belajar (bot: belajar wave); ular yang memburu menyekat
+  at('buaya', 'paya'); const nek = g.npcs.find((n) => n.id === 'nek'), ul = of('ular')[0];
+  Object.assign(g.player, { x: nek.x, y: nek.y + 20 }); Object.assign(ul, { x: nek.x + 60, y: nek.y + 100, hunt: false, act: null });
+  g.enemies = g.enemies.filter((e) => e === ul || Math.hypot(e.x - g.player.x, e.y - g.player.y) > 160);
+  ok(!g.fighting, 'ular berehat 115 unit dikira bertempur');
+  const pw = g.skills.find((s) => s.id === 'wave'); g.gain('keris_pusaka');
+  ok(g.learn(nek, 'wave'), 'tak boleh belajar Semangat Keris dengan ular berehat berdekatan'); g.endLatihan();
+  ul.hunt = true; ok(g.fighting, 'ular memburu tidak dikira bertempur'); ul.hunt = false; ul.act = { fase: 'amaran', t: 0, dir: [0, -1] }; ok(g.fighting, 'ular beri amaran tidak dikira bertempur');
+
   g.rand = rand; g.load(keep);
   return out.length ? out.join('\n') : 'ok: muncul, bahan, muncul semula, simpanan, jual, amaran, kawasan, guru';
 }
