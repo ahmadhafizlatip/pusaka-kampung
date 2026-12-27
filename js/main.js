@@ -23,7 +23,7 @@ async function boot() {
   const light = () => (view.map.siang ? lightOf(view.cam.a) : LEGACY);
   const dress = () => pakaian.wear(game.player.equip, light()); // rupa hero ikut kelengkapan semasa
   dress();
-  let playing = false, target = 0, saveT = 0, home = null; // home: sudut asal semasa kamera dialog
+  let playing = false, target = 0, saveT = 0;
   let intro = null, talking = false;
   const insets = new Sisipan(), adegan = new Adegan({ game, view, ui, play });
   ui.onLine = (l) => { insets.set(l?.sisipan || null); adegan.line(l); if (l?.bunyi) play(l.bunyi); }; // sisipan, fasa adegan dan bunyi ikut baris dialog
@@ -125,7 +125,7 @@ async function boot() {
   const peta = new Peta(game, $('peta'), $('petacv'), $('petaket'));
   $('petatutup').onclick = (e) => { e.stopPropagation(); peta.close(); };
 
-  let hudT = 0, back = false, musikT = 0; // kamera sedang kembali: kawalan terus ikut sudut asal, bukan sudut pertengahan
+  let hudT = 0, musikT = 0;
   function tick(dt) {
     if (setting && input.hit('Escape', 'KeyO')) closeSettings();
     else if (setting) { /* permainan berhenti semasa tetapan dibuka */ }
@@ -137,7 +137,7 @@ async function boot() {
       if (intro.done) endIntro();
     } else if (playing) {
       if (input.hit('KeyO')) openSettings();
-      if (home !== null && !ui.dialog) { target = home; home = null; view.talk = null; back = true; } // dialog tamat: pulihkan sudut
+      if (view.talk && !ui.dialog) view.talk = null; // dialog tamat: NPC kembali kepada arah sebenar
       const locked = (!!ui.dialog && !!game.map.siang) || !!ui.panel; // beg dibuka: kamera dunia tidak berpusing
       if (!locked && input.hit('KeyQ')) target -= Math.PI / 4;
       if (!locked && input.hit('KeyR')) target += Math.PI / 4;
@@ -173,15 +173,15 @@ async function boot() {
         const near = game.nearby(), d = input.hit('KeyE', 'Enter') && game.interact();
         if (d?.adegan) { game.player.moving = false; adegan.start(d.step); play('talk'); }
         else if (d) {
-          if (game.map.siang && near.kind === 'npc') { home = target; view.talk = near.o; target = view.talkAngle(game, near.o, target); back = false; }
+          if (game.map.siang && near.kind === 'npc') view.talk = near.o; // kamera kekal pada sudut Q/R pemain; NPC sahaja menoleh (render npcTurn)
           game.player.moving = false; ui.open(d); play(near?.kind !== 'chest' ? 'talk' : d.name === 'Peti Lama' ? 'peti' : 'kunci');
-        } else { game.update(dt, input.world(back ? target : view.cam.a)); kaki(); }
+        } else { game.update(dt, input.world(view.cam.a)); kaki(); }
       }
       if ((saveT += dt) > 10) { saveT = 0; persist(); }
     } else { game.time += dt; target += dt * 0.12; }
     input.flush();
     view.cam.a += (target - view.cam.a) * (1 - Math.exp(-9 * dt));
-    if (Math.abs(target - view.cam.a) < 0.002) { view.cam.a = target; back = false; }
+    if (Math.abs(target - view.cam.a) < 0.002) view.cam.a = target;
     const f = 1 - Math.exp(-8 * dt), fo = view.focus || game.player; view.cam.x += (fo.x - view.cam.x) * f; view.cam.y += (fo.y - view.cam.y) * f;
     suasana(intro ? null : kawasan()); duckSuasana(adegan.on ? 0.45 : 1);
     insets.update(dt); adegan.update(dt);
@@ -220,7 +220,7 @@ async function boot() {
   function start(saved) {
     unlock(); if (!saved || !game.load(saved)) game.reset(); dress(); persist(); // simpanan lama terus ditulis semula dalam versi baharu
     target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; // permainan baharu bermula serong
-    home = null; view.talk = null; scene(); $('title').hidden = true; document.activeElement?.blur();
+    view.talk = null; scene(); $('title').hidden = true; document.activeElement?.blur();
     if (!saved) { // main baharu: pembukaan dahulu, kamera sudah pada sudut serong Simpang Perigi
       view.cam.a = target; intro = new Intro(stacks, play); $('intro').hidden = false; $('sari').dataset.i = ''; song('tema'); drawIntro(); return;
     }

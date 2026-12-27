@@ -258,33 +258,6 @@ export class Renderer {
     return Math.max(-Math.PI / 4, Math.min(Math.PI / 4, v)) - a;
   }
 
-  // bahagian wajah NPC yang tak dilindungi pada sudut a (0 hingga 1)
-  faceSeen(game, n, a) {
-    const c = Math.cos(a), s = Math.sin(a), at = (o) => { const dx = o.x - n.x, dy = o.y - n.y; return [Math.round(dx * c - dy * s), Math.round((dx * s + dy * c) * SQUASH)]; };
-    const v = this.npcTurn(n, a) + a, front = [], mask = (name, o, turn) => {
-      const [x, y] = at(o); if (y <= 0) return;
-      const st = this.stacks[name], i = ((Math.round(((turn + a) / (Math.PI * 2)) * 32) % 32) + 32) % 32, f = st.any[i]; if (f) front.push([x - st.R, y - st.base, st.R * 2, f.mask]);
-    };
-    mask('hero_idle', game.player, turnOf(game.player.face));
-    for (const o of game.objects) if (Math.hypot(o.x - n.x, o.y - n.y) < 90 && game.active(o)) mask(o.type, o, o.turn);
-    for (const o of game.npcs) if (o !== n) mask(o.sprite, o, turnOf(o.face));
-    let seen = 0, all = 0;
-    for (let u = -4; u <= 4; u += 2) for (let z = 11; z <= 19; z += 2) {
-      const X = Math.round(u * Math.cos(v) - 4.5 * Math.sin(v)), Y = Math.round((u * Math.sin(v) + 4.5 * Math.cos(v)) * SQUASH) - z; all++;
-      if (!front.some(([x, y, w, m]) => X >= x && X < x + w && Y >= y && m[(Y - y) * w + X - x])) seen++;
-    }
-    return seen / all;
-  }
-
-  // sudut paling dekat yang menunjukkan wajah; kalau tiada yang cukup jelas, yang terbaik
-  talkAngle(game, n, from) {
-    const old = this.talk; this.talk = n;
-    let best = from, top = -1;
-    for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const a = from + (k * Math.PI) / 4, q = this.faceSeen(game, n, a); if (q > top + 0.001) { top = q; best = a; } if (q >= 0.9) break; }
-    this.talk = old; this.talkSeen = top;
-    return best;
-  }
-
   // pudarkan objek di depan hanya bila sebahagian besar hero terlindung
   uncover(list, dt) {
     const i = list.findIndex((o) => o.hero);
