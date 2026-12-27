@@ -16,5 +16,8 @@ Main secara tempatan: `python -m http.server 8123`, kemudian buka http://localho
 | Peta | `data/map.json`, `data/map_paya.json` (dijana oleh `tools/make_map.py`, `tools/make_map_paya.py`) |
 | Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy) |
 | Peraturan game | `js/game.js` |
+| Muzik (gambus, bonang, rebana, serunai, gong; disintesis WebAudio) | `js/muzik.js` (lagu dalam `LAGU`, lapisan tempur `TEMPUR`), bus bunyi dan tetapan dalam `js/audio.js` |
+| Pembukaan 20 saat | `js/intro.js` (teks dalam `BABAK`) |
+| Rakam muzik ke WAV untuk semakan | `tools/rakam_muzik.js` |
 
 Untuk terbitkan: muat naik `index.html`, `style.css`, `js/`, `data/` dan `assets/` ke mana-mana hosting statik.

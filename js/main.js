@@ -3,7 +3,8 @@ import { loadStacks } from './stacks.js';
 import { Renderer } from './render.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
-import { play, unlock, toggleMute, isMuted } from './audio.js';
+import { play, unlock, toggleMute, isMuted, song, combat, sting, duck, volume, setVolume, state } from './audio.js';
+import { Intro } from './intro.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'pusaka-kampung-save';
 const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw new Error(`data/${n}.json: ${r.status}`); return r.json(); };
@@ -13,6 +14,8 @@ async function boot() {
   const [kampung, paya, story, balance, items, skills, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; })]);
   const game = new Game({ maps: { kampung, paya }, story, balance, items, skills }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks);
   let playing = false, target = 0, saveT = 0, home = null; // home: sudut asal semasa kamera dialog
+  let intro = null, talking = false;
+  const lagu = () => (game.mapId === 'paya' ? 'paya' : 'kampung');
   const persist = () => store.set(game.save());
 
   function on(ev, d) {
@@ -20,7 +23,8 @@ async function boot() {
     if (['swing', 'hurt', 'pickup', 'heal', 'level', 'kill', 'hit', 'dodge', 'charge', 'slam'].includes(ev)) play(ev);
     if (ev === 'hit') { view.text(d.e.x, d.e.y, `${d.dmg}${d.crit ? '!' : ''}`, d.crit ? '#ffd34d' : '#ffffff'); view.shake = Math.max(view.shake, d.crit ? 3 : 1.5); }
     if (ev === 'hurt') { view.text(p.x, p.y, `-${d.dmg}`, '#ff6b74', 32); view.shake = 4; }
-    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); }
+    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); if (b.boss) { combat(false); sting('menang'); } }
+    if (ev === 'charge') duck(0.25, 0.8); // senyap seketika sebelum terkam/hentak: amaran jelas
     if (ev === 'level') { view.text(p.x, p.y, 'NAIK TAHAP!', '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 20); if (d) ui.toast(`Skill baru: ${d.name} (kekunci ${skills.indexOf(d) + 1})`); }
     if (ev === 'heal') { view.text(p.x, p.y, 'HP penuh', '#8ff0a0', 32); persist(); }
     if (ev === 'dodge') view.burst(p.x, p.y, '#e0cb8e', 5, 1);
@@ -32,7 +36,7 @@ async function boot() {
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
     if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#faa8cc', 14); ui.toast('Dapat teratai'); }
     if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');
-    if (ev === 'map') { scene(); play('talk'); ui.toast(game.map.name); persist(); }
+    if (ev === 'map') { scene(); play('talk'); ui.toast(game.map.name); song(lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
     if (ev === 'locked') { play('no'); ui.toast(`${d.name} dibuka pada tahap ${d.level}`); }
     if (ev === 'pickup' && d.type !== 'coin') ui.toast(`Dapat ${items[d.type].name}${items[d.type].slot ? '. Tekan I untuk pakai' : ''}`);
@@ -52,12 +56,23 @@ async function boot() {
 
   let hudT = 0, back = false; // kamera sedang kembali: kawalan terus ikut sudut asal, bukan sudut pertengahan
   function tick(dt) {
-    if (playing) {
+    if (setting && input.hit('Escape', 'KeyO')) closeSettings();
+    else if (setting) { /* permainan berhenti semasa tetapan dibuka */ }
+    else if (intro) {
+      intro.update(dt);
+      if (input.hit('Escape', 'Enter', 'Space', 'KeyE')) intro.skip();
+      drawIntro();
+      if (intro.done) endIntro();
+    } else if (playing) {
+      if (input.hit('KeyO')) openSettings();
       if (home !== null && !ui.dialog) { target = home; home = null; view.talk = null; back = true; } // dialog tamat: pulihkan sudut
       const locked = !!ui.dialog && !!game.map.siang;
       if (!locked && input.hit('KeyQ')) target -= Math.PI / 4;
       if (!locked && input.hit('KeyR')) target += Math.PI / 4;
       if (input.hit('KeyM')) mute();
+      if (talking !== !!ui.dialog) { talking = !!ui.dialog; duck(talking ? 0.55 : 1); } // dialog mudah dibaca
+      const boss = game.enemies.find((e) => balance.enemies[e.type].boss && !e.dead);
+      combat(!!boss && Math.hypot(boss.x - game.player.x, boss.y - game.player.y) < 190);
       if (ui.dialog) {
         if (input.hit('KeyE', 'Space', 'Enter')) ui.next();
       } else if (ui.panel) {
@@ -88,15 +103,48 @@ async function boot() {
   }
 
   function mute() { const m = toggleMute(); $('mute').textContent = m ? 'Bunyi: tutup' : 'Bunyi: buka'; }
-  $('mute').textContent = isMuted() ? 'Bunyi: tutup' : 'Bunyi: buka'; $('mute').onclick = (e) => { mute(); e.target.blur(); };
+  $('mute').textContent = isMuted() ? 'Bunyi: tutup' : 'Bunyi: buka'; $('mute').onclick = (e) => { unlock(); mute(); e.target.blur(); };
+
+  // ---- tetapan bunyi: muzik dan kesan bunyi berasingan, disimpan dalam localStorage ----
+  let setting = false;
+  for (const k of ['muzik', 'sfx']) {
+    const r = $(`v${k}`), show = () => { $(`o${k}`).textContent = `${r.value}%`; };
+    r.value = Math.round(volume()[k] * 100); show();
+    r.oninput = () => { unlock(); setVolume(k, r.value / 100); show(); if (k === 'sfx') play('talk'); };
+  }
+  function openSettings() { setting = true; game.player.moving = false; $('tetapan').hidden = false; $('vmuzik').focus(); }
+  function closeSettings() { setting = false; $('tetapan').hidden = true; document.activeElement?.blur(); }
+  $('ttutup').onclick = closeSettings; $('opentetapan').onclick = (e) => { e.target.blur(); openSettings(); }; $('ttajuk').onclick = () => { unlock(); openSettings(); };
+
+  // ---- pembukaan ----
+  function drawIntro() {
+    const c = $('introcv'), W = view.low.width, H = view.low.height, k = view.scale / (window.devicePixelRatio || 1);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; c.style.width = `${W * k}px`; c.style.height = `${H * k}px`; }
+    intro.draw(c.getContext('2d'), W, H); c.style.opacity = intro.cover; $('intro').style.background = `rgba(13,10,18,${intro.cover})`;
+    const tx = intro.text, s = $('sari');
+    if (s.dataset.i !== String(intro.line)) { s.dataset.i = intro.line; s.textContent = tx ? tx[1] : ''; s.classList.toggle('atuk', !!tx?.[2]); s.getAnimations().forEach((a) => a.cancel()); s.animate([{ opacity: 0 }, { opacity: 1 }], 600); }
+  }
+  function endIntro() { // langkau atau tamat biasa: keadaan misi yang sama (main baharu, jumpa Tok)
+    intro = null; $('intro').hidden = true; input.keys.clear(); input.held = false;
+    song(lagu()); enterPlay();
+  }
+  $('langkau').onpointerdown = (e) => { e.preventDefault(); intro?.skip(); };
+
   function start(saved) {
     unlock(); if (!saved || !game.load(saved)) game.reset(); persist(); // simpanan lama terus ditulis semula dalam versi baharu
     target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; // permainan baharu bermula serong
-    home = null; view.talk = null; scene();
-    playing = true; $('title').hidden = true; $('hud').hidden = false; document.activeElement?.blur();
+    home = null; view.talk = null; scene(); $('title').hidden = true; document.activeElement?.blur();
+    if (!saved) { // main baharu: pembukaan dahulu, kamera sudah pada sudut serong Simpang Perigi
+      view.cam.a = target; intro = new Intro(stacks, play); $('intro').hidden = false; $('sari').dataset.i = ''; song('tema'); drawIntro(); return;
+    }
+    song(lagu()); enterPlay();
   }
+  function enterPlay() { playing = true; $('hud').hidden = false; }
   view.cam.x = game.player.x; view.cam.y = game.player.y;
   const old = store.get(), saved = Game.canLoad(old) ? old : null;
+  song('tema'); // dimainkan selepas interaksi pertama
+  const first = () => { unlock(); removeEventListener('pointerdown', first); removeEventListener('keydown', first); };
+  addEventListener('pointerdown', first); addEventListener('keydown', first);
   $('loading').hidden = true; $('menu').hidden = false; $('continue').hidden = !saved;
   $('continue').onclick = () => start(store.get());
   $('new').onclick = () => { if (!saved || confirm('Mula semula? Simpanan lama akan dipadam.')) start(null); };
@@ -105,6 +153,6 @@ async function boot() {
 
   let last = performance.now();
   requestAnimationFrame(function loop(now) { tick(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); });
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick }; // untuk ujian tempatan
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, get intro() { return intro; }, audio: state }; // untuk ujian tempatan
 }
 boot().catch((e) => { console.error(e); $('loading').textContent = `Gagal muat game: ${e.message}`; });
