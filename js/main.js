@@ -209,6 +209,6 @@ async function boot() {
 
   let last = performance.now();
   requestAnimationFrame(function loop(now) { tick(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); });
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, get intro() { return intro; }, audio: state }; // untuk ujian tempatan
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, get intro() { return intro; }, get playing() { return playing; }, mula() { start(null); endIntro(); }, audio: state }; // untuk ujian tempatan
 }
 boot().catch((e) => { console.error(e); $('loading').textContent = `Gagal muat game: ${e.message}`; });

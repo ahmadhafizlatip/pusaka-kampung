@@ -1,7 +1,16 @@
 // Bot ujian: main quest dari mula sampai tamat melalui input sebenar.
 // Guna: buka http://127.0.0.1:8123, mula game baru, kemudian: (await import('/tools/bot.js')).run()
 // run({ dodge: false }) main tanpa elak dan skill, untuk ukur kesukaran.
+// Masih di skrin tajuk (contoh selepas muat semula, bila pelayar automatik menolak confirm() "Mula semula?"): sedia() mula
+// permainan baharu tanpa pembukaan. Tanpa ini setiap langkah tamat masa kerana tick() tidak menggerakkan hero di luar permainan.
+export function sedia(R = window.__rpg) {
+  if (!R.playing) R.mula();
+  if (R.adegan.on) R.adegan.finish();
+  R.ui.close(); R.ui.closePanel(); R.input.stick = [0, 0]; R.input.held = false; // dialog atau panel terbuka juga menghentikan hero
+  if (!R.playing) throw new Error('Bot: permainan tidak bermula');
+}
 export function run({ dodge = true, only = null } = {}) {
+  sedia();
   const R = window.__rpg, G = R.game, P = G.player, log = [], dist = (o) => Math.hypot(o.x - P.x, o.y - P.y);
   let deaths = 0; const emit = G.emit; G.emit = (e, d) => { if (e === 'die') deaths++; emit(e, d); };
   const cell = (v) => Math.floor(v / 8), key = (a) => a[0] + a[1] * 200;

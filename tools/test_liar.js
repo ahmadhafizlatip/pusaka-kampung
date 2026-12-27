@@ -93,6 +93,12 @@ export function run() {
   const pw = g.skills.find((s) => s.id === 'wave'); g.gain('keris_pusaka');
   ok(g.learn(nek, 'wave'), 'tak boleh belajar Semangat Keris dengan ular berehat berdekatan'); g.endLatihan();
   ul.hunt = true; ok(g.fighting, 'ular memburu tidak dikira bertempur'); ul.hunt = false; ul.act = { fase: 'amaran', t: 0, dir: [0, -1] }; ok(g.fighting, 'ular beri amaran tidak dikira bertempur');
+  // ular yang mematuk ketika pemain lalu, kemudian pulih 106 unit di belakang semasa pemain sampai di Nek: bukan bertempur
+  Object.assign(ul, { x: nek.x + 30, y: nek.y + 120, hunt: true, pulang: false, act: { fase: 'pulih', t: 0, dir: [0, -1], hit: true } });
+  step(1); ok(ul.act?.fase === 'pulih' && !ul.hunt && !g.fighting, `ular pulih jauh dikira bertempur (hunt ${ul.hunt})`);
+  ok(g.learn(nek, 'wave'), 'tak boleh belajar Semangat Keris dengan ular pulih jauh'); g.endLatihan();
+  Object.assign(g.player, { x: ul.x, y: ul.y - 30 }); ul.act = { fase: 'pulih', t: 0, dir: [0, -1], hit: true }; step(1);
+  ok(ul.hunt && g.fighting, 'ular pulih di sebelah pemain tidak dikira bertempur');
 
   g.rand = rand; g.load(keep);
   return out.length ? out.join('\n') : 'ok: muncul, bahan, muncul semula, simpanan, jual, amaran, kawasan, guru';
