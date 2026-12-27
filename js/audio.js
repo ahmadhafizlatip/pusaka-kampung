@@ -1,5 +1,12 @@
-// Bunyi dijana terus dengan WebAudio, jadi tiada fail bunyi.
-let ctx = null, muted = localStorage.getItem('rpg-mute') === '1';
+// Bunyi dijana terus dengan WebAudio, jadi tiada fail bunyi. Satu konteks: induk (senyap) -> muzik + kesan bunyi.
+import { Muzik } from './muzik.js';
+
+const SET = 'pusaka-tetapan';
+let ctx = null, master, sfxBus, musicBus, music = null, want = null, duckT = 0, duckLevel = 1;
+let muted = localStorage.getItem('rpg-mute') === '1';
+const vol = { muzik: 0.6, sfx: 0.8 };
+try { Object.assign(vol, JSON.parse(localStorage.getItem(SET)) || {}); } catch { /* tetapan rosak: guna asal */ }
+
 const SFX = {
   swing: [[420, 160, 0.09, 'triangle', 0.1]], hit: [[220, 90, 0.1, 'square', 0.09]], hurt: [[180, 60, 0.22, 'sawtooth', 0.1]],
   kill: [[300, 60, 0.2, 'square', 0.08]], pickup: [[880, 1320, 0.09, 'square', 0.05]], talk: [[330, 390, 0.05, 'square', 0.04]],
@@ -7,17 +14,63 @@ const SFX = {
   spit: [[700, 240, 0.12, 'triangle', 0.09]], dodge: [[260, 620, 0.12, 'triangle', 0.09]], spin: [[300, 700, 0.14, 'sawtooth', 0.05], [700, 200, 0.16, 'sawtooth', 0.05]], dash: [[900, 180, 0.2, 'sawtooth', 0.06]],
   wave: [[500, 1100, 0.12, 'square', 0.05], [1100, 300, 0.25, 'triangle', 0.1]], no: [[150, 120, 0.09, 'square', 0.05]], charge: [[80, 260, 0.6, 'sawtooth', 0.06]], slam: [[120, 30, 0.35, 'square', 0.16]],
   level: [[392, 392, 0.09, 'square', 0.07], [523, 523, 0.09, 'square', 0.07], [659, 659, 0.09, 'square', 0.07], [1046, 1046, 0.28, 'square', 0.07]],
+  titis: [[1400, 380, 0.07, 'sine', 0.12], [140, 60, 0.18, 'sine', 0.14]], // titis hitam jatuh ke peti
+  riak: [[620, 210, 0.3, 'sine', 0.06]],
 };
-export const unlock = () => { ctx ||= new AudioContext(); ctx.resume(); };
+
+function apply() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  master.gain.setTargetAtTime(muted ? 0 : 1, t, 0.03);
+  sfxBus.gain.setTargetAtTime(vol.sfx, t, 0.03);
+  musicBus.gain.setTargetAtTime(vol.muzik * 0.7 * (duckT > t ? duckLevel : 1), t, 0.05);
+}
+
+// Audio hanya bermula selepas interaksi pertama pemain
+export function unlock() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    master = ctx.createGain(); master.connect(ctx.destination);
+    sfxBus = ctx.createGain(); sfxBus.connect(master);
+    musicBus = ctx.createGain(); musicBus.connect(master);
+    music = new Muzik(ctx, musicBus);
+    setInterval(() => { music.schedule(); if (duckT && ctx.currentTime > duckT) { duckT = 0; duckLevel = 1; apply(); } }, 50);
+    document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()));
+    apply();
+    if (want) music.play(want);
+  }
+  ctx.resume();
+}
 export const isMuted = () => muted;
-export const toggleMute = () => { muted = !muted; localStorage.setItem('rpg-mute', muted ? '1' : '0'); return muted; };
+export const toggleMute = () => { muted = !muted; localStorage.setItem('rpg-mute', muted ? '1' : '0'); apply(); return muted; };
+export const volume = () => ({ ...vol });
+export function setVolume(k, v) { vol[k] = Math.max(0, Math.min(1, v)); try { localStorage.setItem(SET, JSON.stringify(vol)); } catch { /* storan disekat */ } apply(); }
+
+// tukar lagu (pudar silang). Kalau audio belum dibuka, lagu diingat dan dimainkan selepas interaksi pertama.
+export function song(name) { want = name; music?.play(name); }
+export const combat = (on) => music?.combat(on);
+export const sting = (name) => music?.sting(name);
+// rendahkan muzik sekejap (amaran tempur, dialog); tahan saat < 0 = sehingga dipanggil semula dengan aras 1
+export function duck(level, secs = -1) { if (!ctx) return; duckLevel = level; duckT = level >= 1 ? 0 : secs < 0 ? Infinity : ctx.currentTime + secs; apply(); }
+
 export function play(name) {
-  if (!ctx || muted) return;
+  if (!ctx) return;
   let t = ctx.currentTime;
+  if (name === 'tali') return tali(t);
   for (const [a, b, d, type, v] of SFX[name] || []) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d);
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d); t += d;
+    o.connect(g).connect(sfxBus); o.start(t); o.stop(t + d); t += d;
   }
 }
+// tali perigi menegang: geseran rendah yang bergetar
+function tali(t) {
+  const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), dl = ctx.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(150, t + 0.9);
+  bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 5; lfo.frequency.value = 17; dl.gain.value = 0.05; lfo.connect(dl).connect(g.gain);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+  o.connect(bp).connect(g).connect(sfxBus); [o, lfo].forEach((n) => { n.start(t); n.stop(t + 1.05); });
+}
+// untuk ujian tempatan
+export const state = () => ({ ctx: ctx?.state || null, song: music?.now?.name || null, want, fight: !!music?.fight, muted, ...vol });
