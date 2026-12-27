@@ -276,13 +276,13 @@ def lama(pose):
     return got["a"]
 
 
-# ---------------- ikon beg (barang baharu) ----------------
+# ---------------- ikon beg (barang baharu; tona=1 seperti keris_pusaka, baju_kulit dalam sprites.json) ----------------
 def ikon():
     out = {}
 
     def simpan(name, v):
         Image.fromarray(jalur(v.a)).save(OUT / f"ikon_{name}.png")
-        out[name] = {"w": v.w, "l": v.l, "h": v.h}
+        out[name] = {"w": v.w, "l": v.l, "h": v.h, "tona": 1}  # AD01: tiga tona seperti ikon beg dalam sprites.json
 
     v = Vol(18, 18, 8)  # tanjak terlipat
     v.put((np.hypot(v.x - 8.5, v.y - 9) <= 7) & (v.z <= 2), A.TANJAK)
