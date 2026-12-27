@@ -16,6 +16,8 @@ const SFX = {
   level: [[392, 392, 0.09, 'square', 0.07], [523, 523, 0.09, 'square', 0.07], [659, 659, 0.09, 'square', 0.07], [1046, 1046, 0.28, 'square', 0.07]],
   titis: [[1400, 380, 0.07, 'sine', 0.12], [140, 60, 0.18, 'sine', 0.14]], // titis hitam jatuh ke peti
   riak: [[620, 210, 0.3, 'sine', 0.06]],
+  serong: [[300, 520, 0.08, 'triangle', 0.08], [520, 180, 0.12, 'sawtooth', 0.05]], patuk: [[760, 300, 0.06, 'square', 0.06], [820, 320, 0.06, 'square', 0.05]],
+  tepis: [[200, 340, 0.1, 'square', 0.06]], paut: [[180, 420, 0.25, 'triangle', 0.08], [420, 160, 0.3, 'triangle', 0.05]],
   salak: [[520, 300, 0.07, 'square', 0.07], [470, 240, 0.1, 'square', 0.07]], geram: [[72, 54, 0.7, 'sawtooth', 0.08]], desis: [[5200, 3800, 0.45, 'sawtooth', 0.018]], // amaran haiwan liar
 };
 

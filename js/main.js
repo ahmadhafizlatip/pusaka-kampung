@@ -55,7 +55,13 @@ async function boot() {
     if (ev === 'latihan') { ui.closePanel(); ui.toast(skills.find((s) => s.id === d.id).cuba); persist(); }
     if (ev === 'latihanUlang') ui.toast('Belum kena semua. Cuba lagi.');
     if (ev === 'latihanKeluar') ui.toast('Latihan ditangguh. Cakap dengan guru untuk sambung.');
-    if (ev === 'learn') { play('quest'); view.text(p.x, p.y, d.name, '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 24); ui.toast(`Ilmu baru: ${d.name} (kekunci ${skills.indexOf(d) + 1})`); persist(); }
+    if (ev === 'learn') { const i = p.slot.indexOf(d.id); play('quest'); view.text(p.x, p.y, d.name, '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 24); ui.toast(i >= 0 ? `Ilmu baru: ${d.name} (kekunci ${i + 1})` : `Ilmu baru: ${d.name}. Pasang di Beg → Ilmu (tekan I)`); persist(); }
+    if (ev === 'latihanKurang') ui.toast(`Syarat ${d.name} tak cukup lagi. Tiada bahan atau syiling ditolak.`);
+    if (ev === 'slot') { play('pickup'); persist(); }
+    if (ev === 'serong') { view.ring(d.x, d.y, d.r, '#e0cb8e', 0.22); view.burst(d.x, d.y, '#c47d38', 6, 1); }
+    if (ev === 'patuk') view.burst(d.x, d.y, '#c5bc59', 5, 6);
+    if (ev === 'tepis') { play('slam'); view.shake = 3; view.ring(d.x, d.y, d.r, '#ffd34d', 0.3); view.text(p.x, p.y, 'Tepis!', '#ffd34d', 34); }
+    if (ev === 'paut') { view.ring(d.x, d.y, d.r, '#6e8c44', 0.5); view.ring(d.x, d.y, d.r - 5, '#e2ac54', 0.4); }
     if (ev === 'train') { play('quest'); persist(); }
     if (ev === 'pickup' && d.type !== 'coin') ui.toast(`Dapat ${items[d.type].name}${items[d.type].slot ? '. Tekan I untuk pakai' : ''}`);
     if (ev === 'use') { play('heal'); view.text(p.x, p.y, d.heal ? `+${d.heal}` : 'Segar!', '#8ff0a0', 32); }

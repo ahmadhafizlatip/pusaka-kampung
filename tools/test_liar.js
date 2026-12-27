@@ -26,8 +26,8 @@ export function run() {
   ok(g.player.xp === xp + 5 || g.player.level > 3, 'XP anjing 5');
   ok(g.misi.count('lendir') === 0, 'anjing dikira sebagai lendir');
   g.rand = () => 0.2; g.kill(of('anjing_liar')[1]); ok(g.player.bag.taring_anjing === 3, `peluang kedua 25%: ${g.player.bag.taring_anjing}`);
-  g.tuahJatuh = () => 5; g.rand = () => 0.55; g.kill(of('anjing_liar')[2]); ok(g.player.bag.taring_anjing === 4, 'TUAH tak dihadkan 50%');
-  delete g.tuahJatuh; g.rand = rand;
+  g.player.stat.tuah = 12; g.rand = () => 0.4; g.kill(of('anjing_liar')[2]); ok(g.player.bag.taring_anjing === 5, `TUAH 12 tak naikkan peluang kedua: ${g.player.bag.taring_anjing}`); // 0.25 x 1.9 = 0.475
+  g.player.stat.tuah = 3; const D = g.derive; g.derive = (...a) => ({ ...D.apply(g, a), luck: 9 }); g.rand = () => 0.55; g.loot(dog, 'taring_anjing', 0.25); ok(g.player.bag.taring_anjing === 6, 'had 50% peluang kedua'); g.derive = D; g.rand = rand;
 
   // 3. muncul semula: kekal mati selepas simpan/muat dan tukar peta, muncul selepas 26 s bila pemain jauh
   const s1 = g.save(); ok(Object.keys(s1.liar).length === 3, `rekod mati: ${JSON.stringify(s1.liar)}`);
@@ -52,7 +52,7 @@ export function run() {
   let n = 0; while (bear.act?.fase !== 'pulih' && n++ < 60) { g.player.inv = 0; step(1); }
   ok(hp0 - g.player.hp === 12, `beruang ATK 12 sekali: ${hp0 - g.player.hp}`);
   const hp1 = g.player.hp; g.player.inv = 0; step(30); ok(g.player.hp === hp1, 'kerosakan sentuhan semasa pulih');
-  g.player.equip.armor = 'baju_besi'; g.player.bag.baju_besi = 1; Object.assign(g.player, { x: bear.x, y: bear.y + 30, hp: 42, kx: 0, ky: 0 }); bear.act = null; bear.atkCd = 0; step(2); n = 0;
+  g.player.equip.baju = 'baju_besi'; g.player.bag.baju_besi = 1; Object.assign(g.player, { x: bear.x, y: bear.y + 30, hp: 42, kx: 0, ky: 0 }); bear.act = null; bear.atkCd = 0; step(2); n = 0;
   while (bear.act && n++ < 200) { g.player.inv = 0; step(1); } ok(42 - g.player.hp === 9, `Baju Besi: pukulan beruang ${42 - g.player.hp}`);
   bear.act = null; bear.atkCd = 0; Object.assign(g.player, { x: bear.x, y: bear.y + 30, hp: 42, kx: 0, ky: 0, inv: 0 }); step(2); n = 0; // elak pada saat akhir: kebal, tiada kerosakan
   while (bear.act?.fase === 'amaran' && n++ < 200) { if (bear.act.t > 0.95 && !g.player.dash) g.dodge({ x: 1, y: 0 }); step(1); }
