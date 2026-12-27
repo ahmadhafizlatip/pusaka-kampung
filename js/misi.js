@@ -83,8 +83,9 @@ export class Misi {
     return { step: st, done: true, reward, clues, finished: this.questDone(m) ? m : null };
   }
 
-  // petunjuk terbuka bila langkah `bila` selesai, dan semua dalam `bilaSemua` (ikut apa-apa urutan)
-  ready(c) { return (!c.bila || this.done(c.bila)) && (c.bilaSemua || []).every((id) => this.done(id)); }
+  // petunjuk terbuka bila langkah `bila` selesai, dan semua dalam `bilaSemua` (ikut apa-apa urutan).
+  // Tanpa kedua-duanya = pemerhatian (contoh p.tongkat): hanya dibuka oleh Game.observe, tidak automatik.
+  ready(c) { return !!(c.bila || c.bilaSemua) && (!c.bila || this.done(c.bila)) && (c.bilaSemua || []).every((id) => this.done(id)); }
   unlockClues() { return this.clues.filter((c) => !this.petunjuk.has(c.id) && this.ready(c)).map((c) => (this.petunjuk.add(c.id), c)); }
 
   save() { return { selesai: [...this.selesai], kiraan: { ...this.kiraan }, ganjaran: [...this.ganjaran], petunjuk: [...this.petunjuk], pin: this.pin }; }

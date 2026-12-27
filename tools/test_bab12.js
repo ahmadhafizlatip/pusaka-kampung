@@ -25,7 +25,7 @@ export function press(code = 'KeyE', n = 1) { for (let i = 0; i < n; i++) { R().
 export function frames(n, dt = 1 / 60) { for (let i = 0; i < n; i++) R().tick(dt); }
 // habiskan dialog semasa; menu: pilih label (lalai Kembali)
 // buka menu Urusan dengan E dan pilih label, tanpa menghabiskan dialog seterusnya
-export function choose(label) { const { ui } = R(); if (!ui.choosing) press('KeyE'); const i = ui.dialog?.choice?.findIndex((x) => x.label === label) ?? -1; if (i >= 0) ui.pick(i); return i >= 0; }
+export function choose(label) { const { ui } = R(); for (let n = 0; n < 4 && !ui.choosing; n++) press('KeyE'); /* lalu baris pembuka, contoh sebutan gerai Mak Kiah */ const i = ui.dialog?.choice?.findIndex((x) => x.label === label) ?? -1; if (i >= 0) ui.pick(i); return i >= 0; }
 export function through(label) {
   const { ui } = R();
   for (let n = 0; ui.dialog && n < 30; n++) {

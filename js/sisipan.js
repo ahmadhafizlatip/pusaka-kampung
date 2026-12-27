@@ -219,17 +219,29 @@ export class Sisipan {
     const pad = Math.round(12 * dpr), label = parts.some(([, c, sd]) => c || sd) ? Math.round(20 * dpr) : 0, gap = Math.round(18 * dpr), b = Math.round(3 * dpr);
     const wide = sizes.reduce((n, [w]) => n + w, 0), tall = Math.max(...sizes.map(([, h]) => h)), most = Math.round(Math.min(24, (14 * 24) / Math.max(...sizes.map(([w]) => w))) * dpr);
     const subject = (view.last?.[1] ?? 0) + Math.round(view.low.height * 0.56) * view.scale - 36 * view.scale; // atas kepala hero
-    const fit = (bottom) => { // skala terbesar yang muat antara halangan atas dan `bottom`
+    // skala terbesar yang muat dalam jalur [lo, hi] (mendatar) antara halangan atas dan `bottom`; `at` = sisi yang dirapatkan
+    const span = (k) => wide * k + gap * (parts.length - 1) + b * 4;
+    const fit = (bottom, lo = pad, hi = W - pad, at = 'tengah') => {
       for (let k = most; k >= 3; k--) {
-        const w = wide * k + gap * (parts.length - 1) + b * 4, x0 = (W - w) / 2, x1 = x0 + w;
+        const w = span(k), x0 = at === 'kiri' ? hi - w : at === 'kanan' ? lo : (W - w) / 2, x1 = x0 + w;
         const top = Math.max(pad, ...blocks.filter(([l, r]) => r > x0 && l < x1).map(([, , btm]) => btm + pad));
-        if (w <= W - pad * 2 && bottom - label - tall * k - b * 2 >= top) return k;
+        if (w <= hi - lo && bottom - label - tall * k - b * 2 >= top) return { k, x0, top };
       }
-      return 0;
+      return null;
     };
-    let bottom = subject - pad, k = fit(bottom);
-    if (k < Math.max(6, fit(dtop - pad) * 0.6)) { bottom = dtop - pad; k = Math.max(3, fit(bottom)); }
-    let x = Math.round((W - (wide * k + gap * (parts.length - 1))) / 2);
+    const kOf = (f) => (f ? f.k : 0), low = dtop - pad, floor = Math.max(6, kOf(fit(low)) * 0.6);
+    let bottom = subject - pad, f = fit(bottom), x;
+    if (kOf(f) < floor) { // tiada ruang atas kepala: cuba sebelah hero (tidak menutup badan/kaki), baru atas kotak dialog
+      const clear = Math.round(18 * view.scale), mid = W / 2;
+      const sides = [fit(low, pad, mid - clear, 'kiri'), fit(low, mid + clear, W - pad, 'kanan')].filter(Boolean).sort((a, c) => c.k - a.k);
+      if (sides[0] && sides[0].k >= floor) {
+        f = sides[0];
+        const want = subject + Math.round(20 * view.scale) + Math.round((label + tall * f.k) / 2); // tengah inset sejajar badan hero
+        bottom = Math.max(f.top + label + tall * f.k + b * 2, Math.min(low, want));
+      } else { bottom = low; f = fit(bottom) || { k: 3, x0: (W - span(3)) / 2 }; }
+    }
+    const k = f.k;
+    x = Math.round(f.x0 + b * 2);
     const y = Math.round(bottom - label - b * 2 - tall * k);
     o.imageSmoothingEnabled = false; o.textAlign = 'center'; o.textBaseline = 'alphabetic';
     o.font = `700 ${Math.round(14 * dpr)}px ui-monospace, Consolas, monospace`;
