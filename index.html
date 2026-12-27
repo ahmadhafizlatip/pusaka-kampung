@@ -21,7 +21,7 @@
     <div class="row"><span id="atk"></span><span id="gold" class="gold"></span></div>
   </div>
   <div class="panel quest"><b id="qtitle">Quest</b><span id="objective"></span></div>
-  <div class="corner"><button data-key="KeyI" class="small">Beg <span class="k">(I)</span></button><button data-key="KeyL" class="small">Jurnal <span class="k">(L)</span></button><button id="opentetapan" class="small">Tetapan <span class="k">(O)</span></button></div>
+  <div class="corner"><button data-key="KeyI" class="small">Beg <span class="k">(I)</span></button><button data-key="KeyL" class="small">Jurnal <span class="k">(L)</span></button><button data-key="KeyM" class="small">Peta <span class="k">(M)</span></button><button id="opentetapan" class="small">Tetapan <span class="k">(O)</span></button></div>
   <div id="skills">
     <button data-key="Digit1" data-slot="0"><kbd>1</kbd><small></small></button>
     <button data-key="Digit2" data-slot="1"><kbd>2</kbd><small></small></button>
@@ -60,14 +60,19 @@
   <label>Kesan bunyi <input id="vsfx" type="range" min="0" max="100" step="5"><output id="osfx"></output></label>
   <label>Suasana <input id="vsuasana" type="range" min="0" max="100" step="5"><output id="osuasana"></output></label>
   <button id="mute" class="small"></button>
-  <p class="note"><span class="k"><kbd>M</kbd> senyap semua · <kbd>O</kbd> tetapan</span></p>
+  <p class="note"><span class="k"><kbd>O</kbd> tetapan · <kbd>M</kbd> peta</span></p>
+</div>
+<div id="peta" class="panel" role="dialog" aria-labelledby="petatajuk" hidden>
+  <header><b id="petatajuk">Peta</b><button id="petatutup" class="small">Tutup <span class="k">(M)</span></button></header>
+  <canvas id="petacv"></canvas>
+  <p id="petaket"></p>
 </div>
 <main id="title">
   <h1>Pusaka<br>Kampung</h1>
   <div id="loading">Memuatkan<div class="bar xp"><i id="loadfill"></i></div></div>
   <div id="menu" hidden>
     <button id="continue">Sambung</button><button id="new">Main baru</button><button id="ttajuk" class="small">Tetapan</button>
-    <p class="keys"><kbd>WASD</kbd> gerak <kbd>Space</kbd> serang <kbd>K</kbd> elak <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> skill<br><kbd>Klik kiri</kbd> serang <kbd>Klik kanan</kbd> ilmu pilihan (Beg → Ilmu)<br><kbd>E</kbd> cakap <kbd>I</kbd> beg <kbd>L</kbd> jurnal <kbd>Q</kbd><kbd>R</kbd> pusing kamera <kbd>O</kbd> tetapan</p>
+    <p class="keys"><kbd>WASD</kbd> gerak <kbd>Space</kbd> serang <kbd>K</kbd> elak <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> skill<br><kbd>Klik kiri</kbd> serang <kbd>Klik kanan</kbd> ilmu pilihan (Beg → Ilmu)<br><kbd>E</kbd> cakap <kbd>I</kbd> beg <kbd>L</kbd> jurnal <kbd>M</kbd> peta <kbd>Q</kbd><kbd>R</kbd> pusing kamera <kbd>O</kbd> tetapan</p>
   </div>
 </main>
 <script type="module" src="js/main.js"></script>

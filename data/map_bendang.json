@@ -49,9 +49,9 @@
   "xxxxhhhhhhhhhhhhhbhhhhh,,,hhhbhhhhhhhhhhhhhhxxxx",
   "xxxxhhhhhhhhhhhhhbhhhhh,,,hhhbhhhhhhhhhhhhhhxxxx",
   "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx",
-  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx"
  ],
  "spawn": {
   "x": 392,
@@ -70,7 +70,16 @@
    320
   ]
  },
- "exits": [],
+ "exits": [
+  {
+   "x": 392,
+   "y": 760,
+   "r": 18,
+   "to": "kampung",
+   "tx": 40,
+   "ty": 512
+  }
+ ],
  "objects": [
   {
    "type": "pintu_limpah",
@@ -134,10 +143,9 @@
   },
   {
    "type": "papan",
-   "x": 392,
+   "x": 350,
    "y": 712,
-   "pulang": true,
-   "kata": "Pulang ke simpang"
+   "turn": 90
   },
   {
    "type": "pintu_jelapang",

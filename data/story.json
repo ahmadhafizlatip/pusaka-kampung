@@ -159,11 +159,8 @@
     "nek": {"teratai": "Satu kuntum setiap pulau, cu.", "buaya": "Akar dah terlerai. Elak ke tepi bila dia menerkam.", "sarang": "Periksa peti di hujung sarang, cu.", "titi_bekas": "Tengok apa yang hanyut dekat titi utara sarang.", "tamat": "Bawa khabar baik ni kepada Tok, cu.", "selesai": "Air dah jernih. Punca sumpahan masih belum kita tahu."},
     "awang": {"nek": "Pondok bidan di barat. Ikut jalan tanah.", "teratai": "Katak merah meludah dari jauh. Elak dulu, baru serbu.", "rawat": "Bunga dah cukup? Jangan tunggu sampai layu.", "buaya": "Aku tak berani bawa sampan dekat sarang tu.", "sarang": "Arus berubah. Aku nak tengok tali sampan sekejap.", "titi_bekas": "Aku nak turun periksa papan longgar dekat sarang.", "tamat": "Tangan kau tak sakit? Kuat juga aku tarik tadi.", "selesai": "Ikan dah timbul balik. Kalau nak turun paya lagi, singgah ambil bekal."}
  },
- "jalan": [
-    {"selepas": "tamat", "peta": "bendang", "nama": "Bendang Tiga Parit"}
- ],
  "reaksi": {
-    "tok": [["tamat", "Salmah tunggu di bendang. Pilih Ikut jalan kalau kau dah bersedia."], ["bab3.surat", "Sekarang kau tahu kenapa aku simpan halaman tu."]],
+    "tok": [["tamat", "Salmah tunggu di bendang. Ikut jalan ke barat, hujung kampung."], ["bab3.surat", "Sekarang kau tahu kenapa aku simpan halaman tu."]],
     "awang": [["tamat", "Air dah baik. Kau nak ikut parit mana pula?"], ["bab3.surat", "Apa yang selamat dari jelapang?"]],
     "salmah": [["tanda_air", "Dua pintu tu di hujung batas yang sama."], ["dua_alur", "Cari sekam yang melawan buih."], ["sekam_jatuh", "Guni paling belakang tu kering."]],
     "nek": [["tanda_air", "Jangan cabut tali sebelum roda berhenti."]]

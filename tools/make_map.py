@@ -80,9 +80,17 @@ tukar(203, 408, "pisangb", turn=0); tukar(204, 565, "semak")
 tukar(345, 538, "pisang", turn=0, r=6); tukar(88, 488, "raya")
 for x, y in ((196, 440), (262, 452), (176, 478), (272, 520), (262, 556), (326, 466)): add("rumpun", x / T, y / T, turn=(x * 7) % 360 // 45 * 45)
 
+# jalan barat ke Bendang Tiga Parit (Bab 3): jalan sedia ada (baris 31-32) disambung ke tepi peta; pokok di lorong
+# dibuang. Ditambah selepas taburan supaya objek lain kekal.
+for y in (31, 32):
+    for x in range(0, 8): g[y][x] = ","
+objs[:] = [o for o in objs if not (o["x"] / T < 8 and 30.2 < o["y"] / T < 33.8 and o["type"] in ("tree", "tree_dark", "palm", "bush", "rock"))]
+add("papan", 2.4, 30.1)
+
 data = {
     "siang": True,
-    "name": "Kampung", "exits": [{"x": 15 * T, "y": 47 * T, "r": 18, "to": "paya", "tx": 24 * T, "ty": 5 * T, "needs": "nek"}],
+    "name": "Kampung", "exits": [{"x": 15 * T, "y": 47 * T, "r": 18, "to": "paya", "tx": 24 * T, "ty": 5 * T, "needs": "nek", "kunci": "Jalan ke paya. Tok Penghulu belum bagi kau ke sana."},
+              {"x": 6, "y": 32 * T, "r": 18, "to": "bendang", "tx": 24 * T + 8, "ty": 42 * T + 8, "needs": "tanda_air", "kunci": "Jalan ke Bendang Tiga Parit. Selesaikan urusan di paya dahulu."}],
     "tile": T, "ground": ["".join(r) for r in g], "spawn": {"x": 14 * T, "y": 33.5 * T}, "objects": objs,
     "npcs": [{"id": "tok", "x": 13 * T, "y": 28.6 * T}, {"id": "makkiah", "x": 10.2 * T, "y": 30 * T}, {"id": "pakbesi", "x": 18.4 * T, "y": 31.6 * T}],
     "enemies": [{"type": "slime", "x": round(x * T), "y": round(y * T)} for x, y in ((32, 27), (35, 31), (39, 28), (41, 24), (35, 21), (40, 19), (36, 17), (33, 35), (39, 36), (8, 12), (14, 9), (18, 16))],

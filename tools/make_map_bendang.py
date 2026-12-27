@@ -50,7 +50,7 @@ def lay(x, y):
 
 road([(24, 42), (24, 38), (11, 34), (11, 29), (35, 29), (35, 23), (23, 23)])
 fill(25, 28, 37, 39, ",")                     # laman Salmah dan buku timbang (27,38)
-fill(23, 25, 42, 44, ",")                     # lorong masuk x23-25 antara y42 dan y44
+fill(23, 25, 42, 47, ",")                     # lorong masuk x23-25 dari y42 hingga tepi selatan (jalan ke Kampung)
 fill(22, 24, 20, 21, "=")                     # titi dari roda ke jelapang (23,18)
 for y in range(N):                            # dinding jelapang: sempadan yang bersentuh lantai
     for x in range(N):
@@ -73,7 +73,7 @@ add("roda", W(23), 22.25 * T)                               # roda (23,23): sata
 add("gandar", W(24) + 5, 22.25 * T)                          # gandar roda menghala ke tebing timur; simpul (25,23) tergantung di hujungnya
 add("takuk", W(23), W(36))                                  # tiang takuk di hujung parit tengah, dekat Salmah
 add("buku_timbang", W(27), W(38) - 6)                       # buku timbang (27,38)
-add("papan", W(24), W(44), pulang=True, kata="Pulang ke simpang")  # papan pulang (24,44)
+add("papan", W(21) + 6, W(44), turn=90)                     # papan tanda di tepi lorong: ke Kampung
 
 # ---- Jelapang ----
 add("pintu_jelapang", W(23), 20 * T, until="sekam_jatuh")   # pintu arena: buka selepas arus_roda, kekal selepas menang
@@ -130,7 +130,7 @@ data = {
     "siang": True, "name": "Bendang Tiga Parit", "hari": 3, "tile": T, "ground": ["".join(r) for r in g],
     "spawn": {"x": W(24), "y": W(42)}, "masuk": {"x": W(24), "y": W(42)},
     "larang": ",=", "zon": {"jelapang": [12 * T, 4 * T, 36 * T, 20 * T]},
-    "exits": [], "objects": objs, "npcs": [{"id": "salmah", "x": W(24), "y": W(38)}],
+    "exits": [{"x": W(24), "y": 47 * T + 8, "r": 18, "to": "kampung", "tx": 40, "ty": 32 * T}], "objects": objs, "npcs": [{"id": "salmah", "x": W(24), "y": W(38)}],
     "enemies": [{"type": t, "x": W(x), "y": W(y)} for t, x, y in liar],
     "boss": {"type": "penjaga_sekam", "x": W(23), "y": W(12)},
 }
@@ -144,7 +144,7 @@ while q:
         c = (x + a, y + b)
         if c not in seen and 0 <= c[0] < N and 0 <= c[1] < N and walk(g[c[1]][c[0]]):
             seen.add(c); q.append(c)
-for x, y in [(24, 39), (27, 39), (11, 30), (35, 30), (23, 24), (25, 24), (23, 13), (23, 7), (24, 44), (6, 26), (40, 33), (18, 10), (29, 16)]:
+for x, y in [(24, 39), (27, 39), (11, 30), (35, 30), (23, 24), (25, 24), (23, 13), (23, 7), (24, 47), (6, 26), (40, 33), (18, 10), (29, 16)]:
     assert (x, y) in seen, ("tak boleh dicapai", x, y)
 for x, y in [(11, 29), (35, 29), (23, 23), (25, 23), (27, 38), (23, 6)]:  # titik interaksi: satu petak bebas di selatan
     assert walk(g[y + 1][x]), ("titik tanpa ruang selatan", x, y)

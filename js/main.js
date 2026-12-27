@@ -8,6 +8,7 @@ import { Sisipan } from './sisipan.js';
 import { Adegan } from './adegan.js';
 import { play, unlock, toggleMute, isMuted, song, combat, sting, duck, volume, setVolume, state, langkah, suasana, duckSuasana } from './audio.js';
 import { Intro } from './intro.js';
+import { Peta } from './peta.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'pusaka-kampung-save';
 const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw new Error(`data/${n}.json: ${r.status}`); return r.json(); };
@@ -58,7 +59,8 @@ async function boot() {
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
     if (ev === 'collect') { play('teratai'); view.burst(d.x, d.y, '#fae4b9', 14); ui.toast('Dapat teratai'); }
     if (ev === 'exitLocked') play('kunci');
-    if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');
+    if (ev === 'exitLocked') ui.toast(d?.kunci || 'Jalan ini belum boleh dilalui.');
+    if (ev === 'jumpa') { ui.toast(`${d.zon ? d.nama : game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name} · peta dikemas kini (M)`); persist(); }
     if (ev === 'map') { pakaian.forget(); scene(); play('pagar'); ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
     if (ev === 'locked') { play('no'); ui.toast(`${d.name}: belajar daripada ${ui.guruName(d)}`); }
@@ -119,12 +121,15 @@ async function boot() {
     jejak = n;
   }
   // suasana: Kampung siang, Paya senja, Sarang Buaya (tanah sarang di selatan paya), Bendang dan Jelapang (Bab 3)
-  const kawasan = () => (game.mapId === 'bendang' ? (game.pelantar(game.player) ? 'jelapang' : 'bendang') : game.mapId !== 'paya' ? 'kampung' : game.player.x > 256 && game.player.x < 512 && game.player.y > 464 && game.player.y < 720 ? 'sarang' : 'paya');
+  const kawasan = () => game.kawasan;
+  const peta = new Peta(game, $('peta'), $('petacv'), $('petaket'));
+  $('petatutup').onclick = (e) => { e.stopPropagation(); peta.close(); };
 
   let hudT = 0, back = false, musikT = 0; // kamera sedang kembali: kawalan terus ikut sudut asal, bukan sudut pertengahan
   function tick(dt) {
     if (setting && input.hit('Escape', 'KeyO')) closeSettings();
     else if (setting) { /* permainan berhenti semasa tetapan dibuka */ }
+    else if (peta.on) { if (input.hit('KeyM', 'Escape')) peta.close(); peta.draw(dt); } // skrin peta: permainan berhenti
     else if (intro) {
       intro.update(dt);
       if (input.hit('Escape', 'Enter', 'Space', 'KeyE')) intro.skip();
@@ -136,7 +141,7 @@ async function boot() {
       const locked = (!!ui.dialog && !!game.map.siang) || !!ui.panel; // beg dibuka: kamera dunia tidak berpusing
       if (!locked && input.hit('KeyQ')) target -= Math.PI / 4;
       if (!locked && input.hit('KeyR')) target += Math.PI / 4;
-      if (input.hit('KeyM')) mute();
+      if (input.hit('KeyM') && !ui.dialog && !ui.panel && !adegan.on) peta.open();
       if (talking !== !!ui.dialog) { talking = !!ui.dialog; duck(talking ? (adegan.on ? 0.3 : 0.55) : 1); } // dialog mudah dibaca; adegan lebih senyap
       combat(!!game.bossNear);
       if ((musikT -= dt) <= 0) { musikT = 0.5; song(lagu()); } // tukar lagu bila masuk atau keluar jelapang
@@ -236,6 +241,6 @@ async function boot() {
 
   let last = performance.now();
   requestAnimationFrame(function loop(now) { tick(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); });
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, get intro() { return intro; }, get playing() { return playing; }, mula() { start(null); endIntro(); }, audio: state }; // untuk ujian tempatan
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, peta, get intro() { return intro; }, get playing() { return playing; }, mula() { start(null); endIntro(); }, audio: state }; // untuk ujian tempatan
 }
 boot().catch((e) => { console.error(e); $('loading').textContent = `Gagal muat game: ${e.message}`; });

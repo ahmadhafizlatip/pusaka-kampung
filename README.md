@@ -22,11 +22,14 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Sisipan piksel (cap, timba, pahat, guni, bubu, ketuk, pegang) dan adegan titi | `js/sisipan.js`, `js/adegan.js` |
 | Prop baharu Bab 1-2 (bubu, serpihan, bekas, papan adegan) | `tools/make_bab12.py` (menulis `assets/sprites/bab12.json`) |
 | Ujian penerimaan Bab 1-2 | `tools/test_bab12.js` |
-| Bab 3 Bendang Tanpa Bayang: menu Ikut jalan Tok (`jalan`), papan Pulang ke simpang, reaksi NPC ikut langkah (`reaksi`), langkah `aktifkan` dengan sasaran unik (`sasaran`), salinan bukti awal sampingan (`salinan: true`) | `data/story.json`, `js/game.js` (`jalan`, `berangkat`, `pulangKe`, `spot`, `salinanAwal`), `js/misi.js` (`hit`, `sasaranOf`) |
+| Jalan kaki antara peta: pintu keluar di tepi peta (`exits`: `needs` langkah yang mesti bermula, `kunci` sebab bila tertutup), tanda pintu ke peta langkah utama (laluan BFS) | `tools/make_map*.py`, `js/game.js` (`checkExits`, `pintuKe`, `markOf`) |
+| Skrin peta (M, butang Peta): kawasan ditemui, kabus, pemain, sasaran misi, jalan antara peta | `js/peta.js` (`SUSUN` kedudukan setiap peta), `js/game.js` (`KAWASAN`, `kawasan`, `jelajah`, `jumpa`) |
+| Bab 3 Bendang Tanpa Bayang: reaksi NPC ikut langkah (`reaksi`), langkah `aktifkan` dengan sasaran unik (`sasaran`), salinan bukti awal sampingan (`salinan: true`) | `data/story.json`, `js/game.js` (`spot`, `salinanAwal`), `js/misi.js` (`hit`, `sasaranOf`) |
 | Peta Bendang Tiga Parit dan Jelapang | `data/map_bendang.json` (dijana oleh `tools/make_map_bendang.py`) |
 | Penjaga Sekam (sapuan, lingkar sekam, denyut, perlindungan tiang, ikatan) dan tikus padi | `data/balance.json` (`penjaga_sekam.sekam`, `tikus_padi`), `js/game.js` `updateSekam`/`berlindung`, lukisan `js/render.js` `lingkar` |
 | Seni Bab 3 (Salmah, tikus, Penjaga, roda, pintu limpah, jelapang, padi) | `tools/make_bab3.py` (menulis `assets/sprites/bab3.json`) |
 | Ujian penerimaan Bab 3 dan kit tanpa latihan lawan Penjaga | `tools/test_bab3.js` (`run`, `sekam`) |
+| Ujian skrin peta, jelajah dan laluan pintu | `tools/test_peta.js` |
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan (6 slot, bonus ATK/DEF/HP dan stat) | `data/items.json` |
 | Ilmu (skill), guru dan syarat | `data/skills.json` (`guru`, `perlu`, `ajar`, `latihan`, `bayar: "lulus"` = bahan dan syiling ditolak hanya bila latihan berjaya), `data/guru.json` (NPC guru baharu, tebusan, barang kedai bersyarat) |
@@ -108,4 +111,4 @@ pembukaan. Naik tahap ialah frasa demung gamelan yang naik; calon lain (`assets/
 `js/audio.js`); suasana paya dan sarang kembali kepada suasana prosedur `SUASANA.paya` (`js/muzik.js`).
 
 **Tetapan.** Muzik, Kesan bunyi dan Suasana berasingan (Tetapan, kekunci O), disimpan dalam `localStorage`
-`pusaka-tetapan`; M senyap semua.
+`pusaka-tetapan`; butang Bunyi dalam Tetapan senyap semua (M kini membuka peta).
