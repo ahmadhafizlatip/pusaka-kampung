@@ -1,22 +1,44 @@
 // Rantaian misi: misi (utama/sampingan) -> submisi -> langkah (story.quest). Tiada DOM.
 // Keadaan disimpan ikut ID langkah yang tetap, jadi misi baharu boleh ditambah tanpa merosakkan simpanan lama.
 export const SAVE_V = 3;
+// Urutan langkah utama semasa simpanan versi 1-2 dibuat. Dibekukan: `stage` lama ialah indeks dalam senarai ini,
+// bukan dalam mainLine (yang kini ada titi_bekas sebelum tamat).
+export const STAGE_LAMA = ['mula', 'lendir', 'lapor', 'raja', 'peti', 'pulang', 'khabar', 'nek', 'teratai', 'rawat', 'buaya', 'sarang', 'tamat'];
 
 export class Misi {
   constructor(story) {
-    this.steps = Object.fromEntries(story.quest.map((s) => [s.id, s]));
+    const fail = (msg) => { throw new Error(`Misi tak sah: ${msg}`); };
+    this.steps = {};
+    for (const s of story.quest) { if (this.steps[s.id]) fail(`langkah berganda ${s.id}`); this.steps[s.id] = s; }
     this.clues = story.petunjuk || [];
     this.list = story.misi.map((m) => ({ perlu: [], ...m, sub: m.sub.map((s, i, a) => ({ wajib: true, perlu: i ? [a[i - 1].id] : [], ...s, misi: m.id })) }));
-    this.quests = Object.fromEntries(this.list.map((m) => [m.id, m]));
-    this.subs = Object.fromEntries(this.list.flatMap((m) => m.sub.map((s) => [s.id, s])));
-    this.owner = {}; // langkah -> submisi
+    this.quests = {}; this.subs = {};
+    for (const m of this.list) {
+      if (this.quests[m.id]) fail(`misi berganda ${m.id}`);
+      this.quests[m.id] = m;
+      for (const s of m.sub) { if (this.subs[s.id] || this.quests[s.id]) fail(`submisi berganda ${s.id}`); this.subs[s.id] = s; }
+    }
+    this.owner = {}; // langkah -> submisi (tepat satu pemilik)
     for (const s of Object.values(this.subs)) for (const id of s.langkah) {
-      if (!this.steps[id] || this.owner[id]) throw new Error(`Langkah misi tak sah: ${id}`);
+      if (!this.steps[id] || this.owner[id]) fail(`langkah ${id}`);
       this.owner[id] = s;
     }
-    // urutan langkah misi utama, untuk pemindahan simpanan versi 1-2 (stage) dan alat ujian
+    for (const id in this.steps) if (!this.owner[id]) fail(`langkah tanpa pemilik ${id}`);
+    for (const m of this.list) {
+      for (const id of m.perlu) if (!this.quests[id]) fail(`${m.id} perlu misi ${id}`);
+      if (m.perluLangkah && !this.steps[m.perluLangkah]) fail(`${m.id} perlu langkah ${m.perluLangkah}`);
+      if (m.perluLangkah && this.quests[this.owner[m.perluLangkah].misi] === m) fail(`${m.id} bergantung pada diri sendiri`);
+    }
+    // rantaian tiada gelung: misi -> misi yang diperlukan (perlu dan pemilik perluLangkah)
+    const need = (m) => [...m.perlu, ...(m.perluLangkah ? [this.owner[m.perluLangkah].misi] : [])], seen = {};
+    const walk = (id) => { if (seen[id] === 1) fail(`gelung pada ${id}`); if (seen[id]) return; seen[id] = 1; need(this.quests[id]).forEach(walk); seen[id] = 2; };
+    this.list.forEach((m) => walk(m.id));
+    for (const c of this.clues) for (const id of [c.bila, ...(c.bilaSemua || [])].filter(Boolean)) if (!this.steps[id]) fail(`petunjuk ${c.id} pada ${id}`);
+    // urutan langkah misi utama, untuk alat ujian; mesti sama dengan story.quest yang ditapis kepada pemilik utama
     this.mainLine = this.list.filter((m) => m.jenis === 'utama').flatMap((m) => m.sub.flatMap((s) => s.langkah));
-    if (this.mainLine.join() !== story.quest.map((q) => q.id).join()) throw new Error('Urutan misi utama mesti sama dengan story.quest');
+    const utama = story.quest.filter((q) => this.quests[this.owner[q.id].misi].jenis === 'utama').map((q) => q.id);
+    if (this.mainLine.join() !== utama.join()) fail('urutan misi utama mesti sama dengan story.quest');
+    for (const id of STAGE_LAMA) if (!this.steps[id]) fail(`langkah lama ${id} hilang`);
     this.reset();
   }
 
@@ -25,8 +47,10 @@ export class Misi {
   done(id) { return this.selesai.has(id); }
   subDone(s) { return s.langkah.every((id) => this.done(id)); }
   questDone(m) { return m.sub.filter((s) => s.wajib).every((s) => this.subDone(s)); }
-  questOpen(m) { return m.perlu.every((id) => this.questDone(this.quests[id])); }
+  questOpen(m) { return m.perlu.every((id) => this.questDone(this.quests[id])) && (!m.perluLangkah || this.done(m.perluLangkah)); }
   subOpen(s) { return this.questOpen(this.quests[s.misi]) && !this.subDone(s) && s.perlu.every((id) => this.subDone(this.subs[id])); }
+  // misi terbuka yang belum disentuh langsung: dipapar sebagai tawaran
+  offered(m) { return this.questOpen(m) && !m.sub.some((s) => s.langkah.some((id) => this.done(id) || this.kiraan[id])); }
 
   // semua langkah yang sedang berjalan: satu bagi setiap submisi yang terbuka, misi utama dahulu
   current() {
@@ -41,6 +65,8 @@ export class Misi {
   get main() { return this.current().find((c) => c.misi.jenis === 'utama') || null; }
   // objektif pada HUD: misi yang disemat kalau masih berjalan, kalau tidak kembali ke misi utama
   get tracked() { return (this.pin && this.current().find((c) => c.misi.id === this.pin)) || this.main; }
+  // misi sampingan yang belum selesai (termasuk yang belum dibuka)
+  get sideLeft() { return this.list.filter((m) => m.jenis === 'sampingan' && !this.questDone(m)); }
   count(id) { return this.kiraan[id] || 0; }
 
   // Tambah kiraan langkah. Pulangkan apa yang berlaku supaya Game boleh beri ganjaran (sekali sahaja).
@@ -57,24 +83,30 @@ export class Misi {
     return { step: st, done: true, reward, clues, finished: this.questDone(m) ? m : null };
   }
 
-  unlockClues() { return this.clues.filter((c) => !this.petunjuk.has(c.id) && this.done(c.bila)).map((c) => (this.petunjuk.add(c.id), c)); }
+  // petunjuk terbuka bila langkah `bila` selesai, dan semua dalam `bilaSemua` (ikut apa-apa urutan).
+  // Tanpa kedua-duanya = pemerhatian (contoh p.tongkat): hanya dibuka oleh Game.observe, tidak automatik.
+  ready(c) { return !!(c.bila || c.bilaSemua) && (!c.bila || this.done(c.bila)) && (c.bilaSemua || []).every((id) => this.done(id)); }
+  unlockClues() { return this.clues.filter((c) => !this.petunjuk.has(c.id) && this.ready(c)).map((c) => (this.petunjuk.add(c.id), c)); }
 
   save() { return { selesai: [...this.selesai], kiraan: { ...this.kiraan }, ganjaran: [...this.ganjaran], petunjuk: [...this.petunjuk], pin: this.pin }; }
 
+  // Pulangkan petunjuk yang baru terbuka semasa muat (contoh: simpanan lama sebelum titi_bekas wujud) untuk ringkasan.
   load(s) {
     this.reset();
     const known = (id) => !!this.steps[id];
     for (const id of s.selesai || []) if (known(id)) this.selesai.add(id);
-    for (const [id, n] of Object.entries(s.kiraan || {})) if (known(id) && !this.done(id) && n > 0) this.kiraan[id] = n;
     for (const id of s.ganjaran || []) if (known(id)) this.ganjaran.add(id);
+    // simpanan sebelum adegan titi: Bab 2 dah tamat, jadi titi_bekas dikira selesai tanpa ulang adegan atau hadiah
+    if (this.done('tamat')) this.selesai.add('titi_bekas');
+    for (const [id, n] of Object.entries(s.kiraan || {})) if (known(id) && !this.done(id) && n > 0) this.kiraan[id] = n;
     for (const id of s.petunjuk || []) if (this.clues.some((c) => c.id === id)) this.petunjuk.add(id);
     this.pin = this.quests[s.pin] ? s.pin : null;
-    this.unlockClues(); // petunjuk wajib tetap ada walaupun simpanan lama tak merekodkannya
+    return this.unlockClues(); // petunjuk wajib tetap ada walaupun simpanan lama tak merekodkannya
   }
 
-  // simpanan versi 1-2: `stage` ialah indeks dalam urutan misi utama, `progress` kiraan langkah semasa
+  // simpanan versi 1-2: `stage` ialah indeks dalam STAGE_LAMA, `progress` kiraan langkah semasa
   fromStage(stage, progress) {
-    const n = Math.max(0, Math.min(stage | 0, this.mainLine.length)), done = this.mainLine.slice(0, n), cur = this.mainLine[n];
+    const n = Math.max(0, Math.min(stage | 0, STAGE_LAMA.length)), done = STAGE_LAMA.slice(0, n), cur = STAGE_LAMA[n];
     return { selesai: done, kiraan: cur && progress > 0 ? { [cur]: progress } : {}, ganjaran: done.filter((id) => this.steps[id].gold || this.steps[id].item), petunjuk: [], pin: null };
   }
 }

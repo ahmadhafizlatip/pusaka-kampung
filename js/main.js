@@ -3,7 +3,9 @@ import { loadStacks, lightOf, LEGACY } from './stacks.js';
 import { loadRupa } from './pakaian.js';
 import { Renderer } from './render.js';
 import { Input } from './input.js';
-import { UI } from './ui.js';
+import { UI, clueToast } from './ui.js';
+import { Sisipan } from './sisipan.js';
+import { Adegan } from './adegan.js';
 import { play, unlock, toggleMute, isMuted, song, combat, sting, duck, volume, setVolume, state } from './audio.js';
 import { Intro } from './intro.js';
 
@@ -21,6 +23,9 @@ async function boot() {
   dress();
   let playing = false, target = 0, saveT = 0, home = null; // home: sudut asal semasa kamera dialog
   let intro = null, talking = false;
+  const insets = new Sisipan(), adegan = new Adegan({ game, view, ui, play });
+  ui.onLine = (l) => { insets.set(l?.sisipan || null); adegan.line(l); }; // sisipan dan fasa adegan ikut baris dialog
+  $('langkauadegan').onclick = (e) => { e.stopPropagation(); e.currentTarget.blur(); adegan.finish(); };
   const lagu = () => (game.mapId === 'paya' ? 'paya' : 'kampung');
   const persist = () => store.set(game.save());
 
@@ -71,7 +76,15 @@ async function boot() {
     if (ev === 'makan') { play('heal'); view.text(p.x, p.y, d.f.heal ? `+${d.f.heal}` : 'Kenyang!', '#8ff0a0', 32); persist(); }
     if (ev === 'makanTamat') { ui.toast(`Kesan ${d.name} tamat`); persist(); }
     if (ev === 'bunyi' && !ui.busy) play(d);
-    if (ev === 'quest') { if (d?.done) { play('quest'); ui.toast(!game.quest ? 'Kau pahlawan kampung!' : d.finished ? `Misi selesai: ${d.finished.tajuk}` : 'Quest dikemas kini'); } persist(); }
+    if (ev === 'quest') { // selepas dialog tutup: petunjuk baharu, kemudian ganjaran sebenar
+      if (d?.done) {
+        play('quest');
+        const msg = [d.clues?.length && clueToast(d.clues), d.reward?.item && `Dapat ${items[d.reward.item].name}`, d.reward?.gold && `+${d.reward.gold} syiling`];
+        msg.push(d.step.id === 'tamat' ? ui.endText() : d.finished ? `Misi selesai: ${d.finished.tajuk}` : !msg.some(Boolean) && 'Quest dikemas kini');
+        ui.toasts(msg);
+      }
+      persist();
+    }
     if (ev === 'pin') persist();
     if (ev === 'die') { ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
   }
@@ -97,10 +110,16 @@ async function boot() {
       if (!locked && input.hit('KeyQ')) target -= Math.PI / 4;
       if (!locked && input.hit('KeyR')) target += Math.PI / 4;
       if (input.hit('KeyM')) mute();
-      if (talking !== !!ui.dialog) { talking = !!ui.dialog; duck(talking ? 0.55 : 1); } // dialog mudah dibaca
+      if (talking !== !!ui.dialog) { talking = !!ui.dialog; duck(talking ? (adegan.on ? 0.3 : 0.55) : 1); } // dialog mudah dibaca; adegan lebih senyap
       const boss = game.enemies.find((e) => balance.enemies[e.type].boss && !e.dead);
       combat(!!boss && Math.hypot(boss.x - game.player.x, boss.y - game.player.y) < 190);
-      if (ui.dialog) {
+      if (adegan.on && input.hit('Escape')) adegan.finish(); // Langkau
+      else if (ui.choosing) { // menu Urusan
+        if (input.hit('KeyS', 'ArrowDown', 'KeyD', 'ArrowRight')) ui.choiceMove(1);
+        else if (input.hit('KeyW', 'ArrowUp', 'KeyA', 'ArrowLeft')) ui.choiceMove(-1);
+        else if (input.hit('KeyE', 'Space', 'Enter')) ui.pick(ui.choiceIndex());
+        else if (input.hit('Escape')) ui.pick(ui.dialog.choice.length - 1);
+      } else if (ui.dialog) {
         if (input.hit('KeyE', 'Space', 'Enter')) ui.next();
       } else if (ui.panel) {
         if (ui.key(input)) { /* kedai: tab Jual, kuantiti dan pengesahan */ }
@@ -120,7 +139,8 @@ async function boot() {
         if (input.hit('Digit4') && !game.quickHeal()) { play('no'); ui.toast(game.healCount ? 'Darah dah penuh' : 'Kuih dan ubat dah habis'); }
         if (input.hit('Tab') && game.kampung) game.kampung.lagi(); // tukar sasaran bila banyak berdekatan
         const near = game.nearby(), d = input.hit('KeyE', 'Enter') && game.interact();
-        if (d) {
+        if (d?.adegan) { game.player.moving = false; adegan.start(d.step); play('talk'); }
+        else if (d) {
           if (game.map.siang && near.kind === 'npc') { home = target; view.talk = near.o; target = view.talkAngle(game, near.o, target); back = false; }
           game.player.moving = false; ui.open(d); play('talk'); } else game.update(dt, input.world(back ? target : view.cam.a));
       }
@@ -129,8 +149,9 @@ async function boot() {
     input.flush();
     view.cam.a += (target - view.cam.a) * (1 - Math.exp(-9 * dt));
     if (Math.abs(target - view.cam.a) < 0.002) { view.cam.a = target; back = false; }
-    const f = 1 - Math.exp(-8 * dt); view.cam.x += (game.player.x - view.cam.x) * f; view.cam.y += (game.player.y - view.cam.y) * f;
-    view.update(dt); view.draw(game); bakeNext();
+    const f = 1 - Math.exp(-8 * dt), fo = view.focus || game.player; view.cam.x += (fo.x - view.cam.x) * f; view.cam.y += (fo.y - view.cam.y) * f;
+    insets.update(dt); adegan.update(dt);
+    view.update(dt); view.draw(game); insets.draw(view); bakeNext();
     if (playing) { ui.hud(); if ((hudT -= dt) <= 0) { hudT = 0.4; view.hud = [...document.querySelectorAll('.stats, .quest, #skills, .corner')].map((e) => e.getBoundingClientRect()); } }
   }
 
@@ -170,6 +191,7 @@ async function boot() {
       view.cam.a = target; intro = new Intro(stacks, play); $('intro').hidden = false; $('sari').dataset.i = ''; song('tema'); drawIntro(); return;
     }
     song(lagu()); enterPlay();
+    if (game.ringkasan?.length) ui.toasts(['Jurnal dikemas kini', clueToast(game.ringkasan)]); // simpanan lama: ringkasan bukti tanpa ulang adegan
   }
   function enterPlay() { playing = true; $('hud').hidden = false; }
   view.cam.x = game.player.x; view.cam.y = game.player.y;
@@ -185,6 +207,6 @@ async function boot() {
 
   let last = performance.now();
   requestAnimationFrame(function loop(now) { tick(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); });
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, get intro() { return intro; }, audio: state }; // untuk ujian tempatan
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, get intro() { return intro; }, audio: state }; // untuk ujian tempatan
 }
 boot().catch((e) => { console.error(e); $('loading').textContent = `Gagal muat game: ${e.message}`; });

@@ -63,6 +63,7 @@ export function play(name) {
   if (!ctx) return;
   let t = ctx.currentTime;
   if (name === 'tali') return tali(t);
+  if (name === 'ketuk') return ketuk(t);
   for (const [a, b, d, type, v] of SFX[name] || []) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d);
@@ -77,6 +78,27 @@ function tali(t) {
   bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 5; lfo.frequency.value = 17; dl.gain.value = 0.05; lfo.connect(dl).connect(g.gain);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
   o.connect(bp).connect(g).connect(sfxBus); [o, lfo].forEach((n) => { n.start(t); n.stop(t + 1.05); });
+}
+// Adegan titi sahaja (jangan jadikan muzik atau bunyi kedai): dua ketuk kayu kering pada 0 dan 0.24 saat,
+// kemudian cincin logam bergeser pada kayu dari 0.52 hingga 1.05 saat.
+let noise = null;
+function ketuk(t) {
+  if (!noise) { noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = (at, len, type, f, q, peak, f2) => {
+    const n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    n.buffer = noise; bp.type = type; bp.frequency.setValueAtTime(f, at); if (f2) bp.frequency.linearRampToValueAtTime(f2, at + len); bp.Q.value = q;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + Math.min(0.01, len / 4)); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    n.connect(bp).connect(g).connect(sfxBus); n.start(at); n.stop(at + len + 0.02);
+  };
+  for (const at of [t, t + 0.24]) { // ketuk kayu kering: dentam pendek + klik
+    src(at, 0.07, 'bandpass', 950, 6, 0.5);
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(320, at); o.frequency.exponentialRampToValueAtTime(140, at + 0.06);
+    g.gain.setValueAtTime(0.12, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.07); o.connect(g).connect(sfxBus); o.start(at); o.stop(at + 0.08);
+  }
+  src(t + 0.52, 0.53, 'bandpass', 2600, 9, 0.22, 3400); // geseran logam pada kayu
+  const r = ctx.createOscillator(), g = ctx.createGain(); r.type = 'sine'; r.frequency.setValueAtTime(2950, t + 0.52);
+  g.gain.setValueAtTime(0.0001, t + 0.52); g.gain.exponentialRampToValueAtTime(0.025, t + 0.56); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+  r.connect(g).connect(sfxBus); r.start(t + 0.52); r.stop(t + 1.07);
 }
 // untuk ujian tempatan
 export const state = () => ({ ctx: ctx?.state || null, song: music?.now?.name || null, want, fight: !!music?.fight, muted, ...vol });

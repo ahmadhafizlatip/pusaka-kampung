@@ -110,14 +110,16 @@ export class Game {
     const fresh = this.player;
     Object.assign(this.player, s.player);
     this.taken = [...(s.taken || [])];
-    if (s.v >= SAVE_V) this.misi.load(s.misi || {});
+    let fresh2;
+    if (s.v >= SAVE_V) fresh2 = this.misi.load(s.misi || {});
     else { // pindah simpanan versi 1-2: satu `stage` linear menjadi keadaan setiap misi
-      this.misi.load(this.misi.fromStage(s.stage, s.progress));
+      fresh2 = this.misi.load(this.misi.fromStage(s.stage, s.progress)).filter((c) => c.bukti); // simpanan tanpa jurnal: ringkas bukti baharu sahaja
     }
     for (const [key, left] of Object.entries(s.liar || {})) {
       const type = this.worlds[key.split(':')[0]]?.map.enemies[key.split(':')[1]]?.type;
       if (type && left > 0) this.mati[key] = this.time - (this.bal.enemies[type].respawn - left);
     }
+    this.ringkasan = fresh2; // petunjuk yang terbuka semasa muat, untuk satu notifikasi ringkas
     if (s.v < SAVE) this.migrate(fresh);
     if (s.v === 1 && this.misi.done('peti')) { this.player.atk -= 2; this.gain('keris_pusaka'); this.use('keris_pusaka'); } // simpanan lama: +2 kini datang dari keris
     this.tidy(fresh);
@@ -935,8 +937,22 @@ export class Game {
     this.emit('die', { lost });
   }
 
+  // titik periksa/padan bagi langkah yang sedang berjalan, pada peta ini sahaja. Didahulukan atas NPC (andas di sebelah Pak Besi).
+  spot() {
+    const p = this.player;
+    let best = null, bd = 28;
+    for (const c of this.misi.current()) {
+      const st = c.step, k = (st.type === 'periksa' || st.type === 'padan') && this.story.titik?.[st.target];
+      if (!k || k.peta !== this.mapId) continue;
+      if (k.zon) { const [x0, y0, x1, y1] = k.zon; if (p.x >= x0 && p.x < x1 && p.y >= y0 && p.y < y1) return { kind: 'titik', o: { id: st.target, ...k }, step: st }; continue; }
+      const d = dist(k, p); if (d < bd) { bd = d; best = { kind: 'titik', o: { id: st.target, ...k }, step: st }; }
+    }
+    return best;
+  }
+
   nearby() {
-    const p = this.player, all = [];
+    const p = this.player, all = [], s = this.spot();
+    if (s) return s;
     let best = null, bd = 28;
     const see = (o, kind, r = 28, as = o) => { const d = dist(o, p); if (d < r) all.push({ kind, o: as, d }); if (d < bd && as === o) { bd = d; best = { kind, o }; } };
     this.npcs.forEach((n) => see(n, 'npc'));
@@ -952,6 +968,12 @@ export class Game {
     const t = this.nearby();
     if (!t) return null;
     if (t.kind === 'collect') { this.taken.push(t.o.id); this.emit('collect', t.o); this.notify('collect', t.o.type); return null; }
+    if (t.kind === 'titik') {
+      const st = t.step, k = t.o;
+      if (k.x != null) { const d = Math.hypot(k.x - this.player.x, k.y - this.player.y) || 1; this.player.face = [(k.x - this.player.x) / d, (k.y - this.player.y) / d]; }
+      if (st.adegan) return { adegan: st.adegan, step: st }; // adegan berskrip: main.js yang jalankan, kemudian advance
+      return { name: '', lines: st.lines, after: () => this.advance(st.id) };
+    }
     if (t.kind === 'chest') {
       const q = this.misi.find('open', t.o.id)[0]?.step;
       if (!q) return { name: 'Peti', lines: ['Peti ni terkunci oleh satu kuasa ganjil.'] };
@@ -960,17 +982,60 @@ export class Game {
     const n = t.o, p = this.player, d = dist(n, p) || 1;
     const toward = [(p.x - n.x) / d, (p.y - n.y) / d]; p.face = [-toward[0], -toward[1]];
     if (!n.tetap) n.face = toward; // Pak Man kekal duduk menghadap selatan
-    const talk = this.misi.find('talk', n.id)[0]?.step; // misi utama didahulukan
-    if (talk) return { name: n.name, lines: talk.lines, after: () => this.advance(talk.id) };
+    return this.talkTo(n);
+  }
+
+  // Talk utama didahulukan. Kalau tiada, baris penduduk ikut langkah utama aktif, dan menu Urusan bila ada lebih
+  // daripada satu urusan. Langkah sampingan hanya maju bila dipilih.
+  talkTo(n) {
+    const p = this.player, main = this.misi.main, ms = main?.step;
+    if (ms?.type === 'talk' && ms.target === n.id) return { name: n.name, lines: ms.lines, after: () => this.advance(ms.id) };
     if (this.latihan?.guru === n.id) return { name: n.name, lines: [this.skills.find((s) => s.id === this.latihan.id).cuba], after: () => this.emit('latihan', this.latihan) };
-    const kd = this.kampung?.dialog(n);
+    const kd = this.kampung?.dialog(n); // penduduk dan haiwan kampung: baris sendiri
     if (kd) return kd;
-    const teach = n.guru && this.teach(n), b = n.bual && this.bual(n), look = n.periksa && this.misi.done(n.periksa.selepas) && !this.misi.petunjuk.has(n.periksa.id) ? n.periksa : null;
-    if (b) return { name: n.name, lines: look ? [...b.lines, ...look.lines] : b.lines, after: look || teach ? () => { if (look) this.observe(look.id); if (teach) this.emit('guru', n); } : null };
-    const reminder = this.misi.current().map((c) => c.step).find((q) => q.reminder && (q.guide || 'tok') === n.id)?.reminder || null;
-    const heal = () => { p.hp = this.maxHp; p.energy = this.bal.player.energy; this.emit('heal'); };
-    if (n.heal) return { name: n.name, lines: [...(reminder || n.lines), ...(this.kampung?.sebutan(n) || [])], after: () => { heal(); if (teach) this.emit('guru', n); } };
-    if (n.shop) return { name: n.name, lines: n.lines, after: () => this.emit('shop', n) };
-    return { name: n.name, lines: reminder || n.lines, after: teach ? () => this.emit('guru', n) : null };
+    const line = this.story.sembang?.[n.id]?.[ms?.id || 'selesai'], lines = [...(line ? [line] : n.lines), ...(n.heal && this.kampung?.sebutan(n) || [])], urusan = [];
+    for (const c of this.misi.current()) if (c.misi.jenis === 'sampingan') {
+      const st = c.step, k = this.story.titik?.[st.target];
+      if (st.type === 'talk' && st.target === n.id) urusan.push({ label: c.misi.tajuk, misi: c.misi.id, pick: () => ({ name: n.name, lines: st.lines, after: () => this.advance(st.id) }) });
+      else if (st.type === 'padan' && k?.via === n.id) urusan.push({ label: `${c.misi.tajuk} · ${k.kata}`, misi: c.misi.id, pick: () => ({ name: '', lines: st.lines, after: () => this.advance(st.id) }) });
+      else if (c.misi.pemberi === n.id) urusan.push({ label: c.misi.tajuk, misi: c.misi.id, pick: () => ({ name: n.name, lines: [st.objective] }) });
+    }
+    const teach = n.guru && this.teach(n), heal = () => { p.hp = this.maxHp; p.energy = this.bal.player.energy; this.emit('heal'); };
+    const b = n.bual && this.bual(n), look = n.periksa && this.misi.done(n.periksa.selepas) && !this.misi.petunjuk.has(n.periksa.id) ? n.periksa : null;
+    if (b && !urusan.length) return { name: n.name, lines: look ? [...b.lines, ...look.lines] : b.lines, after: look || teach ? () => { if (look) this.observe(look.id); if (teach) this.emit('guru', n); } : null };
+    const service = n.heal ? { label: 'Rawatan', pick: () => (heal(), teach && this.emit('guru', n), null) } : n.shop ? { label: 'Kedai', pick: () => (this.emit('shop', n), null) }
+      : teach ? { label: 'Ilmu', pick: () => (this.emit('guru', n), null) } : null;
+    const reminder = ms?.reminder && (ms.guide || 'tok') === n.id ? ms.reminder : null;
+    if (urusan.length || reminder) {
+      const choice = [...urusan, ...(service ? [service] : []), ...(reminder ? [{ label: 'Tanya tugas', pick: () => ({ name: n.name, lines: reminder }) }] : []), { label: 'Kembali', pick: () => null, back: true }];
+      return { name: n.name, lines, choice };
+    }
+    if (service) return { name: n.name, lines, after: () => service.pick() };
+    return { name: n.name, lines };
+  }
+
+  // Tanda di atas NPC/titik: 'utama' (seru emas), 'semat' (satu penunjuk misi sampingan yang disemat), 'tawaran' (simpul gading)
+  hits(step, kind, id) {
+    if (!step) return false;
+    if (kind === 'npc') return (step.type === 'talk' && step.target === id) || (step.type === 'padan' && this.story.titik?.[step.target]?.via === id);
+    return (step.type === 'periksa' || step.type === 'padan') && step.target === id;
+  }
+  markOf(kind, id) {
+    const m = this.misi, t = m.tracked;
+    if (this.hits(m.main?.step, kind, id)) return 'utama';
+    if (m.pin && t && t.misi.jenis !== 'utama' && this.hits(t.step, kind, id)) return 'semat';
+    if (kind === 'npc' && m.current().some((c) => c.misi.jenis !== 'utama' && m.offered(c.misi) && this.hits(c.step, kind, id))) return 'tawaran';
+    return null;
+  }
+
+  // objek visual baharu (tiada perlanggaran) dan tanda titik: ikut peta dan kemajuan; name null = tanda sahaja
+  props() {
+    const out = [];
+    for (const [id, k] of Object.entries(this.story.titik || {})) {
+      if (k.peta !== this.mapId || (k.muncul && !this.misi.done(k.muncul)) || (k.hilang && this.misi.done(k.hilang))) continue;
+      const mark = this.markOf('titik', id);
+      if (k.sprite || mark) out.push({ id, name: k.sprite || null, x: k.sx ?? k.x, y: k.sy ?? k.y, turn: ((k.turn || 0) * Math.PI) / 180, mark });
+    }
+    return out;
   }
 }

@@ -138,3 +138,9 @@ body:has(#tetapan:not([hidden])) #title > * { opacity: .2; }
   .jual .butiran { position: absolute; inset: auto 0 0; z-index: 1; border-width: 3px 0 0; translate: 0 105%; transition: translate .18s; box-shadow: 0 -6px 0 #1e182866; }
   .jual.buka .butiran { translate: 0 0; }
 }
+.narasi #line { font-style: italic; color: #e8dcc0; } #dialog.narasi { min-height: 96px; }
+#pilihan { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; } #pilihan button { min-height: 40px; }
+#langkauadegan { position: absolute; right: -3px; bottom: calc(100% + 9px); } /* di atas penjuru kanan kotak dialog: tak bertembung dengan HUD */
+.simpul { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23302023' d='M1 0h2v1h1V0h2v1h1v2H6v1h1v2H6v1H4V6H3v1H1V6H0V4h1V3H0V1h1z'/%3E%3Cpath fill='%23fae4b9' d='M1 1h2v2H1zM4 1h2v2H4zM1 4h2v2H1zM4 4h2v2H4z'/%3E%3Cpath fill='%23cbb28c' d='M3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat center / contain; image-rendering: pixelated; }
+.entry.tawaran { background: #31293f; } .entry .head { justify-content: flex-start; } .entry .head button { margin-left: auto; }
+body.sisipan #toast { opacity: 0; }

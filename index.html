@@ -32,12 +32,14 @@
   <div id="prompt" hidden><kbd>E</kbd> <span id="prompttext"></span></div>
   <div id="touch">
     <div id="pad"><i></i></div>
-    <div class="btns"><button data-key="KeyQ" aria-label="Pusing kiri">↺</button><button data-key="KeyR" aria-label="Pusing kanan">↻</button><button data-key="KeyE">Cakap</button><button data-key="KeyK" class="dodge">Elak</button><button data-key="Space" class="big">Serang</button></div>
+    <div class="btns"><button data-key="KeyQ" aria-label="Pusing kiri">↺</button><button data-key="KeyR" aria-label="Pusing kanan">↻</button><button data-key="KeyE" id="ebtn">Cakap</button><button data-key="KeyK" class="dodge">Elak</button><button data-key="Space" class="big">Serang</button></div>
   </div>
 </div>
 <div id="toast" role="status"></div>
 <div id="dialog" class="panel" hidden>
   <b id="who"></b><p id="line"></p>
+  <div id="pilihan" role="group" aria-label="Urusan" hidden></div>
+  <button id="langkauadegan" class="small" hidden>Langkau <span class="k">(Esc)</span></button>
   <span id="more"><i>E </i>▸</span>
 </div>
 <div id="panel" class="panel" role="dialog" aria-labelledby="ptitle" hidden>
