@@ -37,52 +37,62 @@
   "tanjak_merah": {
    "w": 18,
    "l": 18,
-   "h": 8
+   "h": 8,
+   "tona": 1
   },
   "songkok_lis": {
    "w": 18,
    "l": 18,
-   "h": 8
+   "h": 8,
+   "tona": 1
   },
   "tengkolok_senja": {
    "w": 18,
    "l": 18,
-   "h": 9
+   "h": 9,
+   "tona": 1
   },
   "baju_melayu": {
    "w": 20,
    "l": 18,
-   "h": 5
+   "h": 5,
+   "tona": 1
   },
   "sampin_emas": {
    "w": 20,
    "l": 14,
-   "h": 4
+   "h": 4,
+   "tona": 1
   },
   "bengkung_manggis": {
    "w": 20,
    "l": 14,
-   "h": 4
+   "h": 4,
+   "tona": 1
   },
   "sampin_paya": {
    "w": 20,
    "l": 14,
-   "h": 4
+   "h": 4,
+   "tona": 1
   },
   "gelang_rotan": {
    "w": 16,
    "l": 16,
-   "h": 4
+   "h": 4,
+   "tona": 1
   },
   "capal_kulit": {
    "w": 18,
    "l": 18,
-   "h": 4
+   "h": 4,
+   "tona": 1
   },
   "capal_titi": {
    "w": 18,
    "l": 18,
-   "h": 4
+   "h": 4,
+   "tona": 1
   }
  },
  "sprite": {
