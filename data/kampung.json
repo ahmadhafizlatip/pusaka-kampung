@@ -1,0 +1,81 @@
+{
+  "_": "Kampung hidup: gerai, jual beli, penduduk dan haiwan jinak. Logik dalam js/kampung.js. Kedudukan dalam unit dunia (petak x 16 + 8).",
+  "npc": {
+    "yam": { "name": "Kak Yam", "sprite": "yam", "x": 184, "y": 376, "face": [0.7071, 0.7071], "shop": "Gerai Kak Yam", "goods": ["kuih"], "makan": ["ketayap", "lapis", "onde"],
+      "pose": { "frames": ["yam", "yam1"], "every": [6, 9], "hold": 1.2 }, "bunyi": null },
+    "dinan": { "name": "Abang Dinan", "sprite": "dinan", "x": 264, "y": 376, "face": [-0.7071, 0.7071], "shop": "Gerai Abang Dinan", "goods": ["air_kelapa"], "makan": ["nasi_telur", "nasi_ayam", "nasi_kacang"],
+      "pose": { "frames": ["dinan", "dinan1"], "every": [8, 11], "hold": 1.1 }, "bunyi": "periuk" },
+    "pakman": { "name": "Pak Man", "sprite": "pakman", "x": 152, "y": 547, "face": [0, 1], "jenis": "penduduk", "solid": { "r": 4 }, "tetap": true,
+      "pose": { "frames": ["pakman", "pakman1"], "every": [5, 5], "hold": 0.6 } },
+    "amat": { "name": "Amat", "sprite": "amat", "x": 136, "y": 456, "face": [-1, 0], "jenis": "penduduk", "solid": { "r": 5 },
+      "pose": { "frames": ["amat", "amat1"], "every": [5, 6], "hold": 0.5 }, "bunyi": "gasing" },
+    "ina": { "name": "Ina", "sprite": "ina", "x": 168, "y": 456, "face": [-1, 0], "jenis": "penduduk", "solid": { "r": 5 },
+      "pose": { "frames": ["ina", "ina1"], "every": [2.2, 3], "hold": 0.6 } },
+    "oyen": { "name": "Oyen", "sprite": "oyen", "x": 216, "y": 376, "face": [0, 1], "jenis": "haiwan", "solid": null,
+      "pose": { "frames": ["oyen", "oyen1", "oyen2"], "every": [3, 5], "hold": 0.9 } },
+    "bintik": { "name": "Bintik", "sprite": "bintik", "x": 120, "y": 568, "face": [0.7071, 0.7071], "jenis": "haiwan", "solid": null,
+      "pose": { "frames": ["bintik", "bintik1", "bintik", "bintik1"], "every": [2.5, 4], "hold": 0.7 }, "bunyi": "ayam" },
+    "putih": { "name": "Putih", "sprite": "putih", "x": 104, "y": 632, "face": [0.7071, -0.7071], "jenis": "haiwan", "solid": null,
+      "pose": { "frames": ["putih", "putih1"], "every": [3, 4.5], "hold": 0.5 } }
+  },
+  "props": [
+    { "id": "gerai_kuih", "type": "gerai_kuih", "x": 168, "y": 376, "turn": 0, "penjual": "yam" },
+    { "id": "gerai_nasi", "type": "gerai_nasi", "x": 280, "y": 376, "turn": 0, "penjual": "dinan" },
+    { "id": "wakaf", "type": "wakaf", "x": 152, "y": 536, "turn": 0 },
+    { "id": "gasing", "type": "gasing", "x": 124, "y": 458, "hiasan": true },
+    { "id": "tikar", "type": "tikar", "x": 157, "y": 458, "hiasan": true }
+  ],
+  "solid": { "gerai_kuih": { "hw": 10, "hl": 5 }, "gerai_nasi": { "hw": 10, "hl": 5 }, "wakaf": { "hw": 12, "hl": 7 } },
+
+  "jual": {
+    "_": "Senarai dibenarkan: harga yang dibayar bagi satu unit. ID tanpa item dalam items.json ditolak. Barang kedai = separuh harga beli dibundar ke bawah.",
+    "pakbesi": { "taring_anjing": 1, "kulit_ular": 1, "bulu_beruang": 2, "baju_kulit": 10, "kelewang": 12, "songkok_lis": 4, "bengkung_manggis": 5, "kuih": 2, "air_kelapa": 2 },
+    "awang": { "ubat_akar": 6, "kuih": 2, "air_kelapa": 2, "sampin_paya": 6, "gelang_rotan": 4, "capal_titi": 5, "kulit_ular": 1 },
+    "yam": { "kuih": 2, "air_kelapa": 2 },
+    "dinan": { "air_kelapa": 2, "kuih": 2 }
+  },
+  "bahanTetap": ["taring_anjing", "kulit_ular", "bulu_beruang"],
+  "pendek": { "taring_anjing": "taring", "kulit_ular": "kulit salin", "bulu_beruang": "gumpal bulu", "kuih": "kuih", "air_kelapa": "air kelapa", "ubat_akar": "ubat akar" },
+  "kunci": ["parang_lama", "keris_pusaka", "sundang_buaya", "baju_besi", "baju_sisik", "azimat_angin", "azimat_darah", "azimat_kelip", "teratai",
+    "tengkolok_senja", "tanjak_merah", "baju_melayu", "sampin_emas", "capal_kulit", "kain_hanyut", "surat_atuk"],
+  "guruBahan": {
+    "_": "Bahan setiap ilmu guru (reka-guru-raksasa.md). Sementara skills.json belum ada medan bahan; skills.json didahulukan bila ada.",
+    "serong": { "taring_anjing": 3 },
+    "patuk": { "kulit_ular": 2 },
+    "tepis": { "bulu_beruang": 1 },
+    "paut": { "taring_anjing": 1, "kulit_ular": 1, "bulu_beruang": 1 }
+  },
+
+  "makan": {
+    "ketayap": { "name": "Kuih ketayap pandan", "dari": "yam", "price": 5, "energy": 18, "stat": { "agi": 1 }, "kod": "AGI", "desc": "Gulung hijau berinti kelapa." },
+    "lapis": { "name": "Kuih lapis", "dari": "yam", "price": 5, "heal": 6, "stat": { "dex": 1 }, "kod": "DEX", "desc": "Lapis merah jambu, dikupas satu-satu." },
+    "onde": { "name": "Onde-onde gula Melaka", "dari": "yam", "price": 6, "energy": 12, "stat": { "tuah": 1 }, "kod": "TUAH", "desc": "Pecah manis di mulut." },
+    "nasi_telur": { "name": "Nasi lemak telur", "dari": "dinan", "price": 7, "heal": 10, "stat": { "vit": 1 }, "kod": "VIT", "desc": "Telur rebus, sambal tepi." },
+    "nasi_ayam": { "name": "Nasi lemak ayam", "dari": "dinan", "price": 9, "heal": 8, "energy": 15, "stat": { "str": 2 }, "kod": "STR", "desc": "Ayam goreng berempah, bungkus daun." },
+    "nasi_kacang": { "name": "Nasi lemak kacang", "dari": "dinan", "price": 7, "energy": 25, "stat": { "sem": 1 }, "kod": "SEM", "desc": "Kacang dan ikan bilis rangup." }
+  },
+  "masaMakan": 90,
+  "stat": {
+    "_": "Nilai sementara sama dengan cabang kelengkapan; balance.json.stat didahulukan bila ada.",
+    "base": 3, "cap": 12, "strPer": 2, "agiDodge": 1, "dodgeMin": 13, "critBase": 0.12, "dexCrit": 0.02, "critMax": 0.3, "critX": 1.8,
+    "vitHp": 3, "semRegen": 1, "tuahCritX": 0.05, "tuahDrop": 0.1, "tuahGoldPer": 2
+  },
+
+  "makkiahSebut": "Kalau nak bekal, ikut jalan utara sampai nampak dua gerai.",
+  "suara": {
+    "yam": { "A": "Orang kebun tak lalu jambatan. Banyak lagi kuih atas dulang ni.", "B": "Dah dua kali aku tambah ketayap pagi ni. Orang dah berani keluar.", "C": "Air tempayan semalam tinggal separuh. Aku kukus satu dulang dulu.", "D": "Ha, baru meriah. Budak-budak pesan kuih nak bawa ke sungai.",
+      "ulang": "Yang dalam daun tu bekal. Yang atas dulang ni makan sini, ya.", "jual": "Cukup kiraannya. Nah, duit kamu.", "tiada": "Aku ambil bekalan berbungkus saja." },
+    "dinan": { "A": "Biasanya sebelum tengah hari, periuk ni dah kosong.", "B": "Yang turun kebun tadi semua minta sambal lebih.", "C": "Aku masak pakai air simpanan. Tempayan tu jangan dibuka.", "D": "Dengar bunyi timba tu? Dari tadi orang beratur nak isi tempayan.",
+      "ulang": "Nak sambal lebih? Aku letak tepi. Senang kau gaul nanti.", "jual": "Dah masuk bakul. Ini baki kau.", "tiada": "Aku ambil bekalan berbungkus saja." },
+    "pakman": { "A": "Dulu atuk kau selalu duduk sini, betulkan tali timba.", "B": "Aku kenal ukiran hulu tu. Dah lama tak nampak.", "C": "Arus deras pun kadang-kadang nampak tenang dari tebing.", "D": "Air dah elok. Esok aku nak ajar budak-budak ikat tali timba.",
+      "ulang": "Duduklah kejap. Wakaf ni teduh sampai petang." },
+    "amat": { "A": "Aku boleh pusing gasing sampai ayam tu berhenti mematuk. Tengok!", "B": "Tadi gasing aku sampai hujung jalan. Dah tak takut nak kutip.", "C": "Mak kata main di laman saja. Jangan pergi sungai.", "D": "Lepas ni aku nak lumba perahu daun dengan Ina.",
+      "ulang": "Kali ni mesti lama sikit." },
+    "ina": { "A": "Satu, dua… alamak, Oyen duduk atas batu aku!", "B": "Kalau nak ke gerai, jalan terus ke utara. Aku dah kira langkahnya.", "C": "Aku simpan batu yang putih. Dari sini pun air nampak coklat.", "D": "Batu kat dasar sungai dah nampak balik!",
+      "ulang": "Jangan pijak yang hijau tu, ya." },
+    "oyen": { "A": "Miau…", "B": "Mrrp!", "C": "Miau? [Menghidu mangkuk kosong.]", "D": "Prrrr… [Menunggu ikan.]", "ulang": "[Menggesel kaki kau.]" },
+    "bintik": { "A": "Kuk, kuk, kuk.", "B": "[Mematuk sebutir beras.]", "C": "[Mengais tanah di bawah daun.]", "D": "Kruuk! [Mengepak dua kali.]", "ulang": "[Menoleh sebelah mata.]" },
+    "putih": { "A": "Mbek!", "B": "[Mengunyah daun pisang.]", "C": "Mbe-ekk… [Menjenguk tempayan.]", "D": "[Mengibas telinga, lalu menyambung makan.]", "ulang": "[Mengibas ekor.]" }
+  },
+  "fasa": { "B": "peti", "C": "khabar", "D": "sarang" }
+}
