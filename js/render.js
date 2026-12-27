@@ -29,8 +29,9 @@ export class Renderer {
   }
 
   resize() {
-    const dpr = window.devicePixelRatio || 1, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
-    this.canvas.width = W; this.canvas.height = H;
+    // piksel peranti penuh: saiz CSS kanvas = saiz sandaran / DPR, supaya tiada lajur diregang pada DPR 1.25/1.5
+    const dpr = window.devicePixelRatio || 1, W = Math.floor(innerWidth * dpr), H = Math.floor(innerHeight * dpr);
+    this.canvas.width = W; this.canvas.height = H; this.canvas.style.width = `${W / dpr}px`; this.canvas.style.height = `${H / dpr}px`;
     this.scale = Math.max(1, Math.round(Math.sqrt(W * H) / 270));
     for (const c of [this.low, this.shade]) { c.width = Math.ceil(W / this.scale) + 2; c.height = Math.ceil(H / this.scale) + 2; }
   }
@@ -148,9 +149,12 @@ export class Renderer {
     }
   }
 
+  // Kedudukan kamera di skrin dibundar ke piksel seni penuh. Kalau tidak, setiap objek dibundar sendiri ikut pecahan
+  // kamera yang berubah setiap bingkai, jadi pokok dan tanah bergegar 1 piksel relatif antara satu sama lain semasa berjalan.
   project(x, y) {
-    const dx = x - this.cam.x, dy = y - this.cam.y, c = Math.cos(this.cam.a), s = Math.sin(this.cam.a);
-    return [this.low.width / 2 + dx * c - dy * s, this.low.height * 0.56 + (dx * s + dy * c) * SQUASH];
+    const { cam } = this, c = Math.cos(cam.a), s = Math.sin(cam.a);
+    const sx = Math.round(cam.x * c - cam.y * s), sy = Math.round((cam.x * s + cam.y * c) * SQUASH);
+    return [(this.low.width >> 1) + x * c - y * s - sx, Math.round(this.low.height * 0.56) + (x * s + y * c) * SQUASH - sy];
   }
 
   burst(x, y, col, n = 10, z = 6) {
@@ -283,8 +287,12 @@ export class Renderer {
     if (this.map.siang) for (const o of list) if (o.o.type === 'pelita') this.halo(o, this.lamps.find((l) => l.o === o).dim);
     for (const p of this.parts) { const [x, y] = this.project(p.x, p.y); g.fillStyle = p.col; g.fillRect(Math.round(x), Math.round(y - p.z), p.s, p.s); }
 
-    const o = this.out, k = this.scale, j = this.shake;
-    const dx = Math.round((this.canvas.width - W * k) / 2 + (Math.random() - 0.5) * j * k), dy = Math.round((this.canvas.height - H * k) / 2 + (Math.random() - 0.5) * j * k);
+    // Dunia dilukis dengan kamera piksel seni penuh (objek tak bergegar sesama sendiri); baki pecahan kamera dianjak
+    // di sini dalam piksel peranti, jadi skrol licin dan tidak melompat satu piksel seni penuh (5-7 px pada DPR 1.25/1.5).
+    const o = this.out, k = this.scale, j = this.shake, px = cam.x * c - cam.y * s, py = (cam.x * s + cam.y * c) * SQUASH;
+    const dx = Math.round((this.canvas.width - W * k) / 2 - (px - Math.round(px)) * k + (Math.random() - 0.5) * j * k);
+    const dy = Math.round((this.canvas.height - H * k) / 2 - (py - Math.round(py)) * k + (Math.random() - 0.5) * j * k);
+    this.last = [dx, dy];
     o.imageSmoothingEnabled = false; o.drawImage(low, dx, dy, W * k, H * k);
     o.textAlign = 'center'; o.font = `800 ${7 * k}px ui-monospace, Consolas, monospace`; o.lineWidth = k * 1.6; o.strokeStyle = '#1e1828'; o.lineJoin = 'round';
     for (const t of this.texts) { const [x, y] = this.project(t.x, t.y); o.globalAlpha = Math.min(1, t.t * 3); o.fillStyle = t.col; o.strokeText(t.str, x * k + dx, (y - t.z) * k + dy); o.fillText(t.str, x * k + dx, (y - t.z) * k + dy); }
