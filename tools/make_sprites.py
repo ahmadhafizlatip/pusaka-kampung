@@ -174,39 +174,13 @@ def house(name, wall, roof, roof_d):
 
 
 def props():
-    for name, opened in (("chest", False), ("chest_open", True)):
-        v = Vol(20, 18, 18)
-        v.box(2, 17, 4, 14, 0, 7, WOOD)
-        if opened:
-            v.box(4, 15, 6, 12, 4, 7, (54, 34, 38))
-            v.box(5, 14, 7, 11, 4, 5, GOLD)
-            v.box(2, 17, 2, 4, 7, 15, WOOD)
-            v.box(2, 17, 2, 4, 14, 15, GOLD)
-        else:
-            v.box(2, 17, 4, 14, 8, 10, WOOD_L)
-            v.box(2, 17, 6, 12, 11, 12, WOOD_L)
-            v.box(2, 17, 4, 14, 7, 7, WOOD_D)
-            v.box(8, 11, 14, 15, 5, 9, GOLD)
-        for x in (2, 16):
-            m = (v.x >= x) & (v.x <= x + 1) & (v.a[..., 3] > 0)
-            v.put(m, GOLD)
-        v.save(name, grain=0.03)
+    ad01.peti(Vol)  # AD01 fasa 3
 
     ad01.batu(Vol)
     ad01.belukar(Vol)
     ad01.pagar(Vol)
 
-    for name, h, top in (("pillar", 34, True), ("pillar_broken", 17, False)):
-        v = Vol(16, 16, h)
-        v.box(1, 14, 1, 14, 0, 3, STONE_D)
-        v.cyl(7.5, 7.5, 5, 4, h - 1, STONE)
-        v.put((np.hypot(v.x - 7.5, v.y - 7.5) <= 5) & (v.z % 8 == 7), STONE_D)
-        if top:
-            v.box(1, 14, 1, 14, h - 4, h - 1, STONE_L)
-        else:
-            v.a[(v.z > h - 6) & (v.x + v.y > 14)] = 0
-        v.put((v.a[..., 3] > 0) & (v.x < 6) & (v.y > 8) & (v.z < 9), (88, 134, 82))
-        v.save(name, grain=0.06)
+    ad01.tiang(Vol)  # AD01 fasa 3
 
     ad01.lampu(Vol)
 
@@ -409,12 +383,11 @@ def swamp():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    G = ((84, 200, 120), (44, 142, 104), (164, 240, 160))
-    P = ((168, 96, 214), (110, 58, 164), (216, 160, 244))
-    slime("slime", 8, 10, *G)
-    slime("slime_squash", 8, 10, *G, squash=1)
-    slime("boss", 18, 21, *P, crown=True)
-    slime("boss_squash", 18, 21, *P, crown=True, squash=1)
+    # AD01 fasa 3: satu warna asas setiap makhluk; tona dipilih semasa dibakar
+    ad01.lendir(Vol, "slime", 8, 10, (84, 200, 120))
+    ad01.lendir(Vol, "slime_squash", 8, 10, (84, 200, 120), squash=1)
+    ad01.lendir(Vol, "boss", 18, 21, (168, 96, 214), crown=True)
+    ad01.lendir(Vol, "boss_squash", 18, 21, (168, 96, 214), crown=True, squash=1)
     ad01.semua(Vol)
     ad01.kelapa(Vol)  # AD01 fasa 2
     # AD01 fasa 1: dua atau tiga gumpalan daun bertingkat di atas batang bercabang

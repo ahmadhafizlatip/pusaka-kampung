@@ -81,7 +81,7 @@ export class Renderer {
       const k = kind[y * H + x], p = SIANG[k], X = x * 2, Y = y * 2, a = smooth(x + 40, y, 13) * 0.75 + smooth(x, y + 70, 4) * 0.25;
       const beside = (r, q) => kind[y * H + Math.min(H - 1, x + r)] === q || kind[y * H + Math.max(0, x - r)] === q || kind[Math.min(H - 1, y + r) * H + x] === q || kind[Math.max(0, y - r) * H + x] === q;
       let col = a > 0.62 ? p[1] : a < 0.36 ? p[2] : p[0];
-      if (k === '#') col = X % T === 0 || Y % T === 0 ? '#655e64' : p[(hash(X >> 4, Y >> 4) * 3) | 0];
+      if (k === '#') { const q = hash(((X / T | 0) + (Y / T & 1)) >> 1, (Y / T | 0) + 50); col = X % T === 0 || Y % T === 0 ? '#655e64' : q < 0.6 ? p[0] : q < 0.86 ? p[1] : p[2]; } // papak berkumpul dua jubin, tona tenang
       if (k === '=') col = X % 8 === 0 || kind[Math.max(0, y - 1) * H + x] !== '=' || kind[Math.min(H - 1, y + 1) * H + x] !== '=' ? '#512d25' : (X >> 3) % 2 ? p[0] : p[1]; // papan melintang + rasuk tepi gelap
       if (k === 's') { const q = smooth(x + 7, y + 3, 3); col = q > 0.64 ? p[1] : q < 0.34 ? p[2] : p[0]; } // pasir berkelompok kecil di tebing
       if (k === ',' && beside(1, '.')) col = '#bc844c';
