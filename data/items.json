@@ -22,7 +22,7 @@
   "kuih": {"name": "Kuih", "heal": 12, "price": 4, "desc": "Buatan Mak Kiah. Manis sikit."},
   "air_kelapa": {"name": "Air Kelapa", "energy": 60, "price": 5, "desc": "Sejuk dan segar."},
   "ubat_akar": {"name": "Ubat Akar", "heal": 30, "price": 12, "desc": "Pahit gila, tapi berkesan."},
-  "taring_anjing": { "name": "Taring anjing", "bahan": true, "jual": 1, "cari": "Cari di utara kebun", "desc": "Taring anjing liar dari pinggir kebun utara." },
-  "bulu_beruang": { "name": "Gumpal bulu beruang", "bahan": true, "jual": 2, "cari": "Cari di hutan timur", "desc": "Bulu kasar beruang matahari dari hutan timur." },
-  "kulit_ular": { "name": "Kulit salin ular", "bahan": true, "jual": 1, "cari": "Cari di semak bakau Paya", "desc": "Kulit salin ular tedung dari semak bakau paya." }
+  "taring_anjing": { "name": "Taring anjing", "bahan": true, "cari": "Cari di utara kebun", "desc": "Taring anjing liar dari pinggir kebun utara." },
+  "bulu_beruang": { "name": "Gumpal bulu beruang", "bahan": true, "cari": "Cari di hutan timur", "desc": "Bulu kasar beruang matahari dari hutan timur." },
+  "kulit_ular": { "name": "Kulit salin ular", "bahan": true, "cari": "Cari di semak bakau Paya", "desc": "Kulit salin ular tedung dari semak bakau paya." }
 }

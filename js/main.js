@@ -12,10 +12,10 @@ const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) 
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storan disekat */ } } };
 
 async function boot() {
-  const [kampung, paya, story, balance, items, skills, guru, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), json('guru'),
+  const [kampung, paya, story, balance, items, skills, guru, hidup, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), json('kampung'),
     loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; }, (n) => n.startsWith('hero_'))]);
   const pakaian = await loadRupa(stacks);
-  const game = new Game({ maps: { kampung, paya }, story, balance, items, skills, guru }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
+  const game = new Game({ maps: { kampung, paya }, story, balance, items, skills, guru, kampung: hidup }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
   const light = () => (view.map.siang ? lightOf(view.cam.a) : LEGACY);
   const dress = () => pakaian.wear(game.player.equip, light()); // rupa hero ikut kelengkapan semasa
   dress();
@@ -42,7 +42,6 @@ async function boot() {
     if (ev === 'amaran') { play(balance.enemies[d.type].serang.bunyi); duck(0.4, 0.5); } // haiwan liar: amaran berbentuk di tanah + satu bunyi
     if (ev === 'liarSerang' && d.type === 'beruang_liar') { play('slam'); view.shake = 4; view.burst(d.x + d.face[0] * 20, d.y + d.face[1] * 20, '#857a72', 12, 2); }
     if (ev === 'bahan') { play('pickup'); view.burst(d.x, d.y, '#fff3d6', 8); ui.toast(`Dapat ${items[d.id].name}${d.n > 1 ? ` ×${d.n}` : ''} (Beg → Bahan)`); }
-    if (ev === 'sell') { play('pickup'); persist(); }
     if (ev === 'petunjuk') { play('quest'); ui.toast('Petunjuk baharu'); persist(); }
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
     if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#faa8cc', 14); ui.toast('Dapat teratai'); }
@@ -68,6 +67,10 @@ async function boot() {
     if (ev === 'equip') { play('talk'); dress(); persist(); }
     if (ev === 'buy') { play('quest'); persist(); }
     if (ev === 'shop') ui.openPanel('shop', d);
+    if (ev === 'sold') { play('pickup'); ui.toast(d.resit); persist(); } // tolak stok, tambah wang dan simpan dalam transaksi yang sama
+    if (ev === 'makan') { play('heal'); view.text(p.x, p.y, d.f.heal ? `+${d.f.heal}` : 'Kenyang!', '#8ff0a0', 32); persist(); }
+    if (ev === 'makanTamat') { ui.toast(`Kesan ${d.name} tamat`); persist(); }
+    if (ev === 'bunyi' && !ui.busy) play(d);
     if (ev === 'quest') { if (d?.done) { play('quest'); ui.toast(!game.quest ? 'Kau pahlawan kampung!' : d.finished ? `Misi selesai: ${d.finished.tajuk}` : 'Quest dikemas kini'); } persist(); }
     if (ev === 'pin') persist();
     if (ev === 'die') { ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
@@ -100,7 +103,8 @@ async function boot() {
       if (ui.dialog) {
         if (input.hit('KeyE', 'Space', 'Enter')) ui.next();
       } else if (ui.panel) {
-        if (input.hit('KeyI', 'Escape') || (ui.panel === 'jurnal' && input.hit('KeyL'))) ui.closePanel();
+        if (ui.key(input)) { /* kedai: tab Jual, kuantiti dan pengesahan */ }
+        else if (input.hit('KeyI', 'Escape') || (ui.panel === 'jurnal' && input.hit('KeyL'))) ui.closePanel();
         else if (input.hit('KeyA', 'ArrowLeft')) ui.tabMove(-1);
         else if (input.hit('KeyD', 'ArrowRight')) ui.tabMove(1);
         else if (input.hit('KeyQ')) ui.rotate(-1);
@@ -114,6 +118,7 @@ async function boot() {
         game.player.moving = false; ui.openPanel('jurnal');
       } else {
         if (input.hit('Digit4') && !game.quickHeal()) { play('no'); ui.toast(game.healCount ? 'Darah dah penuh' : 'Kuih dan ubat dah habis'); }
+        if (input.hit('Tab') && game.kampung) game.kampung.lagi(); // tukar sasaran bila banyak berdekatan
         const near = game.nearby(), d = input.hit('KeyE', 'Enter') && game.interact();
         if (d) {
           if (game.map.siang && near.kind === 'npc') { home = target; view.talk = near.o; target = view.talkAngle(game, near.o, target); back = false; }

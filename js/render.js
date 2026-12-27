@@ -1,4 +1,4 @@
-import { SQUASH, LEGACY, lightOf } from './stacks.js';
+import { SQUASH, lightOf } from './stacks.js';
 
 const PAL = {
   '.': ['#6fae5a', '#79b861', '#66a354'], ',': ['#cfa76c', '#d8b279', '#c49b61'], s: ['#e0cb8e', '#e8d59b', '#d6bf80'],
@@ -10,6 +10,7 @@ const SIANG = { ...PAL, '.': ['#85ad48', '#96b94e', '#749c41'], ',': ['#e6ad68',
   '#': ['#a3958a', '#b5a698', '#877c78'], '~': ['#20878a', '#2a9594', '#1b757a'], '=': ['#91512d', '#a9643a', '#70402a'] };
 const GERAK = { well: ['well', 'well1', 'well2'], pisang: ['pisang', 'pisang1', 'pisang2'], pisangb: ['pisangb', 'pisangb1', 'pisangb2'] };
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const ATAP = { gerai_kuih: 'gerai_kuih_atap', gerai_nasi: 'gerai_nasi_atap' }; // gerai: meja dan kanopi berasingan
 const turnOf = (f) => Math.atan2(-f[0], f[1]); // sprite menghadap +y
 
 export class Renderer {
@@ -40,6 +41,7 @@ export class Renderer {
     const { ground, tile: T } = this.map, n = ground.length, c = document.createElement('canvas');
     c.width = c.height = n * T;
     const g = c.getContext('2d');
+    const smooth = (x, y, k) => { const X = Math.floor(x / k), Y = Math.floor(y / k), e = (t) => t * t * (3 - 2 * t), u = e(x / k - X), v = e(y / k - Y); return (hash(X, Y) * (1 - u) + hash(X + 1, Y) * u) * (1 - v) + (hash(X, Y + 1) * (1 - u) + hash(X + 1, Y + 1) * u) * v; };
     // sempadan tile digoyang sedikit supaya tak nampak petak; jambatan dan batu kekal lurus
     const at = (x, y) => ground[Math.min(n - 1, Math.max(0, y))][Math.min(n - 1, Math.max(0, x))];
     for (let y = 0; y < n * T; y += 2) for (let x = 0; x < n * T; x += 2) {
@@ -51,8 +53,12 @@ export class Renderer {
       }
       const p = PAL[k], patch = hash(x >> 3, y >> 3), h = hash(x + 9, y + 5);
       let col = h < 0.05 ? p[1] : h > 0.95 ? p[2] : patch > 0.82 && (k === '.' || k === 'g') ? p[1] : p[0];
+      if (k === 'g' || k === 'd' || k === 'w') { // AD01: tiga tona berkelompok, saiz kelompok sama seperti tanah siang; tiada bintik terang di air
+        const X = x >> 1, Y = y >> 1, a = smooth(X + 40, Y, 13) * 0.75 + smooth(X, Y + 70, 4) * 0.25;
+        col = a > (k === 'w' ? 0.68 : 0.62) ? p[1] : a < 0.36 ? p[2] : p[0];
+      }
       if (k === '#' && (x % T === 0 || y % T === 0)) col = p[2];
-      if (k === '=') col = x % 8 === 0 ? p[2] : (x >> 3) % 2 ? p[0] : p[1];
+      if (k === '=') col = x % 8 === 0 || at(tx, Math.floor((y - 2) / T)) !== '=' || at(tx, Math.floor((y + 2) / T)) !== '=' || at(Math.floor((x - 2) / T), ty) !== '=' || at(Math.floor((x + 2) / T), ty) !== '=' ? '#6a4630' : (x >> 3) % 2 ? p[0] : p[1]; // papan + rasuk tepi gelap
       g.fillStyle = col; g.fillRect(x, y, 2, 2);
     }
     for (let i = 0; i < 2600; i++) { // rumput dan bunga kecil
@@ -176,15 +182,21 @@ export class Renderer {
   }
 
   sprites(game) {
-    const list = [], a = this.cam.a, light = this.map.siang ? lightOf(a) : LEGACY, p = game.player, step = Math.floor(p.walk) % 4;
+    const list = [], a = this.cam.a, light = lightOf(a), p = game.player, step = Math.floor(p.walk) % 4;
     const push = (name, o, turn, z = 0, extra) => {
       const [x, y] = this.project(o.x, o.y), st = this.stacks[name], m = st.R + st.h;
       if (x < -m || y < -m || x > this.low.width + m || y > this.low.height + m + st.h) return;
       list.push({ st, x, y, z, f: st.frame(turn + a, light), o, ...extra });
     };
-    for (const o of game.objects) if (game.active(o)) push(o.type === 'chest' && o.open ? 'chest_open' : this.pose(o, game.time), o, o.turn, 0, { still: true });
+    const K = game.kampung;
+    for (const o of game.objects) {
+      if (!game.active(o) || o.type === 'gasing') continue; // gasing dilukis bersama gerak Amat
+      if (ATAP[o.type]) { push(K.objPose(o, game.time), o, o.turn); push(ATAP[o.type], o, o.turn, 0, { still: true }); continue; } // kanopi sahaja dipudarkan
+      push(o.type === 'chest' && o.open ? 'chest_open' : this.pose(o, game.time), o, o.turn, 0, { still: true });
+    }
+    if (K) { const diam = new Set(this.talk ? [this.talk.id] : []); for (const h of K.hiasan(game.time, diam)) push(h.name, h.o, h.turn, h.z, { noShadow: h.z > 0 }); }
     for (const h of game.herbs) push('teratai', h, 0, Math.round(Math.sin(game.time * 2 + h.x)), { mark: true, markZ: 24 });
-    for (const n of game.npcs) push(game.npcSprite(n), n, this.npcTurn(n, a), 0, { npc: true, mark: game.misi.find('talk', n.id).length > 0 });
+    for (const n of game.npcs) push(K && n.pose ? K.pose(n, game.time, this.talk === n) : game.npcSprite(n), n, this.npcTurn(n, a), 0, { npc: true, mark: game.misi.find('talk', n.id).length > 0 });
     for (const e of game.enemies) if (!e.dead) push((game.bal.enemies[e.type].sprite || e.type) + (game.bal.enemies[e.type].still ? '' : game.bal.enemies[e.type].serang ? this.liarPose(e) : game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
     // bayang dodge/tikaman
     if (p.dash) for (const k of [3, 2, 1]) push('hero_walk0', { x: p.x - p.dash.dir[0] * k * 9, y: p.y - p.dash.dir[1] * k * 9 }, turnOf(p.face), 0, { alpha: 0.5 - k * 0.12, noShadow: true });
@@ -263,7 +275,7 @@ export class Renderer {
     g.setTransform(1, 0, 0, 1, 0, 0);
     // kilauan air
     const T = this.map.tile, G = this.map.ground;
-    g.fillStyle = this.map.siang ? '#7bd9cb' : '#9fd4ea';
+    g.fillStyle = this.map.siang ? '#7bd9cb' : '#5f9aa6'; // senja: kilauan malap supaya tak disangka barang
     for (let y = 0; y < G.length; y++) for (let x = 0; x < G.length; x++) if (G[y][x] === '~' || G[y][x] === 'w') {
       const h = hash(x, y), ph = (game.time * 0.35 + h) % 1;
       if (ph > 0.55) continue;

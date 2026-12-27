@@ -110,3 +110,31 @@ body:has(#tetapan:not([hidden])) #title > * { opacity: .2; }
   .turn { grid-area: 4 / 1 / 5 / 4; } .turn .k { display: none; } .plist { max-height: 132px; } .statline { padding: 4px; gap: 2px 12px; font-size: 13px; }
 }
 @media (max-width: 640px) { .doll { grid-template-columns: 1fr; } .doll-cv { width: 156px; height: 234px; } .srow { grid-template-columns: 1fr 44px 44px; } .sval { grid-column: 1; text-align: left; } }
+
+/* ---- Kampung hidup: kedai Beli/Jual, makan di gerai ---- */
+.makan { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gold); } .makan canvas { width: 20px; height: 16px; image-rendering: pixelated; }
+#items:focus { outline: none; }
+.item.hidang .fx { color: var(--gold); }
+.jual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px; min-height: 300px; }
+.jual .senarai { display: grid; align-content: start; gap: 6px; }
+.jual .pilih { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; min-height: 48px; padding: 4px 8px; background: #352c45; border: 3px solid transparent; cursor: pointer; }
+.jual .pilih .icon { width: 40px; height: 40px; } .jual .pilih.on { border-color: var(--gold); background: #4a3d2e; } .jual .pilih.kunci-on { color: #a99cb8; } .jual .pilih.kunci-on canvas { filter: grayscale(1) brightness(.7); }
+.jual .pilih .n { color: var(--gold); }
+.kunci { display: inline-block; width: 12px; height: 14px; position: relative; vertical-align: -2px; }
+.kunci::before { content: ""; position: absolute; left: 2px; top: 0; width: 4px; height: 5px; border: 2px solid currentColor; border-bottom: 0; }
+.kunci::after { content: ""; position: absolute; left: 0; bottom: 0; width: 12px; height: 8px; background: currentColor; }
+.butiran { display: grid; align-content: start; gap: 8px; background: #2b2438; border: 3px solid var(--paper); padding: 10px; }
+.butiran .head { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; } .butiran .head b { color: var(--gold); font-size: 17px; } .butiran .head div { display: grid; }
+.butiran .sebab { color: #f0b9c0; }
+.kira { display: flex; justify-content: center; align-items: center; gap: 18px; border-block: 2px solid #cfc4da55; padding: 6px 0; }
+.kira .qty { width: 44px; height: 44px; padding: 0; font-size: 22px; } .kira .q { min-width: 2ch; text-align: center; font-size: 24px; color: var(--gold); }
+.kira .qty:disabled { opacity: .35; cursor: default; background: var(--paper); }
+.jumlah, .baki { text-align: center; } .baki { font-size: 17px; }
+.aksi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .aksi button { min-height: 44px; } .aksi .ya { background: var(--gold); } .aksi button:disabled { opacity: .45; cursor: default; }
+.sahkan { position: absolute; inset: auto 16px 16px; display: grid; gap: 10px; background: var(--ink); border: 3px solid var(--gold); padding: 14px; z-index: 2; box-shadow: 0 0 0 999px #1e1828aa; }
+#panel { overflow: hidden; }
+@media (max-width: 600px) {
+  .jual { grid-template-columns: 1fr; min-height: 0; }
+  .jual .butiran { position: absolute; inset: auto 0 0; z-index: 1; border-width: 3px 0 0; translate: 0 105%; transition: translate .18s; box-shadow: 0 -6px 0 #1e182866; }
+  .jual.buka .butiran { translate: 0 0; }
+}

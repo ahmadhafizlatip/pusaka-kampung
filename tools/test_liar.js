@@ -36,9 +36,9 @@ export function run() {
   Object.assign(g.player, { x: 240, y: 696 }); step(60 * 27); ok(of('anjing_liar').every((e) => !e.dead), 'anjing tak muncul semula selepas 26 s');
   ok(Object.keys(g.save().liar).length === 0, 'rekod mati tak dibuang');
 
-  // 4. Pak Besi beli lebihan sahaja; harga tetap
+  // 4. Pak Besi beli lebihan sahaja (kedai Kampung hidup); harga tetap
   g.player.bag.taring_anjing = 5; const perlu = g.bahanPerlu('taring_anjing'), g0 = g.player.gold;
-  let sold = 0; while (g.sell('taring_anjing')) sold++;
+  let sold = 0; while (g.kampung.jual('pakbesi', 'taring_anjing', 1, g.kampung.nonce).ok) sold++;
   ok(sold === Math.max(0, 5 - perlu) && g.player.gold === g0 + sold, `jual lebihan: ${sold} (perlu ${perlu})`);
   ok((g.player.bag.taring_anjing || 0) === Math.min(5, perlu), 'bahan diperlukan terjual');
 

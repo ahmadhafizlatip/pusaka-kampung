@@ -1,5 +1,8 @@
 import { SLOTS, STATS } from './game.js';
 import { OPEN } from './stacks.js';
+import { Kedai, ikonMangkuk } from './kedai.js';
+import { KOD } from './kampung.js';
+
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
@@ -26,6 +29,18 @@ export class UI {
     $('dialog').onclick = () => this.next();
     $('close').onclick = () => this.closePanel();
     $('potion').prepend(this.icon('kuih', 14));
+    this.kedai = new Kedai(this); $('items').tabIndex = -1;
+    $('makan').prepend(ikonMangkuk());
+  }
+
+  // kedai: tab Jual, kuantiti dan pengesahan menggunakan papan kekunci sendiri
+  key(input) { return this.panel === 'shop' && !!this.game.kampung && this.kedai.key(input); }
+  // kesan makanan: kod stat dan baki masa (HUD dan Beg)
+  makanTeks(panjang) {
+    const m = this.game.kampung?.makan;
+    if (!m) return '';
+    const st = Object.entries(m.stat).map(([k, v]) => `${KOD[k]} +${v}`).join(' '), t = `${Math.ceil(m.t)} s`;
+    return panjang ? `Makan: ${m.name} · ${st} · ${t}` : `${st} · ${t}`;
   }
 
   guruName(s) { const n = Object.values(this.game.worlds).flatMap((w) => w.npcs).find((x) => x.id === s.guru); return n ? n.name.replace(/^Guru Silat /, '') : 'guru'; }
@@ -48,7 +63,8 @@ export class UI {
     }
     const heals = game.healCount; set('kuihn', `Pulih ${heals}`); $('potion').dataset.state = heals ? 'ok' : 'energy';
     const t = !this.busy && game.nearby();
-    $('prompt').hidden = !t; if (t) set('prompttext', t.kind === 'chest' ? 'Buka peti' : t.kind === 'collect' ? 'Petik teratai' : `Cakap dengan ${t.o.name}`);
+    $('prompt').hidden = !t; if (t) set('prompttext', (t.kind === 'chest' ? 'Buka peti' : t.kind === 'collect' ? 'Petik teratai' : game.kampung?.label(t) || `Cakap dengan ${t.o.name}`) + (t.others?.length ? ` · Tab: ${t.others[0]}` : ''));
+    const mk = this.makanTeks(); $('makan').hidden = !mk; if (mk) set('makantext', mk);
     const boss = game.enemies.find((e) => game.bal.enemies[e.type].boss && !e.dead), near = boss && Math.hypot(boss.x - p.x, boss.y - p.y) < 190;
     $('boss').hidden = !near; if (near) set('bossname', game.bal.enemies[boss.type].name); if (near) $('bossfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
   }
@@ -92,7 +108,8 @@ export class UI {
   btn(label, fn, cls = 'small', disabled = false) { const b = el('button', cls, label); b.disabled = !!disabled; b.onclick = () => this.act(b, fn); return b; }
 
   openPanel(kind, npc) {
-    this.panel = kind; this.keeper = npc; this.tab = { jurnal: 'utama', bag: 'pakai', shop: 'kedai', guru: 'ilmu' }[kind];
+    this.panel = kind; this.keeper = npc; this.tab = { jurnal: 'utama', bag: 'pakai', shop: 'beli', guru: 'ilmu' }[kind];
+    if (kind === 'shop') this.kedai.open();
     this.slot = 'baju'; this.cand = null; this.turn = 1; this.alloc = {};
     $('panel').classList.toggle('wide', kind === 'bag'); $('panel').hidden = false; $('items').scrollTop = 0;
     this.render(); this.buttons().find((b) => !b.disabled && !b.classList.contains('tab'))?.focus();
@@ -103,11 +120,11 @@ export class UI {
   tabsFor() {
     if (this.panel === 'jurnal') return TABS;
     if (this.panel === 'bag') return [['pakai', 'Pakai'], ['stat', this.game.player.mata ? `Stat (${this.game.player.mata})` : 'Stat'], ['bekalan', 'Bekalan'], ['ilmuku', 'Ilmu']];
-    if (this.panel === 'shop' && this.keeper.guru) return [['kedai', 'Kedai'], ['ilmu', 'Ilmu']];
+    if (this.panel === 'shop') { const T = [['beli', 'Beli'], ...(this.kedai.bolehJual ? [['jual', 'Jual']] : []), ...(this.keeper.guru ? [['ilmu', 'Ilmu']] : [])]; return T.length > 1 ? T : null; }
     return null;
   }
   tabMove(d) { const T = this.tabsFor(); if (!T) return; const i = T.findIndex(([id]) => id === this.tab); this.setTab(T[(i + d + T.length) % T.length][0]); }
-  setTab(id) { this.tab = id; this.alloc = {}; this.cand = null; this.pilih = null; this.render(); }
+  setTab(id) { this.alloc = {}; this.cand = null; this.pilih = null; if (this.panel === 'shop') return this.kedai.pindah(id); this.tab = id; this.render(); }
   drawTabs() {
     const T = this.tabsFor(); $('tabs').hidden = !T;
     if (!T || this.panel === 'jurnal') return;
@@ -126,17 +143,13 @@ export class UI {
     if (this.panel === 'guru' || this.tab === 'ilmu') return this.guru();
     const out = [];
     $('ptitle').textContent = this.keeper.shop;
+    if (game.kampung) { this.kedai.render(out); return $('items').replaceChildren(...out); } // Beli (termasuk makan di gerai) dan Jual
     $('pstats').textContent = `Serangan ${game.atk}   Pertahanan ${game.def}   Darah ${Math.max(0, p.hp)}/${game.maxHp}   ${p.gold} syiling`;
     const c = game.shopCost;
     if (this.keeper.asah) out.push(this.row(this.icon(p.equip.senjata), 'Asah senjata', 'Kekal walaupun tukar senjata.', `Serangan +${game.bal.shop.atk}`, `${c} syiling`, () => game.buy('asah'), p.gold < c));
     for (const id of game.goods(this.keeper)) {
       const it = game.items[id], have = it.slot && p.bag[id];
       out.push(this.row(this.icon(id), it.name + (!it.slot && p.bag[id] ? ` (ada ${p.bag[id]})` : ''), `${it.slot ? `${SLOT[it.slot]}. ` : ''}${it.desc}`, this.effects(it), have ? 'Dah ada' : `${it.price} syiling`, () => game.buy(id, this.keeper), have || p.gold < it.price));
-    }
-    if (this.keeper.asah) for (const id of Object.keys(game.items)) { // Pak Besi beli lebihan bahan sahaja
-      const it = game.items[id], extra = game.lebihan(id);
-      if (!it.jual || !p.bag[id]) continue;
-      out.push(this.row(this.icon(id), `Jual ${it.name} (ada ${p.bag[id]})`, extra ? `Lebihan ${extra}. Bahan untuk guru disimpan.` : 'Tiada lebihan. Semua masih diperlukan guru.', 'Bahan', `+${it.jual} syiling`, () => game.sell(id), !extra));
     }
     $('items').replaceChildren(...out);
   }
@@ -207,12 +220,13 @@ export class UI {
 
   stats() {
     const { game } = this, p = game.player, S = game.bal.stat, used = Object.values(this.alloc).reduce((a, b) => a + b, 0), left = p.mata - used;
-    const st = { ...p.stat }; for (const [k, v] of Object.entries(this.alloc)) st[k] += v;
+    const st = { ...game.statMakan() }; for (const [k, v] of Object.entries(this.alloc)) st[k] += v; // termasuk kesan makanan gerai
     const D0 = game.derive(), D1 = game.derive(p.equip, st), out = [];
     for (const k of STATS) {
       const r = el('div', 'srow'), bonus = game.statBonus(k), raw = game.statRaw(k, p.equip, st), add = this.alloc[k] || 0;
       const name = el('div'); name.append(el('b', '', `${STAT[k][0]} ${STAT[k][1]}`), el('span', 'note', this.statNote(k, D1, st)));
-      const val = el('div', 'sval', `${p.stat[k]}${add ? `+${add}` : ''}${bonus ? ` (+${bonus} pakaian)` : ''} = ${Math.min(raw, S.cap)}${raw > S.cap ? ` (lebih ${raw - S.cap} tak dikira)` : ''}`);
+      const food = st[k] - p.stat[k] - add;
+      const val = el('div', 'sval', `${p.stat[k]}${add ? `+${add}` : ''}${bonus ? ` (+${bonus} pakaian)` : ''}${food ? ` (+${food} makanan)` : ''} = ${Math.min(raw, S.cap)}${raw > S.cap ? ` (lebih ${raw - S.cap} tak dikira)` : ''}`);
       const minus = this.btn('−', () => { this.alloc[k] = add - 1; if (!this.alloc[k]) delete this.alloc[k]; }, 'small', !add);
       const plus = this.btn('+', () => { this.alloc[k] = add + 1; }, 'small', left <= 0 || p.stat[k] + add >= S.train);
       minus.setAttribute('aria-label', `Kurang ${STAT[k][1]}`); plus.setAttribute('aria-label', `Tambah ${STAT[k][1]}`);
@@ -221,6 +235,7 @@ export class UI {
     const sum = el('p', 'cmp', used ? this.compare(D0, D1, p.equip, p.equip).split('\n').filter((x) => !STATS.some((k) => x.startsWith(STAT[k][0] + ' '))).join('\n') || 'Kesan kecil: lihat catatan setiap stat.' : `Mata baki ${p.mata}. Satu mata setiap tahap sehingga tahap ${S.untilLevel}. Had latihan ${S.train}, had dengan pakaian ${S.cap}.`);
     const acts = el('div', 'acts');
     acts.append(this.btn(`Sahkan${used ? ` (${used})` : ''}`, () => { if (game.train(this.alloc)) this.alloc = {}; }, 'small gold-b', !used), this.btn('Batal', () => { this.alloc = {}; }, 'small', !used));
+    if (this.makanTeks(true)) out.push(el('p', 'note', `${this.makanTeks(true)}. Tidak dikira untuk syarat guru.`));
     out.push(sum, acts);
     $('items').replaceChildren(...out);
   }
@@ -239,9 +254,9 @@ export class UI {
     const { game } = this, p = game.player, out = [];
     for (const id of Object.keys(game.items)) if (p.bag[id] && !game.items[id].slot) {
       const it = game.items[id], useless = !((it.heal && p.hp < game.maxHp) || (it.energy && p.energy < game.bal.player.energy));
-      if (it.bahan) { // bahan untuk guru: tiada beban atau pereputan; lebihan boleh dijual kepada Pak Besi
+      if (it.bahan) { // bahan untuk guru: tiada beban atau pereputan; lebihan boleh dijual (kedai, tab Jual)
         const need = game.bahanPerlu(id);
-        out.push(this.row(this.icon(id), `${it.name} x${p.bag[id]}`, `${it.desc}${need ? ` Guru masih perlukan ${need}.` : ' Lebihan boleh dijual kepada Pak Besi.'}`, '', 'Bahan', () => {}, true));
+        out.push(this.row(this.icon(id), `${it.name} x${p.bag[id]}`, `${it.desc}${need ? ` Guru masih perlukan ${need}.` : ' Lebihan boleh dijual di kedai.'}`, '', 'Bahan', () => {}, true));
         continue;
       }
       out.push(this.row(this.icon(id), `${it.name} x${p.bag[id]}`, it.desc, this.effects(it), 'Guna', () => game.use(id), useless));
