@@ -9,7 +9,7 @@ export function run() {
   for (const [k, v] of Object.entries(MOCK)) if (!g.items[k]) g.items[k] = v;
   const fresh = (bag = {}, gold = 24, extra = {}) => {
     g.reset();
-    Object.assign(g.player, { gold, bag: { parang_lama: 1, kuih: 2, ...bag }, ...extra });
+    Object.assign(g.player, { gold, bag: { parang_lama: 1, tanjak_merah: 1, baju_melayu: 1, sampin_emas: 1, capal_kulit: 1, kuih: 2, ...bag }, ...extra });
     K.nonce++;
   };
   let n = 0;
@@ -44,15 +44,15 @@ export function run() {
 
   // ---- 4. perlindungan ----
   fresh({ keris_pusaka: 1, sundang_buaya: 1, azimat_kelip: 1, azimat_angin: 1, baju_besi: 1, baju_sisik: 1, baju_kulit: 1, kelewang: 1 });
-  g.player.equip = { weapon: 'kelewang', armor: 'baju_kulit', charm: 'azimat_angin' };
-  const want = { keris_pusaka: 'Barang pusaka', sundang_buaya: 'Barang pusaka', parang_lama: 'Barang pusaka', azimat_kelip: 'Barang pusaka', azimat_angin: 'Barang pusaka', baju_besi: 'Barang pusaka', baju_sisik: 'Barang pusaka', baju_kulit: 'Sedang dipakai', kelewang: 'Sedang dipakai' };
+  Object.assign(g.player.equip, { senjata: 'kelewang', baju: 'baju_kulit', azimat: 'azimat_angin' });
+  const want = { tanjak_merah: 'Barang pusaka', baju_melayu: 'Barang pusaka', sampin_emas: 'Barang pusaka', capal_kulit: 'Barang pusaka', keris_pusaka: 'Barang pusaka', sundang_buaya: 'Barang pusaka', parang_lama: 'Barang pusaka', azimat_kelip: 'Barang pusaka', azimat_angin: 'Barang pusaka', baju_besi: 'Barang pusaka', baju_sisik: 'Barang pusaka', baju_kulit: 'Sedang dipakai', kelewang: 'Sedang dipakai' };
   for (const [id, why] of Object.entries(want)) { s = K.status('pakbesi', id); ok(s.reason === why, `${id}: ${s.reason}`); r = K.jual('pakbesi', id, 1, K.nonce); ok(!r.ok, `${id} terjual`); n++; }
   ok(K.status('pakbesi', 'teratai').reason === 'Barang pusaka', 'teratai');
   ok(K.status('pakbesi', 'ubat_akar').reason, 'ubat akar diterima Pak Besi');
   g.player.bag.baju_kulit = 2; s = K.status('pakbesi', 'baju_kulit');
   ok(!s.reason && s.max === 1 && s.price === 10, `salinan tambahan baju kulit ${JSON.stringify(s)}`);
   ok(!K.terakhir('pakbesi', 'baju_kulit', 1), 'salinan tambahan bukan terakhir');
-  r = K.jual('pakbesi', 'baju_kulit', 1, K.nonce); n++; ok(r.ok && g.player.bag.baju_kulit === 1 && g.player.equip.armor === 'baju_kulit', 'jual salinan tambahan, yang dipakai kekal');
+  r = K.jual('pakbesi', 'baju_kulit', 1, K.nonce); n++; ok(r.ok && g.player.bag.baju_kulit === 1 && g.player.equip.baju === 'baju_kulit', 'jual salinan tambahan, yang dipakai kekal');
   fresh({ baju_kulit: 1 }); ok(K.terakhir('pakbesi', 'baju_kulit', 1), 'baju kulit terakhir perlu pengesahan');
   // senarai dibenarkan: harga = separuh harga beli dibundar ke bawah, sama di semua kedai; tiada untung berulang
   const price = {};
@@ -86,13 +86,21 @@ export function run() {
     K.makanSekarang(npc, id); ok(g.player.hp === Math.min(g.maxHp, 10 + hp) && Math.round(g.player.energy) === Math.min(E, 20 + en), `${id} segera hp ${g.player.hp} tenaga ${g.player.energy}`);
     ok(g.player.gold === 100 - K.d.makan[id].price, `${id} harga`);
   }
-  fresh({}, 100); K.makanSekarang(yam, 'lapis'); ok(Math.abs(g.makanAdd('crit') - 0.02) < 1e-9, 'lapis kritikal +2');
-  fresh({}, 100); K.makanSekarang(yam, 'ketayap'); ok(g.makanAdd('dodge') === -1, 'ketayap elak jimat 1');
-  fresh({}, 100); K.makanSekarang(yam, 'onde'); ok(g.makanAdd('gold') === 0 && Math.abs(g.makanAdd('luck') - 0.1) < 1e-9 && Math.abs(g.makanAdd('critX') - 0.05) < 1e-9, 'onde TUAH');
-  fresh({}, 100); K.makanSekarang(dinan, 'nasi_kacang'); ok(g.makanAdd('regen') === 1, 'nasi kacang pulih +1/s');
+  const beza = (id, k) => { fresh({}, 100); const a = g.derive()[k]; K.makanSekarang(K.d.makan[id].dari === 'yam' ? yam : dinan, id); return g.derive()[k] - a; };
+  ok(Math.abs(beza('lapis', 'crit') - 0.02) < 1e-9, 'lapis kritikal +2');
+  ok(beza('ketayap', 'dodge') === -1, 'ketayap elak jimat 1');
+  ok(beza('onde', 'gold') === 0 && Math.abs(beza('onde', 'luck') - 0.1) < 1e-9 && Math.abs(beza('onde', 'critX') - 0.05) < 1e-9, 'onde TUAH');
+  ok(beza('nasi_kacang', 'regen') === 1, 'nasi kacang pulih +1/s');
+  // jumlah latihan + pakaian + makanan dihadkan 12; STR ganjil: +2 hanya naik satu ke had, ATK ikut formula
+  fresh({}, 100); g.player.stat.str = 11; let pv2 = K.preview('nasi_ayam'); ok(pv2.stats[0].to === 12, `STR had 12: ${pv2.stats[0].to}`);
+  fresh({}, 100); g.player.stat.str = 4; pv2 = K.preview('nasi_ayam'); ok(pv2.atk1 - pv2.atk0 === 1, `STR genap 4→6 ATK +1: ${pv2.teks}`);
+  fresh({}, 100); g.player.stat.tuah = 4; ok(beza2('onde', 'gold', { tuah: 4 }) === 1, 'TUAH 4→5 melintas ambang syiling');
+  function beza2(id, k, st) { fresh({}, 100); Object.assign(g.player.stat, st); const a = g.derive()[k]; K.makanSekarang(yam, id); return g.derive()[k] - a; }
+  // makanan tidak dikira untuk syarat guru
+  fresh({}, 100); K.makanSekarang(yam, 'ketayap'); ok(g.player.stat.agi === g.bal.stat.base, 'makanan mengubah stat latihan');
   // HP dan tenaga penuh: masih ada manfaat stat; pada had 12: tiada manfaat, wang tak dipotong
   fresh({}, 100); ok(K.bolehMakan(yam, 'lapis') === 'ok', 'HP penuh tapi stat naik');
-  const base = K.S.base; K.S.base = 12; ok(K.bolehMakan(dinan, 'nasi_kacang') === 'sia' && K.makanSekarang(dinan, 'nasi_kacang') === 'sia' && g.player.gold === 100, 'had 12 tanpa manfaat'); K.S.base = base;
+  g.player.stat.sem = 12; ok(K.bolehMakan(dinan, 'nasi_kacang') === 'sia' && K.makanSekarang(dinan, 'nasi_kacang') === 'sia' && g.player.gold === 100, 'had 12 tanpa manfaat');
   fresh({}, 3); ok(K.makanSekarang(yam, 'lapis') === 'syiling' && g.player.gold === 3, 'syiling tak cukup');
   // pengsan, Kampung–Paya, simpanan
   fresh({}, 100); K.makanSekarang(yam, 'lapis'); g.die(); ok(!K.makan, 'pengsan memadam kesan');
@@ -134,9 +142,11 @@ export function run() {
   Object.assign(g.player, { x: 152, y: 560 }); t = g.nearby(); ok(t?.o.id === 'pakman' && K.label(t) === 'Sembang dengan Pak Man', `Pak Man dari selatan: ${t?.o.id}`);
   Object.assign(g.player, { x: 216, y: 392 }); t = g.nearby(); ok(K.label({ o: g.npcs.find((x) => x.id === 'oyen') }) === 'Sapa Oyen', 'label haiwan');
 
+  const limah = g.npcs.find((x) => x.id === 'limah');
+  if (limah) { g.reset(); Object.assign(g.player, { x: limah.x - 8, y: limah.y - 8 }); t = g.nearby(); ok(t?.o.id === 'limah', `Limah didahulukan berbanding Putih: ${t?.o.id}`); }
   // ---- 9. laluan dari titik mula dan jalan utara ke semua sasaran ----
   g.reset();
-  const goals = [...g.npcs.filter((x) => x.kampung || ['tok', 'makkiah', 'pakbesi'].includes(x.id)), { id: 'jali', x: 104, y: 520 }, { id: 'seri', x: 280, y: 632 },
+  const goals = [...g.npcs.filter((x) => x.kampung || ['tok', 'makkiah', 'pakbesi', 'limah'].includes(x.id)), { id: 'jali', x: 104, y: 520 }, { id: 'seri', x: 280, y: 632 },
     ...g.objects.filter((o) => o.penjual).map((o) => ({ id: o.id, x: o.x, y: o.y + 14 }))];
   for (const from of [g.map.spawn, { x: 232, y: 300 }]) for (const o of goals) ok(route(g, from, o, o.id === 'pakman' ? 14 : 22), `tiada laluan ${Math.round(from.x)},${Math.round(from.y)} → ${o.id}`);
   // jalan 14–15 dan laluan ke jambatan tidak disekat oleh prop baharu
