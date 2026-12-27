@@ -33,6 +33,20 @@ export const LAGU = {
     { i: 'rebana', v: 0.3, r: 4, p: 'D . . . . . . . | . . . . . . . . | D . . . . . . . | . . . . . . . .' },
   ] },
 };
+// Bendang (Bab 3): gambus siang yang lapang, bonang jarang dan unggas sawah.
+LAGU.bendang = { bpm: 84, parts: [
+  { i: 'gambus', oct: 0, v: 0.46, r: 2, p: '5 . 4 . 3 . 4 - | . . 3 2 1 . 2 . | . . . . . . . . | 3 . 4 . 5 6 5 . | 4 - . . 3 . 2 - | . . . . 1 . ,7 . | 1 . 2 . 3 . . . | . . . . . . . .' },
+  { i: 'gambus', oct: -1, v: 0.34, r: 4, p: '1 . ,5 . | ,6 . ,5 . | 1 . ,5 . | 4 . 1 . | ,6 . ,5 . | 1 . ,5 . | 1 . ,5 . | ,5 . . .' },
+  { i: 'rebana', v: 0.24, r: 1, p: 'D . . . t . . . D . . t . . p .' },
+  { i: 'bonang', oct: 0, v: 0.14, r: 4, p: '. . . . | . . . 3 | . . . . | . . . 5 | . . . . | . . . \'1 | . . . . | . . 4 .' },
+  { i: 'unggas', v: 0.06, r: 16, p: 'x . . . . x . . | . . x . . . . .' },
+] };
+// Jelapang: rebana pincang (satu pukulan tertinggal setiap kitaran) di atas dengung rendah; berhenti bila ikatan putus.
+LAGU.jelapang = { bpm: 70, parts: [
+  { i: 'rebana', v: 0.4, r: 1, p: 'D . . t . . D . . . t . D . . . | D . . t . . . . D . t . . . . .' },
+  { i: 'dengung', oct: -2, v: 0.09, r: 16, p: '1 - - - 2 - - -' },
+  { i: 'bilah', oct: -1, v: 0.2, r: 4, p: '1 . . . | . . 2 . | . . . . | ,7 . . . | 1 . . . | . . . . | 2 . . 1 | . . . .' },
+] };
 // Lapisan tempur: rebana berat dan serunai, ikut tempo lagu yang sedang dimainkan.
 export const TEMPUR = { parts: [
   { i: 'rebana', v: 0.62, r: 1, p: 'D . t D . t p . D . t . D D t . | D . t D . t p . D t D t p p t t' },

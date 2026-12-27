@@ -1,0 +1,240 @@
+{
+ "salmah": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1,
+  "late": 1
+ },
+ "salmah_angkat": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1,
+  "late": 1
+ },
+ "tikus_padi": {
+  "w": 12,
+  "l": 20,
+  "h": 12,
+  "tona": 1,
+  "late": 1
+ },
+ "tikus_padi_walk0": {
+  "w": 12,
+  "l": 20,
+  "h": 12,
+  "tona": 1,
+  "late": 1
+ },
+ "tikus_padi_walk1": {
+  "w": 12,
+  "l": 20,
+  "h": 12,
+  "tona": 1,
+  "late": 1
+ },
+ "tikus_padi_warn": {
+  "w": 12,
+  "l": 20,
+  "h": 12,
+  "tona": 1,
+  "late": 1
+ },
+ "tikus_padi_attack": {
+  "w": 12,
+  "l": 20,
+  "h": 12,
+  "tona": 1,
+  "late": 1
+ },
+ "tikus_padi_squash": {
+  "w": 12,
+  "l": 20,
+  "h": 12,
+  "tona": 1,
+  "late": 1
+ },
+ "penjaga_sekam": {
+  "w": 44,
+  "l": 32,
+  "h": 40,
+  "tona": 1,
+  "late": 1
+ },
+ "penjaga_sekam_walk0": {
+  "w": 44,
+  "l": 32,
+  "h": 40,
+  "tona": 1,
+  "late": 1
+ },
+ "penjaga_sekam_walk1": {
+  "w": 44,
+  "l": 32,
+  "h": 40,
+  "tona": 1,
+  "late": 1
+ },
+ "penjaga_sekam_warn": {
+  "w": 44,
+  "l": 32,
+  "h": 40,
+  "tona": 1,
+  "late": 1
+ },
+ "penjaga_sekam_attack": {
+  "w": 44,
+  "l": 32,
+  "h": 40,
+  "tona": 1,
+  "late": 1
+ },
+ "penjaga_sekam_squash": {
+  "w": 44,
+  "l": 32,
+  "h": 40,
+  "tona": 1,
+  "late": 1
+ },
+ "penjaga_sekam_lingkar": {
+  "w": 44,
+  "l": 32,
+  "h": 40,
+  "tona": 1,
+  "late": 1
+ },
+ "penjaga_sekam_ikatan": {
+  "w": 44,
+  "l": 32,
+  "h": 40,
+  "tona": 1,
+  "late": 1
+ },
+ "roda": {
+  "w": 6,
+  "l": 34,
+  "h": 30,
+  "tona": 2,
+  "late": 1
+ },
+ "roda1": {
+  "w": 6,
+  "l": 34,
+  "h": 30,
+  "tona": 2,
+  "late": 1
+ },
+ "roda2": {
+  "w": 6,
+  "l": 34,
+  "h": 30,
+  "tona": 2,
+  "late": 1
+ },
+ "gandar": {
+  "w": 26,
+  "l": 6,
+  "h": 18,
+  "tona": 2,
+  "late": 1
+ },
+ "simpul": {
+  "w": 8,
+  "l": 8,
+  "h": 16,
+  "tona": 2,
+  "late": 1
+ },
+ "pintu_limpah": {
+  "w": 22,
+  "l": 6,
+  "h": 18,
+  "tona": 2,
+  "late": 1
+ },
+ "pintu_limpah_tutup": {
+  "w": 22,
+  "l": 6,
+  "h": 18,
+  "tona": 2,
+  "late": 1
+ },
+ "genangan": {
+  "w": 40,
+  "l": 28,
+  "h": 1,
+  "tona": 2,
+  "late": 1
+ },
+ "takuk": {
+  "w": 6,
+  "l": 6,
+  "h": 24,
+  "tona": 2,
+  "late": 1
+ },
+ "buku_timbang": {
+  "w": 16,
+  "l": 12,
+  "h": 10,
+  "tona": 2,
+  "late": 1
+ },
+ "pintu_jelapang": {
+  "w": 48,
+  "l": 6,
+  "h": 26,
+  "tona": 2,
+  "late": 1
+ },
+ "tiang_jelapang": {
+  "w": 10,
+  "l": 10,
+  "h": 44,
+  "tona": 2,
+  "late": 1
+ },
+ "guni_tampal": {
+  "w": 16,
+  "l": 14,
+  "h": 12,
+  "tona": 2,
+  "late": 1
+ },
+ "petak": {
+  "w": 22,
+  "l": 18,
+  "h": 12,
+  "tona": 2,
+  "late": 1
+ },
+ "petak_buka": {
+  "w": 22,
+  "l": 18,
+  "h": 12,
+  "tona": 2,
+  "late": 1
+ },
+ "dinding_jelapang": {
+  "w": 32,
+  "l": 4,
+  "h": 12,
+  "tona": 2,
+  "late": 1
+ },
+ "padi": {
+  "w": 12,
+  "l": 12,
+  "h": 12,
+  "tona": 2,
+  "late": 1
+ },
+ "padi1": {
+  "w": 12,
+  "l": 12,
+  "h": 12,
+  "tona": 2,
+  "late": 1
+ }
+}

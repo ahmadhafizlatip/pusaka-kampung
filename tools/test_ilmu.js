@@ -15,11 +15,11 @@ export function run() {
   const lawan = (type, x, y) => { const e = g.spawn({ type, x, y }); g.enemies.push(e); return e; };
   g.rand = () => 0.5; // tiada kritikal (DEX 3: 12%), kerosakan tetap
 
-  // 1. guru, syarat dan Paut tersembunyi (bab3.surat belum wujud dalam cerita)
+  // 1. guru dan syarat; Paut kini tersenarai (bab3.surat wujud dalam Bab 3), syarat asal kekal
   ok(jali?.guru && seri?.guru, 'Jali/Seri bukan guru');
   ok(ids(jali) === 'serong,tepis', `ilmu Jali: ${ids(jali)}`);
-  ok(ids(seri) === 'patuk', `ilmu Seri (Paut mesti tersembunyi): ${ids(seri)}`);
-  ok(!g.misi.steps['bab3.surat'] && sk('paut').perlu[0].misi === 'bab3.surat', 'Paut tidak dikunci pada bab3.surat');
+  ok(ids(seri) === 'patuk,paut', `ilmu Seri: ${ids(seri)}`);
+  ok(g.misi.steps['bab3.surat'] && sk('paut').perlu[0].misi === 'bab3.surat', 'Paut tidak dikunci pada bab3.surat');
   ok(g.bahanPerlu('taring_anjing') === 4 && g.bahanPerlu('kulit_ular') === 3 && g.bahanPerlu('bulu_beruang') === 2, `bahanPerlu termasuk Paut: ${g.bahanPerlu('taring_anjing')}/${g.bahanPerlu('kulit_ular')}/${g.bahanPerlu('bulu_beruang')}`);
   at('lendir'); ok(!g.have(sk('serong').perlu), 'Serong terbuka sebelum lapor');
   at('pulang', { stat: { str: 3, agi: 4, dex: 3, vit: 3, sem: 3, tuah: 3 }, gold: 10, bag: { parang_lama: 1, taring_anjing: 2 } });
@@ -124,5 +124,5 @@ export function run() {
   delete sv.player.slot; g.load(sv); ok(g.player.slot.join() === 'spin,dash,wave', 'simpanan tanpa slot');
 
   g.rand = rand; g.load(keep);
-  return out.length ? out.join('\n') : 'ok: syarat, bayar bila lulus, latihan, serong, patuk, tepis, paut (terkunci), slot ilmu';
+  return out.length ? out.join('\n') : 'ok: syarat, bayar bila lulus, latihan, serong, patuk, tepis, paut (selepas surat), slot ilmu';
 }

@@ -1,4 +1,4 @@
-// Ujian penerimaan skrip misi Bab 1-2: sampingan, bukti, menu Urusan, adegan titi, simpanan lama, tiada nama dalang.
+// Ujian penerimaan skrip misi Bab 1-2 (Bab 3 dalam test_bab3.js): sampingan, bukti, menu Urusan, adegan titi, simpanan lama, tiada nama dalang.
 // Guna: buka http://127.0.0.1:8123, mula game, kemudian: (await import('/tools/test_bab12.js')).run()
 // prep({ done, map, x, y, pin }) dan press() juga dipakai untuk tangkapan skrin.
 import { STAGE_LAMA } from '../js/misi.js';
@@ -40,12 +40,15 @@ const npc = (id) => R().game.npcs.find((n) => n.id === id);
 export function run() {
   const { game: g, ui, adegan } = R(), m = g.misi, S = g.story, out = [], keep = g.save(), info = [];
   const ok = (c, msg) => { if (!c) out.push(`GAGAL: ${msg}`); };
-  const side = m.list.filter((q) => q.jenis === 'sampingan'), sideSteps = side.flatMap((q) => q.sub.flatMap((s) => s.langkah));
+  const side = m.list.filter((q) => q.jenis === 'sampingan' && /^Bab [12] /.test(q.bab)), sideSteps = side.flatMap((q) => q.sub.flatMap((s) => s.langkah));
 
+  // Bab 1-2 sahaja: langkah utama hingga tamat, petunjuk yang dibuka oleh langkah Bab 1-2 (Bab 3: test_bab3.js)
+  const L12 = m.mainLine.slice(0, m.mainLine.indexOf('tamat') + 1), B3 = new Set(m.list.filter((q) => /^Bab 3 /.test(q.bab)).flatMap((q) => q.sub.flatMap((s) => s.langkah)));
+  const C12 = S.petunjuk.filter((c) => ![c.bila, ...(c.bilaSemua || [])].some((id) => B3.has(id)));
   // 1. struktur
-  ok(S.quest.length === 26 && m.mainLine.length === 14 && sideSteps.length === 12, `bilangan langkah ${S.quest.length}/${m.mainLine.length}/${sideSteps.length}`);
-  ok(m.mainLine.join() === [...STAGE_LAMA.slice(0, 12), 'titi_bekas', 'tamat'].join(), `urutan utama ${m.mainLine}`);
-  ok(new Set(S.petunjuk.map((c) => c.id)).size === 20 && S.petunjuk.length === 20, 'petunjuk unik 20');
+  ok(S.quest.filter((q) => !B3.has(q.id)).length === 26 && L12.length === 14 && sideSteps.length === 12, `bilangan langkah ${S.quest.length}/${L12.length}/${sideSteps.length}`);
+  ok(L12.join() === [...STAGE_LAMA.slice(0, 12), 'titi_bekas', 'tamat'].join() && m.mainLine.slice(14).every((id) => B3.has(id)), `urutan utama ${m.mainLine}`);
+  ok(new Set(S.petunjuk.map((c) => c.id)).size === S.petunjuk.length && C12.length === 20, `petunjuk unik, Bab 1-2: ${C12.length}`);
   ok(side.length === 4 && side.every((q) => q.sub.length === 1 && q.sub[0].id === `${q.id}.jejak` && q.sub[0].tajuk === q.tajuk), 'empat sampingan .jejak');
   ok(m.subs['bab2.lapor'].tajuk === 'Periksa titi dan lapor kepada Tok', 'tajuk bab2.lapor');
   const visible = JSON.stringify([S.misi, S.petunjuk, S.quest, S.titik, S.adegan]);
@@ -56,13 +59,13 @@ export function run() {
   // 2. cerita tanpa sampingan: 14 langkah ikut turutan, 12 bukti, ganjaran asal sekali
   prep();
   const seen = [];
-  for (let i = 0; i < 40 && g.misi.main; i++) { const st = g.misi.main.step; seen.push(st.id); g.advance(st.id, st.count || 1); }
-  ok(seen.join() === m.mainLine.join(), `turutan utama ${seen}`);
+  for (let i = 0; i < 40 && g.misi.main && !m.done('tamat'); i++) { const st = g.misi.main.step; seen.push(st.id); g.advance(st.id, st.count || 1); }
+  ok(seen.join() === L12.join(), `turutan utama ${seen}`);
   ok(m.petunjuk.size === 12, `bukti utama ${m.petunjuk.size}`);
   ok(g.player.gold === 165 && g.player.bag.keris_pusaka === 1 && g.player.bag.azimat_kelip === 1 && g.player.bag.sundang_buaya === 1, `ganjaran utama ${g.player.gold} ${JSON.stringify(g.player.bag)}`);
   ok(ui.endText() === 'Bab 2 selesai · Misi sampingan masih boleh dibuat', 'teks tamat berbaki');
   ok(S.quest.find((q) => q.id === 'tamat').lines.every((l) => !/Terima kasih sebab main/.test(JSON.stringify(l))), 'ucapan tamat sementara diganti');
-  for (const id of m.mainLine) g.advance(id); ok(g.player.gold === 165, 'ganjaran utama berganda');
+  for (const id of L12) g.advance(id); ok(g.player.gold === 165, 'ganjaran utama berganda');
 
   // 3. sampingan dalam urutan bercampur dan selepas tamat
   const order = [
@@ -75,12 +78,12 @@ export function run() {
     for (const id of steps) { const r = g.misi.hit(id); ok(r?.done, `${tag}: ${id} tak maju`); }
     after?.();
   }
-  prep({ done: m.mainLine });
+  prep({ done: L12 });
   ok(side.every((q) => m.offered(q)), 'semua sampingan ditawarkan selepas tamat');
   let toastClues = 0; const em = g.emit; g.emit = (e, d) => { if (e === 'quest' && d?.clues) toastClues += d.clues.length; em(e, d); };
   for (const id of ['bubu_mula', 'pahat_mula', 'timba_mula', 'bubu_periksa', 'kain_mula', 'timba_tarik', 'pahat_ambil', 'kain_padan', 'bubu_lapor', 'timba_lapor', 'pahat_padan', 'kain_lapor']) g.advance(id);
   g.emit = em;
-  ok(m.selesai.size === 26, `26 langkah ${m.selesai.size}`); ok(m.petunjuk.size === 20, `20 petunjuk ${m.petunjuk.size}`);
+  ok(m.selesai.size === 26, `26 langkah ${m.selesai.size}`); ok(m.petunjuk.size === 20, `20 petunjuk ${m.petunjuk.size}`); // tanda_air (Bab 3) belum dibuat
   ok(toastClues === 8, `notifikasi bukti sampingan ${toastClues}`); // p.getah dikira sekali
   ok(g.player.gold === 10 && g.player.bag.kuih === 3 && g.player.bag.air_kelapa === 1, `ganjaran sampingan ${g.player.gold} ${JSON.stringify(g.player.bag)}`);
   ok(ui.endText() === 'Bab 2 selesai · Bebas meneroka', 'teks tamat tanpa baki');
@@ -195,7 +198,7 @@ export function run() {
   for (let st = 0; st <= 13; st++) for (const v of [1, 2]) {
     const prog = STAGE_LAMA[st] === 'lendir' ? 3 : STAGE_LAMA[st] === 'teratai' ? 2 : 0;
     ok(g.load({ v, player: player(), stage: st, progress: prog, map: 'kampung', taken: prog === 2 ? ['teratai0', 'teratai1'] : [] }), `v${v}/${st} muat`);
-    ok(st < 12 ? g.quest.id === STAGE_LAMA[st] : st === 12 ? g.quest.id === 'titi_bekas' : !g.quest, `v${v}/${st} langkah ${g.quest?.id}`);
+    ok(st < 12 ? g.quest.id === STAGE_LAMA[st] : st === 12 ? g.quest.id === 'titi_bekas' : g.quest.id === 'tanda_air', `v${v}/${st} langkah ${g.quest?.id}`);
     if (prog) ok(g.progress === prog, `v${v}/${st} kiraan ${g.progress}`);
     ok(m.done('titi_bekas') === (st === 13), `v${v}/${st} titi_bekas`);
     ok(st === 13 ? g.ringkasan.map((c) => c.id).sort().join() === 'p.bekas,p.cap,p.ketuk' : st > 4 ? g.ringkasan.map((c) => c.id).join() === 'p.cap' : !g.ringkasan.length, `v${v}/${st} ringkasan ${g.ringkasan.map((c) => c.id)}`);
@@ -206,16 +209,16 @@ export function run() {
   const old3 = { v: 3, player: { ...player(165), bag: { parang_lama: 1, keris_pusaka: 1, sundang_buaya: 1, azimat_kelip: 1 } }, map: 'kampung', taken: [],
     misi: { selesai: STAGE_LAMA, kiraan: {}, ganjaran: ['lapor', 'peti', 'pulang', 'rawat', 'sarang', 'tamat'], petunjuk: ['p.lendir', 'p.raja', 'p.keris', 'p.tuan', 'p.keruh', 'p.buaya', 'p.akar', 'p.terlerai', 'p.jernih'], pin: 'bab2' } };
   g.load(JSON.parse(JSON.stringify(old3)));
-  ok(m.done('titi_bekas') && !g.misi.main && m.petunjuk.size === 12 && g.player.gold === 165 && g.ringkasan.length === 3, `v3 lama selepas tamat ${g.ringkasan.map((c) => c.id)}`);
+  ok(m.done('titi_bekas') && g.misi.main?.step.id === 'tanda_air' && m.petunjuk.size === 12 && g.player.gold === 165 && g.ringkasan.length === 3, `v3 lama selepas tamat ${g.ringkasan.map((c) => c.id)}`);
   g.advance('titi_bekas'); g.advance('tamat'); ok(g.player.gold === 165, 'v3 lama: tiada hadiah berulang');
   const old3b = JSON.parse(JSON.stringify(old3)); old3b.misi.selesai = STAGE_LAMA.slice(0, 12); old3b.misi.ganjaran = ['lapor', 'peti', 'pulang', 'rawat', 'sarang']; old3b.misi.pin = null;
   g.load(old3b); ok(g.quest.id === 'titi_bekas' && !m.done('titi_bekas'), 'v3 lama sebelum tamat: arah ke titi');
   // v4 dari main (kelengkapan, sebelum titi_bekas wujud): sama, tanpa pindahan stat berulang
   const v4 = g.save(); v4.v = 4; delete v4.player.tetikus; v4.misi = JSON.parse(JSON.stringify(old3.misi)); g.load(v4); const st4 = JSON.stringify(g.player.stat);
-  ok(m.done('titi_bekas') && !g.misi.main && g.ringkasan.length === 3 && g.save().v === 5, `v4 selepas tamat ${g.ringkasan.map((c) => c.id)}`);
+  ok(m.done('titi_bekas') && g.misi.main?.step.id === 'tanda_air' && g.ringkasan.length === 3 && g.save().v === 5, `v4 selepas tamat ${g.ringkasan.map((c) => c.id)}`);
   g.load(g.save()); ok(JSON.stringify(g.player.stat) === st4, 'v4: stat kekal');
   // simpan selepas setiap ganjaran sampingan dan muat dua kali
-  prep({ done: m.mainLine });
+  prep({ done: L12 });
   for (const id of ['timba_mula', 'timba_tarik', 'timba_lapor', 'pahat_mula', 'pahat_ambil', 'pahat_padan', 'kain_mula', 'kain_padan', 'kain_lapor', 'bubu_mula', 'bubu_periksa', 'bubu_lapor']) {
     g.advance(id); const a = JSON.stringify(g.save()); g.load(JSON.parse(a)); g.load(JSON.parse(a)); g.advance(id);
     ok(JSON.stringify(g.save()) === a, `${id}: simpan/muat berubah`);

@@ -22,6 +22,11 @@ const SFX = {
   periuk: [[1250, 1180, 0.05, 'triangle', 0.05], [900, 820, 0.08, 'triangle', 0.035]], // penutup periuk diangkat
   gasing: [[340, 520, 0.08, 'sawtooth', 0.025], [520, 470, 0.5, 'triangle', 0.03]], // tali ditarik, gasing berdengung
   ayam: [[560, 700, 0.06, 'square', 0.03], [700, 520, 0.09, 'square', 0.03]],
+  // Bab 3: cicit tikus padi, desir guni sebelum sapuan galah, beras digoncang (lingkar sekam 1.6 s), pintu limpah ditutup
+  cicit: [[2600, 3400, 0.06, 'square', 0.025], [2900, 3600, 0.07, 'square', 0.022], [2500, 3300, 0.09, 'square', 0.02]],
+  desir: [[3400, 2200, 0.5, 'sawtooth', 0.016], [2200, 1600, 0.3, 'sawtooth', 0.01]],
+  beras: [[2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012]],
+  pintu: [[150, 110, 0.18, 'sawtooth', 0.06], [90, 70, 0.22, 'square', 0.08]],
 };
 
 function apply() {

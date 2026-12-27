@@ -78,15 +78,18 @@ export class UI {
     }
     const heals = game.healCount; set('kuihn', `Pulih ${heals}`); $('potion').dataset.state = heals ? 'ok' : 'energy';
     const t = !this.busy && game.nearby();
-    $('prompt').hidden = !t; if (t) set('prompttext', (t.kind === 'chest' ? 'Buka peti' : t.kind === 'collect' ? 'Petik teratai' : t.kind === 'titik' ? t.o.kata : game.kampung?.label(t) || `Cakap dengan ${t.o.name}`) + (t.others?.length ? ` · Tab: ${t.others[0]}` : ''));
+    $('prompt').hidden = !t; if (t) set('prompttext', (t.kind === 'chest' ? t.o.kata || 'Buka peti' : t.kind === 'collect' ? 'Petik teratai' : t.kind === 'titik' || t.kind === 'pulang' ? t.o.kata : game.kampung?.label(t) || `Cakap dengan ${t.o.name}`) + (t.others?.length ? ` · Tab: ${t.others[0]}` : ''));
     const mk = this.makanTeks(); $('makan').hidden = !mk; if (mk) set('makantext', mk);
-    const eb = $('ebtn'), verb = t?.kind === 'titik' ? t.o.kata.split(' ')[0] : 'Cakap'; if (eb && eb.textContent !== verb) eb.textContent = verb; // butang sentuh ikut kata kerja
-    const boss = game.enemies.find((e) => game.bal.enemies[e.type].boss && !e.dead), near = boss && Math.hypot(boss.x - p.x, boss.y - p.y) < 190;
+    const eb = $('ebtn'), verb = (t?.kind === 'titik' || t?.kind === 'pulang' || t?.kind === 'chest') && t.o.kata ? t.o.kata.split(' ')[0] : 'Cakap'; if (eb && eb.textContent !== verb) eb.textContent = verb; // butang sentuh ikut kata kerja
+    const boss = game.bossNear, near = !!boss;
     $('boss').hidden = !near; if (near) set('bossname', game.bal.enemies[boss.type].name); if (near) $('bossfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
   }
 
-  // teks tamat Bab 2 (tiada Bab 3 dibuka)
-  endText() { return this.game.misi.sideLeft.length ? 'Bab 2 selesai · Misi sampingan masih boleh dibuat' : 'Bab 2 selesai · Bebas meneroka'; }
+  // penamat sementara: bab utama terakhir yang selesai (sehingga bab seterusnya dipasang, pemain kembali meneroka)
+  endText() {
+    const m = this.game.misi, last = m.list.filter((q) => q.jenis === 'utama' && m.questDone(q)).at(-1), bab = last ? last.bab.split(' · ')[0] : 'Bab 2';
+    return m.sideLeft.length ? `${bab} selesai · Misi sampingan masih boleh dibuat` : `${bab} selesai · Bebas meneroka`;
+  }
 
   open(d) { this.dialog = { ...d, i: 0 }; d.before?.(); $('dialog').hidden = false; this.show(); }
   get line() { const d = this.dialog; return d ? lineOf(d.lines[d.i], d.name) : null; }
