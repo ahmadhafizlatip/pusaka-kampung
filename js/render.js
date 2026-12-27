@@ -148,9 +148,12 @@ export class Renderer {
     }
   }
 
+  // Kedudukan kamera di skrin dibundar ke piksel seni penuh. Kalau tidak, setiap objek dibundar sendiri ikut pecahan
+  // kamera yang berubah setiap bingkai, jadi pokok dan tanah bergegar 1 piksel relatif antara satu sama lain semasa berjalan.
   project(x, y) {
-    const dx = x - this.cam.x, dy = y - this.cam.y, c = Math.cos(this.cam.a), s = Math.sin(this.cam.a);
-    return [this.low.width / 2 + dx * c - dy * s, this.low.height * 0.56 + (dx * s + dy * c) * SQUASH];
+    const { cam } = this, c = Math.cos(cam.a), s = Math.sin(cam.a);
+    const sx = Math.round(cam.x * c - cam.y * s), sy = Math.round((cam.x * s + cam.y * c) * SQUASH);
+    return [(this.low.width >> 1) + x * c - y * s - sx, Math.round(this.low.height * 0.56) + (x * s + y * c) * SQUASH - sy];
   }
 
   burst(x, y, col, n = 10, z = 6) {
