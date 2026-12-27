@@ -39,6 +39,9 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy) |
 | Peraturan game | `js/game.js` |
 | Muzik (gambus, bonang, rebana, serunai, gong; disintesis WebAudio) | `js/muzik.js` (lagu dalam `LAGU`, lapisan tempur `TEMPUR`), bus bunyi dan tetapan dalam `js/audio.js` |
+| Kesan bunyi dan suasana kawasan (rakaman CC0: Kenney.nl, Freesound CC0) | `tools/bunyi.py` (sumber, potongan, olahan; menjana `assets/audio/`, `js/bunyi.js`, `assets/audio/CREDITS.md`, `tools/dengar.html`), main dan sandaran prosedur dalam `js/audio.js`, peristiwa ke bunyi dalam `js/main.js` `on()` |
+| Semak bunyi lama lawan baharu dengan telinga | `tools/dengar.html` (buka melalui `python tools/serve.py`) |
+| Ujian bunyi (fail dimuat, nama bunyi, varian, langkah, suasana, sandaran, tetapan) | `tools/test_bunyi.js` |
 | Pembukaan 20 saat | `js/intro.js` (teks dalam `BABAK`) |
 | Rakam muzik ke WAV untuk semakan | `tools/rakam_muzik.js` |
 
@@ -84,3 +87,25 @@ belum dipelajari atau rosak juga dikosongkan.
 **Simpanan v4.** Simpanan v1-v3 dipindah sekali: ATK/HP asas dikekalkan, mata tertunggak ikut tahap, ilmu ikut tahap
 lama (2 spin, 3 dash, 4 wave), weapon -> senjata, armor -> baju (kosong: Baju Melayu), charm -> azimat, dan Tanjak Merah,
 Sampin Emas, Capal Kulit diberi.
+
+## Bunyi
+
+**Fail.** Kesan bunyi (`assets/audio/sfx/`) dan gelung suasana (`assets/audio/suasana/`) dibina oleh `tools/bunyi.py`
+daripada rakaman **CC0 sahaja** (pek Kenney.nl dan bunyi Freesound bertanda CC0; jangan guna Mixkit, Pixabay atau
+apa-apa yang perlukan atribusi atau melarang pengedaran semula). Setiap fail dalam dua format: `.ogg` (utama) dan `.mp3`
+(sandaran). Sumber, pengarang dan lesen setiap fail dalam `assets/audio/CREDITS.md`. Untuk bina semula, letak pek
+Kenney dan pratonton Freesound dalam satu folder (susunan dalam komen `tools/bunyi.py`), kemudian
+`python tools/bunyi.py <folder>`.
+
+**Main.** `play(nama)` memilih varian rawak (tidak sama dengan yang terakhir) dengan beza nada dan kekuatan kecil,
+mengehadkan suara serentak dan bunyi berganda dalam satu bingkai. Langkah kaki ikut jubin di bawah hero (rumput,
+tanah/pasir, batu, papan kayu, lumpur paya). Suasana ikut kawasan: Kampung siang, Paya senja, Sarang Buaya (tanah
+sarang di selatan paya), Bendang siang dan Jelapang (zon `jelapang`), dengan pudar silang 2.5 s; tiada suasana semasa
+pembukaan. Naik tahap ialah frasa demung gamelan yang naik; calon lain (`assets/audio/calon/`) hanya untuk
+`tools/dengar.html` dan tidak dimuat game.
+
+**Sandaran.** Fail yang gagal dimuat (atau belum siap dimuat) memainkan bunyi prosedur lama (`prosedur()` dalam
+`js/audio.js`); suasana paya dan sarang kembali kepada suasana prosedur `SUASANA.paya` (`js/muzik.js`).
+
+**Tetapan.** Muzik, Kesan bunyi dan Suasana berasingan (Tetapan, kekunci O), disimpan dalam `localStorage`
+`pusaka-tetapan`; M senyap semua.

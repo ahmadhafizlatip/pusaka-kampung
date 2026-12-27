@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Semakan bunyi: lama lawan baharu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: dark; --bg: #16121c; --kad: #221c2b; --garis: #3a3046; --teks: #efe6d8; --malap: #a89cb4; --emas: #e2ac54; --hijau: #7fc58a; --merah: #e07a6e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--teks); font: 15px/1.45 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: #1b1622ee; backdrop-filter: blur(6px); border-bottom: 1px solid var(--garis); padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0 12px 0 0; }
+  main { max-width: 1040px; margin: 0 auto; padding: 10px 20px 60px; }
+  h2 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--emas); margin: 28px 0 8px; }
+  .baris { display: grid; grid-template-columns: 170px 1fr auto auto auto; gap: 12px; align-items: center; background: var(--kad); border: 1px solid var(--garis); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+  .baris.ok { border-color: #4f7d57; } .baris.tidak { border-color: #8a4a43; }
+  code { color: var(--emas); font-size: 13px; }
+  .apa { color: var(--malap); font-size: 13px; }
+  button { background: #2e2638; color: var(--teks); border: 1px solid var(--garis); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: var(--emas); } button:disabled { opacity: .35; cursor: default; }
+  button.main { background: #3b2f22; border-color: #6d5434; }
+  .var { display: flex; gap: 4px; flex-wrap: wrap; }
+  .undi button { min-width: 34px; } .baris.ok .undi .y, .baris.tidak .undi .n { background: var(--emas); color: #1b1622; }
+  label { color: var(--malap); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .nota { color: var(--malap); font-size: 13px; max-width: 760px; }
+  textarea { width: 100%; height: 120px; background: var(--kad); color: var(--teks); border: 1px solid var(--garis); border-radius: 8px; padding: 8px; font: 12px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Semakan bunyi Pusaka Kampung</h1>
+  <label>Kekuatan <input id="induk" type="range" min="0" max="100" value="80"></label>
+  <button id="henti">Henti semua</button>
+  <span class="nota" id="kira"></span>
+</header>
+<main>
+  <p class="nota"><b>Lama</b> ialah bunyi prosedur yang ada sekarang (masih dipakai sebagai sandaran kalau fail gagal dimuat).
+  <b>Rawak</b> memainkan varian baharu dengan beza nada dan kekuatan kecil seperti dalam game; butang nombor memainkan setiap varian tanpa beza.
+  Kekuatan relatif sama seperti dalam game (langkah kaki memang perlahan). Tanda ✓ atau ✗ bagi setiap bunyi; keputusan disimpan dalam browser ini
+  dan boleh disalin di bawah.</p>
+  <div id="senarai"></div>
+  <h2>Keputusan</h2>
+  <button id="salin">Salin keputusan</button>
+  <textarea id="hasil" readonly></textarea>
+</main>
+<script type="module">
+const SENARAI = [{"k": "Tempur", "id": "swing", "apa": "Hayun keris/senjata (tiada kena)", "n": 4, "lama": true, "v": 0.28, "p": 1.2, "vv": 3}, {"k": "Tempur", "id": "hit", "apa": "Serangan kena musuh", "n": 4, "lama": true, "v": 0.39, "p": 1.0, "vv": 3}, {"k": "Tempur", "id": "hitkuat", "apa": "Serangan kritikal kena musuh", "n": 3, "lama": true, "v": 0.48, "p": 0.8, "vv": 3}, {"k": "Tempur", "id": "hurt", "apa": "Hero cedera", "n": 4, "lama": true, "v": 0.42, "p": 0.7, "vv": 3}, {"k": "Tempur", "id": "kill", "apa": "Musuh lendir/katak tumpas (pecah basah)", "n": 3, "lama": true, "v": 0.42, "p": 1.0, "vv": 3}, {"k": "Tempur", "id": "rebah", "apa": "Haiwan liar tumpas (badan jatuh ke tanah)", "n": 2, "lama": true, "v": 0.45, "p": 0.8, "vv": 3}, {"k": "Tempur", "id": "jerami", "apa": "Sasaran jerami latihan tumbang", "n": 2, "lama": true, "v": 0.37, "p": 1.0, "vv": 3}, {"k": "Tempur", "id": "dodge", "apa": "Elak (kain berdesir + angin)", "n": 3, "lama": true, "v": 0.31, "p": 1.0, "vv": 3}, {"k": "Tempur", "id": "charge", "apa": "Bos bersedia menerkam/menghentak (amaran)", "n": 2, "lama": true, "v": 0.45, "p": 0.6, "vv": 3}, {"k": "Tempur", "id": "slam", "apa": "Bos menghentak tanah", "n": 2, "lama": true, "v": 0.51, "p": 0.5, "vv": 3}, {"k": "Tempur", "id": "hentak", "apa": "Beruang liar menghempas", "n": 2, "lama": true, "v": 0.45, "p": 0.6, "vv": 3}, {"k": "Tempur", "id": "pening", "apa": "Bos pening selepas terhantuk", "n": 1, "lama": true, "v": 0.45, "p": 0.5, "vv": 3}, {"k": "Tempur", "id": "spit", "apa": "Katak racun meludah", "n": 2, "lama": true, "v": 0.34, "p": 1.5, "vv": 3}, {"k": "Tempur", "id": "raung", "apa": "Raja Lendir mengamuk / tumpas", "n": 2, "lama": true, "v": 0.48, "p": 0.4, "vv": 3}, {"k": "Tempur", "id": "buaya", "apa": "Buaya Putih mengamuk / tumpas", "n": 2, "lama": true, "v": 0.51, "p": 0.4, "vv": 3}, {"k": "Tempur", "id": "pengsan", "apa": "Hero pengsan", "n": 1, "lama": true, "v": 0.48, "p": 0, "vv": 0}, {"k": "Ilmu", "id": "spin", "apa": "Libasan Pusing", "n": 1, "lama": true, "v": 0.37, "p": 0.8, "vv": 3}, {"k": "Ilmu", "id": "dash", "apa": "Tikaman Angin (pecut)", "n": 1, "lama": true, "v": 0.39, "p": 0.6, "vv": 3}, {"k": "Ilmu", "id": "wave", "apa": "Semangat Keris (gelombang)", "n": 1, "lama": true, "v": 0.39, "p": 0.4, "vv": 3}, {"k": "Ilmu", "id": "serong", "apa": "Langkah Serong", "n": 1, "lama": true, "v": 0.34, "p": 0.8, "vv": 3}, {"k": "Ilmu", "id": "patuk", "apa": "Patuk Ular (dua tikam pantas)", "n": 1, "lama": true, "v": 0.34, "p": 0.8, "vv": 3}, {"k": "Ilmu", "id": "tepis", "apa": "Tepis (kuda-kuda bertahan)", "n": 1, "lama": true, "v": 0.34, "p": 0.6, "vv": 3}, {"k": "Ilmu", "id": "tangkis", "apa": "Tepis berjaya menangkis serangan", "n": 3, "lama": true, "v": 0.42, "p": 0.6, "vv": 3}, {"k": "Ilmu", "id": "paut", "apa": "Paut Akar (tarik)", "n": 1, "lama": true, "v": 0.37, "p": 0.6, "vv": 3}, {"k": "Barang dan dunia", "id": "pickup", "apa": "Ambil barang (masuk uncang)", "n": 3, "lama": true, "v": 0.34, "p": 1.0, "vv": 3}, {"k": "Barang dan dunia", "id": "bahan", "apa": "Dapat bahan haiwan (taring, bulu, kulit)", "n": 2, "lama": true, "v": 0.34, "p": 0.8, "vv": 3}, {"k": "Barang dan dunia", "id": "syiling", "apa": "Syiling dikutip / jual", "n": 3, "lama": true, "v": 0.31, "p": 1.2, "vv": 3}, {"k": "Barang dan dunia", "id": "beli", "apa": "Beli di kedai (syiling bertukar tangan)", "n": 1, "lama": true, "v": 0.34, "p": 0.5, "vv": 3}, {"k": "Barang dan dunia", "id": "teratai", "apa": "Petik teratai dari air", "n": 1, "lama": true, "v": 0.37, "p": 0.6, "vv": 3}, {"k": "Barang dan dunia", "id": "heal", "apa": "Pulih darah (ubat, rehat)", "n": 1, "lama": true, "v": 0.34, "p": 0.3, "vv": 3}, {"k": "Barang dan dunia", "id": "makan", "apa": "Makan di gerai", "n": 1, "lama": true, "v": 0.31, "p": 0.3, "vv": 3}, {"k": "Barang dan dunia", "id": "peti", "apa": "Peti lama dibuka", "n": 1, "lama": true, "v": 0.42, "p": 0.3, "vv": 3}, {"k": "Barang dan dunia", "id": "kunci", "apa": "Terkunci (peti atau jalan belum dibuka)", "n": 2, "lama": true, "v": 0.34, "p": 0.6, "vv": 3}, {"k": "Barang dan dunia", "id": "pagar", "apa": "Masuk kawasan lain (pagar kayu berkeriut)", "n": 2, "lama": true, "v": 0.34, "p": 0.6, "vv": 3}, {"k": "Bab 3: Bendang dan Jelapang", "id": "pintu", "apa": "Pintu limpah ditutup (papan berat jatuh, air tersekat)", "n": 1, "lama": true, "v": 0.42, "p": 0.4, "vv": 3}, {"k": "Bab 3: Bendang dan Jelapang", "id": "cicit", "apa": "Amaran tikus padi (cicit)", "n": 3, "lama": true, "v": 0.34, "p": 1.2, "vv": 3}, {"k": "Bab 3: Bendang dan Jelapang", "id": "tikus", "apa": "Tikus padi tumpas", "n": 1, "lama": true, "v": 0.34, "p": 1.0, "vv": 3}, {"k": "Bab 3: Bendang dan Jelapang", "id": "desir", "apa": "Penjaga Sekam: desir guni sebelum sapuan galah", "n": 1, "lama": true, "v": 0.37, "p": 0.6, "vv": 3}, {"k": "Bab 3: Bendang dan Jelapang", "id": "beras", "apa": "Penjaga Sekam: lingkar sekam (beras digoncang 1.6 s)", "n": 1, "lama": true, "v": 0.34, "p": 0.5, "vv": 3}, {"k": "Bab 3: Bendang dan Jelapang", "id": "denyut", "apa": "Penjaga Sekam: denyut cincin sekam", "n": 1, "lama": true, "v": 0.48, "p": 0.3, "vv": 3}, {"k": "Bab 3: Bendang dan Jelapang", "id": "sekam", "apa": "Penjaga Sekam mengamuk / tumpas (kayu berkeriut, sekam bertabur)", "n": 1, "lama": true, "v": 0.48, "p": 0.3, "vv": 3}, {"k": "Barang dan dunia", "id": "level", "apa": "Naik tahap: demung gamelan naik ke oktaf (calon A, dipilih)", "n": 1, "lama": true, "v": 0.42, "p": 0, "vv": 0}, {"k": "Barang dan dunia", "id": "ilmu", "apa": "Ilmu baharu dipelajari", "n": 1, "lama": true, "v": 0.42, "p": 0, "vv": 0}, {"k": "Menu, dialog dan misi", "id": "talk", "apa": "Dialog: baris seterusnya", "n": 2, "lama": true, "v": 0.5, "p": 1.0, "vv": 3}, {"k": "Menu, dialog dan misi", "id": "klik", "apa": "Klik butang menu, tetapan dan panel", "n": 2, "lama": true, "v": 0.45, "p": 0.8, "vv": 3}, {"k": "Menu, dialog dan misi", "id": "no", "apa": "Tak boleh (penat, ilmu terkunci, darah penuh)", "n": 2, "lama": true, "v": 0.28, "p": 0.6, "vv": 3}, {"k": "Menu, dialog dan misi", "id": "quest", "apa": "Misi dikemas kini / selesai", "n": 1, "lama": true, "v": 0.34, "p": 0, "vv": 1}, {"k": "Menu, dialog dan misi", "id": "petunjuk", "apa": "Petunjuk baharu dalam jurnal", "n": 1, "lama": true, "v": 0.31, "p": 0, "vv": 1}, {"k": "Haiwan dan penduduk", "id": "salak", "apa": "Amaran anjing liar (salak)", "n": 3, "lama": true, "v": 0.42, "p": 1.0, "vv": 3}, {"k": "Haiwan dan penduduk", "id": "geram", "apa": "Amaran beruang liar (geram)", "n": 2, "lama": true, "v": 0.39, "p": 0.6, "vv": 3}, {"k": "Haiwan dan penduduk", "id": "desis", "apa": "Amaran ular tedung (desis)", "n": 2, "lama": true, "v": 0.37, "p": 0.6, "vv": 3}, {"k": "Haiwan dan penduduk", "id": "periuk", "apa": "Mak Dinan angkat penutup periuk", "n": 2, "lama": true, "v": 0.22, "p": 0.6, "vv": 3}, {"k": "Haiwan dan penduduk", "id": "gasing", "apa": "Amat main gasing", "n": 1, "lama": true, "v": 0.25, "p": 0.6, "vv": 3}, {"k": "Haiwan dan penduduk", "id": "ayam", "apa": "Ayam berkokok kecil / berketak", "n": 2, "lama": true, "v": 0.25, "p": 1.0, "vv": 3}, {"k": "Adegan Bab 1-2 dan pembukaan", "id": "tali", "apa": "Pembukaan: tali timba perigi menegang", "n": 1, "lama": true, "v": 0.34, "p": 0.5, "vv": 3}, {"k": "Adegan Bab 1-2 dan pembukaan", "id": "titis", "apa": "Pembukaan: titis hitam jatuh ke peti", "n": 1, "lama": true, "v": 0.39, "p": 0, "vv": 0}, {"k": "Adegan Bab 1-2 dan pembukaan", "id": "riak", "apa": "Pembukaan: riak air perigi", "n": 1, "lama": true, "v": 0.34, "p": 0, "vv": 0}, {"k": "Adegan Bab 1-2 dan pembukaan", "id": "ketuk", "apa": "Adegan titi: cincin mengetuk kayu (0, 0.24 s) dan bergeser (0.52-1.05 s)", "n": 1, "lama": true, "v": 0.42, "p": 0, "vv": 0}, {"k": "Langkah kaki", "id": "langkah_rumput", "apa": "Langkah di rumput", "n": 5, "lama": false, "v": 0.12, "p": 1.2, "vv": 4}, {"k": "Langkah kaki", "id": "langkah_tanah", "apa": "Langkah di tanah dan pasir", "n": 5, "lama": false, "v": 0.1, "p": 1.2, "vv": 4}, {"k": "Langkah kaki", "id": "langkah_batu", "apa": "Langkah di batu", "n": 5, "lama": false, "v": 0.11, "p": 1.2, "vv": 4}, {"k": "Langkah kaki", "id": "langkah_kayu", "apa": "Langkah di titi dan papan kayu", "n": 5, "lama": false, "v": 0.13, "p": 1.0, "vv": 4}, {"k": "Langkah kaki", "id": "langkah_lumpur", "apa": "Langkah di lumpur paya dan sarang", "n": 5, "lama": false, "v": 0.12, "p": 1.0, "vv": 4}, {"k": "Suasana kawasan", "id": "amb_kampung", "apa": "Suasana Kampung siang (unggas, tekukur, cengkerik, hutan jauh)", "n": 1, "lama": false, "dir": "suasana", "v": 0.55}, {"k": "Suasana kawasan", "id": "amb_paya", "apa": "Suasana Paya senja (katak dan serangga)", "n": 1, "lama": true, "dir": "suasana", "v": 0.6}, {"k": "Suasana kawasan", "id": "amb_sarang", "apa": "Suasana Sarang Buaya (gelap, lumpur menggelegak, titis air)", "n": 1, "lama": true, "dir": "suasana", "v": 0.7}, {"k": "Suasana kawasan", "id": "amb_bendang", "apa": "Suasana Bendang siang (unggas sawah, air parit)", "n": 1, "lama": false, "dir": "suasana", "v": 0.55}, {"k": "Suasana kawasan", "id": "amb_jelapang", "apa": "Suasana Jelapang (angin dalam bangsal, papan berkeriut, dengung)", "n": 1, "lama": false, "dir": "suasana", "v": 0.65}, {"k": "Calon naik tahap (semakan sahaja)", "id": "level_b", "apa": "Calon B naik tahap: dua pukulan demung terang + gong kecil lembut", "n": 1, "lama": false, "dir": "calon", "v": 0.42}, {"k": "Calon naik tahap (semakan sahaja)", "id": "level_c", "apa": "Calon C naik tahap: demung + saron serentak seperti loceng, kemudian nada naik", "n": 1, "lama": false, "dir": "calon", "v": 0.42}];
+const BASE = '../assets/audio/', LAMA = null; // salinan semakan: BASE 'assets/audio/', LAMA 'lama/' (rakaman bunyi lama)
+const ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
+const $ = (s) => document.querySelector(s), induk = () => $('#induk').value / 100;
+const main = new Set(); let ctx = null, gelung = null, lamaMod = null;
+const undi = JSON.parse(localStorage.getItem('semakan-bunyi') || '{}');
+
+function bunyi(url, vol = 1, rate = 1, loop = false) {
+  const a = new Audio(url); a.volume = Math.min(1, vol * induk()); a.preservesPitch = false; a.playbackRate = rate; a.loop = loop;
+  a.play().catch(() => {}); main.add(a); a.onended = () => main.delete(a); return a;
+}
+function hentiSemua() { main.forEach((a) => a.pause()); main.clear(); gelung?.(); gelung = null; }
+async function mainLama(b) {
+  if (LAMA) { if (b.lama) { if (b.dir === 'suasana') { hentiSemua(); const a = bunyi(`${LAMA}${b.id}.${ext}`, 1, 1, true); gelung = () => a.pause(); } else bunyi(`${LAMA}${b.id}.${ext}`); } return; }
+  ctx ??= new AudioContext(); await ctx.resume();
+  const out = ctx.createGain(); out.gain.value = induk(); out.connect(ctx.destination);
+  if (b.dir === 'suasana') { hentiSemua(); lamaMod ??= await import('../js/muzik.js'); const stop = lamaMod.SUASANA.paya(ctx, out, ctx.currentTime); gelung = () => stop(ctx.currentTime); return; }
+  lamaMod = null; const m = await import('../js/audio.js'); m.prosedur(ctx, out, b.id);
+}
+function mainBaru(b, i, rawak) {
+  const url = `${BASE}${b.dir || 'sfx'}/${b.id}_${i + 1}.${ext}`;
+  if (b.dir === 'suasana') { hentiSemua(); const a = bunyi(url, b.v, 1, true); gelung = () => a.pause(); return; }
+  const rate = rawak ? 2 ** (((Math.random() * 2 - 1) * (b.p ?? 0.5)) / 12) : 1, g = rawak ? 10 ** ((-Math.random() * (b.vv ?? 3)) / 20) : 1;
+  bunyi(url, (b.v ?? 1) * g, rate);
+}
+function kemas() {
+  const t = SENARAI.map((b) => `${undi[b.id] === 'ok' ? '✓' : undi[b.id] === 'tidak' ? '✗' : '·'} ${b.id}`);
+  $('#hasil').value = t.join('\n'); localStorage.setItem('semakan-bunyi', JSON.stringify(undi));
+  const n = Object.values(undi).filter(Boolean).length; $('#kira').textContent = `${n}/${SENARAI.length} disemak`;
+}
+let kump = null;
+for (const b of SENARAI) {
+  if (b.k !== kump) { kump = b.k; const h = document.createElement('h2'); h.textContent = kump; $('#senarai').append(h); }
+  const r = document.createElement('div'); r.className = `baris ${undi[b.id] || ''}`;
+  const loop = b.dir === 'suasana';
+  r.innerHTML = `<code>${b.id}</code><span class="apa">${b.apa}</span>
+    <button class="lama" ${b.lama ? '' : 'disabled title="Tiada bunyi lama"'}>Lama</button>
+    <span class="var"><button class="main">${loop ? 'Main gelung' : 'Rawak'}</button>${loop ? '<button class="stop">Henti</button>' : Array.from({ length: b.n }, (_, i) => `<button data-i="${i}">${i + 1}</button>`).join('')}</span>
+    <span class="undi"><button class="y" title="Lulus">✓</button><button class="n" title="Tukar">✗</button></span>`;
+  r.querySelector('.lama').onclick = () => mainLama(b);
+  r.querySelector('.main').onclick = () => mainBaru(b, Math.floor(Math.random() * b.n), true);
+  r.querySelector('.stop')?.addEventListener('click', hentiSemua);
+  r.querySelectorAll('[data-i]').forEach((e) => { e.onclick = () => mainBaru(b, +e.dataset.i, false); });
+  const set = (v) => { undi[b.id] = undi[b.id] === v ? undefined : v; r.className = `baris ${undi[b.id] || ''}`; kemas(); };
+  r.querySelector('.y').onclick = () => set('ok'); r.querySelector('.n').onclick = () => set('tidak');
+  $('#senarai').append(r);
+}
+$('#henti').onclick = hentiSemua;
+$('#salin').onclick = () => { navigator.clipboard?.writeText($('#hasil').value); $('#hasil').select(); };
+kemas();
+</script>
+</body>
+</html>
