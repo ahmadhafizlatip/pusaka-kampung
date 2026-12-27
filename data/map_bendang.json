@@ -1,0 +1,1710 @@
+{
+ "siang": true,
+ "name": "Bendang Tiga Parit",
+ "hari": 3,
+ "tile": 16,
+ "ground": [
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxXXXXXXXXXXXXXXXXXXXXXXXXXXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXjjjjjjjjjjjjjjjjjjjjjjjjXxxxxxxxxxxx",
+  "xxxxxxxxxxxXXXXXXXXXXX===XXXXXXXXXXXXxxxxxxxxxxx",
+  "xxxxhhhhhhbbbhhhhbhhhh===hhhhbhhhhbbbhhhhhhhxxxx",
+  "xxxxhhhhhhbqbhhhhbhhhhb=,,,,,,,,,,,=bhhhhhhhxxxx",
+  "xxxxhhhhhhbqbhhhhbhhhh,=,,,,,,,,,,,=,hhhhhhhxxxx",
+  "xxxxhhhhhhbqbhhhhbhhhhb=,,,,,,,,,,,=,hhhhhhhxxxx",
+  "xxxxhhhhhhbqbhhhhbhhhhbqbhhhhbhhhh,=,hhhhhhhxxxx",
+  "xxxxhhhhhhbqbhhhhbhhhhbqbhhhhbhhhh,=,hhhhhhhxxxx",
+  "xxxxbbbbbbbqbbbbbbbbbbbqbbbbbbbbbb,=,bbbbbbbxxxx",
+  "xxxxhhhhhhb=,,,,,,,,,,,=,,,,,,,,,,,=,hhhhhhhxxxx",
+  "xxxxhhhhhh,=,,,,,,,,,,,=,,,,,,,,,,,=,hhhhhhhxxxx",
+  "xxxxhhhhhh,=,,,,,,,,,,,=,,,,,,,,,,,=bhhhhhhhxxxx",
+  "xxxxhhhhhh,=,hhhhbhhhhbqbhhhhbhhhhbqbhhhhhhhxxxx",
+  "xxxxhhhhhh,=,hhhhbhhhhbqbhhhhbhhhhbqbhhhhhhhxxxx",
+  "xxxxbbbbbb,=,bbbbbbbbbbqbbbbbbbbbbbqbbbbbbbbxxxx",
+  "xxxxhhhhhh,=,hhhhbhhhhbqbhhhhbhhhhbqbhhhhhhhxxxx",
+  "xxxxhhhhhh,=,hhhhbhhhhbqbhhhhbhhhhbqbhhhhhhhxxxx",
+  "xxxxhhhhhh,=,hhhhbhhhhbqbhhhhbhhhhbqbhhhhhhhxxxx",
+  "xxxxhhhhhh,,,,,,,,,,,,,,,,,,,bhhhhbbbhhhhhhhxxxx",
+  "xxxxhhhhhh,,,,,,,,,,,,,,,,,,,bhhhhhhhhhhhhhhxxxx",
+  "xxxxhhhhhhh,,,,,,,,,,,,,,,,,,bhhhhhhhhhhhhhhxxxx",
+  "xxxxhhhhhhhhhhhhhbhhhhh,,,hhhbhhhhhhhhhhhhhhxxxx",
+  "xxxxhhhhhhhhhhhhhbhhhhh,,,hhhbhhhhhhhhhhhhhhxxxx",
+  "xxxxhhhhhhhhhhhhhbhhhhh,,,hhhbhhhhhhhhhhhhhhxxxx",
+  "xxxxhhhhhhhhhhhhhbhhhhh,,,hhhbhhhhhhhhhhhhhhxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ ],
+ "spawn": {
+  "x": 392,
+  "y": 680
+ },
+ "masuk": {
+  "x": 392,
+  "y": 680
+ },
+ "larang": ",=",
+ "zon": {
+  "jelapang": [
+   192,
+   64,
+   576,
+   320
+  ]
+ },
+ "exits": [],
+ "objects": [
+  {
+   "type": "pintu_limpah",
+   "x": 184,
+   "y": 448,
+   "alur": "alur_b"
+  },
+  {
+   "type": "pintu_limpah",
+   "x": 568,
+   "y": 448,
+   "alur": "alur_t"
+  },
+  {
+   "type": "genangan",
+   "x": 122,
+   "y": 394,
+   "alur": "alur_b",
+   "turn": 0
+  },
+  {
+   "type": "genangan",
+   "x": 230,
+   "y": 403,
+   "alur": "alur_b",
+   "turn": 0
+  },
+  {
+   "type": "genangan",
+   "x": 630,
+   "y": 394,
+   "alur": "alur_t",
+   "turn": 90
+  },
+  {
+   "type": "genangan",
+   "x": 522,
+   "y": 403,
+   "alur": "alur_t",
+   "turn": 90
+  },
+  {
+   "type": "roda",
+   "x": 376,
+   "y": 356
+  },
+  {
+   "type": "gandar",
+   "x": 397,
+   "y": 356
+  },
+  {
+   "type": "takuk",
+   "x": 376,
+   "y": 584
+  },
+  {
+   "type": "buku_timbang",
+   "x": 440,
+   "y": 610
+  },
+  {
+   "type": "papan",
+   "x": 392,
+   "y": 712,
+   "pulang": true,
+   "kata": "Pulang ke simpang"
+  },
+  {
+   "type": "pintu_jelapang",
+   "x": 376,
+   "y": 320,
+   "until": "sekam_jatuh"
+  },
+  {
+   "type": "tiang_jelapang",
+   "x": 296,
+   "y": 152
+  },
+  {
+   "type": "tiang_jelapang",
+   "x": 296,
+   "y": 248
+  },
+  {
+   "type": "tiang_jelapang",
+   "x": 472,
+   "y": 152
+  },
+  {
+   "type": "tiang_jelapang",
+   "x": 472,
+   "y": 248
+  },
+  {
+   "type": "chest",
+   "x": 376,
+   "y": 104,
+   "id": "petak",
+   "rupa": "petak",
+   "rupaBuka": "petak_buka",
+   "kata": "Buka petak kering"
+  },
+  {
+   "type": "guni_tampal",
+   "x": 234,
+   "y": 85,
+   "turn": 0
+  },
+  {
+   "type": "guni_tampal",
+   "x": 269,
+   "y": 82,
+   "turn": 45
+  },
+  {
+   "type": "guni_tampal",
+   "x": 310,
+   "y": 86,
+   "turn": 90
+  },
+  {
+   "type": "guni_tampal",
+   "x": 442,
+   "y": 86,
+   "turn": 0
+  },
+  {
+   "type": "guni_tampal",
+   "x": 483,
+   "y": 82,
+   "turn": 135
+  },
+  {
+   "type": "guni_tampal",
+   "x": 525,
+   "y": 85,
+   "turn": 45
+  },
+  {
+   "type": "guni_tampal",
+   "x": 210,
+   "y": 170,
+   "turn": 90
+  },
+  {
+   "type": "guni_tampal",
+   "x": 211,
+   "y": 221,
+   "turn": 0
+  },
+  {
+   "type": "guni_tampal",
+   "x": 544,
+   "y": 182,
+   "turn": 45
+  },
+  {
+   "type": "guni_tampal",
+   "x": 546,
+   "y": 266,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 208,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 208,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 240,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 240,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 272,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 272,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 304,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 304,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 336,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 336,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 368,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 400,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 432,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 432,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 464,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 464,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 496,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 496,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 528,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 528,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 560,
+   "y": 61
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 560,
+   "y": 323
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 189,
+   "y": 80,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 579,
+   "y": 80,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 189,
+   "y": 112,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 579,
+   "y": 112,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 189,
+   "y": 144,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 579,
+   "y": 144,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 189,
+   "y": 176,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 579,
+   "y": 176,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 189,
+   "y": 208,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 579,
+   "y": 208,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 189,
+   "y": 240,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 579,
+   "y": 240,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 189,
+   "y": 272,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 579,
+   "y": 272,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 189,
+   "y": 304,
+   "turn": 90
+  },
+  {
+   "type": "dinding_jelapang",
+   "x": 579,
+   "y": 304,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 105,
+   "y": 346,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 155,
+   "y": 346,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 251,
+   "y": 344,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 295,
+   "y": 345,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 631,
+   "y": 343,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 682,
+   "y": 345,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 74,
+   "y": 359,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 120,
+   "y": 361,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 218,
+   "y": 359,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 267,
+   "y": 363,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 313,
+   "y": 358,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 650,
+   "y": 360,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 693,
+   "y": 360,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 88,
+   "y": 375,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 138,
+   "y": 375,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 229,
+   "y": 374,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 325,
+   "y": 375,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 614,
+   "y": 374,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 664,
+   "y": 376,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 105,
+   "y": 392,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 152,
+   "y": 389,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 247,
+   "y": 394,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 297,
+   "y": 390,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 633,
+   "y": 394,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 682,
+   "y": 393,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 69,
+   "y": 406,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 120,
+   "y": 408,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 215,
+   "y": 410,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 263,
+   "y": 410,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 314,
+   "y": 407,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 651,
+   "y": 410,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 697,
+   "y": 407,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 138,
+   "y": 424,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 235,
+   "y": 426,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 330,
+   "y": 425,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 422,
+   "y": 422,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 522,
+   "y": 421,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 614,
+   "y": 422,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 661,
+   "y": 425,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 72,
+   "y": 459,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 117,
+   "y": 459,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 645,
+   "y": 454,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 696,
+   "y": 458,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 90,
+   "y": 470,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 135,
+   "y": 470,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 618,
+   "y": 475,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 666,
+   "y": 472,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 105,
+   "y": 487,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 633,
+   "y": 486,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 680,
+   "y": 488,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 74,
+   "y": 504,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 119,
+   "y": 502,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 598,
+   "y": 504,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 648,
+   "y": 505,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 693,
+   "y": 501,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 87,
+   "y": 519,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 134,
+   "y": 521,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 232,
+   "y": 521,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 331,
+   "y": 519,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 423,
+   "y": 519,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 519,
+   "y": 518,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 617,
+   "y": 523,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 662,
+   "y": 519,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 73,
+   "y": 550,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 122,
+   "y": 551,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 266,
+   "y": 552,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 314,
+   "y": 554,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 407,
+   "y": 551,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 457,
+   "y": 550,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 506,
+   "y": 552,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 603,
+   "y": 551,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 693,
+   "y": 550,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 87,
+   "y": 570,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 134,
+   "y": 566,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 235,
+   "y": 567,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 331,
+   "y": 568,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 426,
+   "y": 567,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 522,
+   "y": 568,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 613,
+   "y": 566,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 664,
+   "y": 568,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 102,
+   "y": 587,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 487,
+   "y": 584,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 535,
+   "y": 581,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 634,
+   "y": 583,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 683,
+   "y": 586,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 71,
+   "y": 597,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 119,
+   "y": 600,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 503,
+   "y": 598,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 600,
+   "y": 598,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 649,
+   "y": 603,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 698,
+   "y": 599,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 87,
+   "y": 614,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 133,
+   "y": 617,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 522,
+   "y": 616,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 570,
+   "y": 616,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 618,
+   "y": 615,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 665,
+   "y": 616,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 105,
+   "y": 633,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 488,
+   "y": 631,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 536,
+   "y": 631,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 583,
+   "y": 630,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 630,
+   "y": 630,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 679,
+   "y": 634,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 71,
+   "y": 649,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 118,
+   "y": 651,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 504,
+   "y": 649,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 550,
+   "y": 646,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 601,
+   "y": 647,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 651,
+   "y": 650,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 696,
+   "y": 650,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 90,
+   "y": 661,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 134,
+   "y": 664,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 187,
+   "y": 663,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 230,
+   "y": 663,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 326,
+   "y": 661,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 522,
+   "y": 666,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 568,
+   "y": 662,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 617,
+   "y": 665,
+   "turn": 270
+  },
+  {
+   "type": "padi",
+   "x": 663,
+   "y": 666,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 101,
+   "y": 680,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 154,
+   "y": 682,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 200,
+   "y": 679,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 250,
+   "y": 679,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 296,
+   "y": 681,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 342,
+   "y": 678,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 439,
+   "y": 683,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 491,
+   "y": 678,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 534,
+   "y": 680,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 584,
+   "y": 681,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 631,
+   "y": 679,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 677,
+   "y": 682,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 73,
+   "y": 694,
+   "turn": 135
+  },
+  {
+   "type": "padi",
+   "x": 118,
+   "y": 694,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 167,
+   "y": 698,
+   "turn": 0
+  },
+  {
+   "type": "padi",
+   "x": 218,
+   "y": 696,
+   "turn": 45
+  },
+  {
+   "type": "padi",
+   "x": 261,
+   "y": 696,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 311,
+   "y": 695,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 454,
+   "y": 694,
+   "turn": 225
+  },
+  {
+   "type": "padi",
+   "x": 503,
+   "y": 694,
+   "turn": 180
+  },
+  {
+   "type": "padi",
+   "x": 552,
+   "y": 693,
+   "turn": 90
+  },
+  {
+   "type": "padi",
+   "x": 600,
+   "y": 696,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 647,
+   "y": 698,
+   "turn": 315
+  },
+  {
+   "type": "padi",
+   "x": 697,
+   "y": 694,
+   "turn": 270
+  },
+  {
+   "type": "tree",
+   "x": 52,
+   "y": 607,
+   "turn": 135
+  },
+  {
+   "type": "palm",
+   "x": 603,
+   "y": 738,
+   "turn": 270
+  },
+  {
+   "type": "palm",
+   "x": 722,
+   "y": 615,
+   "turn": 90
+  },
+  {
+   "type": "palm",
+   "x": 623,
+   "y": 290,
+   "turn": 315
+  },
+  {
+   "type": "pisangb",
+   "x": 705,
+   "y": 441,
+   "turn": 225
+  },
+  {
+   "type": "palm",
+   "x": 249,
+   "y": 729,
+   "turn": 315
+  },
+  {
+   "type": "pisangb",
+   "x": 757,
+   "y": 275,
+   "turn": 315
+  },
+  {
+   "type": "pisangb",
+   "x": 751,
+   "y": 594,
+   "turn": 225
+  },
+  {
+   "type": "pisang",
+   "x": 139,
+   "y": 256,
+   "turn": 90
+  },
+  {
+   "type": "palm",
+   "x": 288,
+   "y": 730,
+   "turn": 135
+  },
+  {
+   "type": "palm",
+   "x": 498,
+   "y": 28,
+   "turn": 225
+  },
+  {
+   "type": "bush",
+   "x": 459,
+   "y": 15,
+   "turn": 45
+  },
+  {
+   "type": "pisang",
+   "x": 722,
+   "y": 653,
+   "turn": 225
+  },
+  {
+   "type": "bush",
+   "x": 61,
+   "y": 530,
+   "turn": 270
+  },
+  {
+   "type": "pisangb",
+   "x": 507,
+   "y": 750,
+   "turn": 0
+  },
+  {
+   "type": "pisangb",
+   "x": 659,
+   "y": 752,
+   "turn": 90
+  },
+  {
+   "type": "pisangb",
+   "x": 295,
+   "y": 33,
+   "turn": 315
+  },
+  {
+   "type": "bush",
+   "x": 714,
+   "y": 725,
+   "turn": 180
+  },
+  {
+   "type": "bush",
+   "x": 712,
+   "y": 333,
+   "turn": 90
+  },
+  {
+   "type": "bush",
+   "x": 533,
+   "y": 724,
+   "turn": 135
+  },
+  {
+   "type": "pisangb",
+   "x": 12,
+   "y": 612,
+   "turn": 0
+  },
+  {
+   "type": "tree_dark",
+   "x": 130,
+   "y": 734,
+   "turn": 135
+  },
+  {
+   "type": "palm",
+   "x": 75,
+   "y": 734,
+   "turn": 315
+  },
+  {
+   "type": "pisang",
+   "x": 613,
+   "y": 153,
+   "turn": 90
+  },
+  {
+   "type": "palm",
+   "x": 572,
+   "y": 36,
+   "turn": 90
+  },
+  {
+   "type": "pisangb",
+   "x": 729,
+   "y": 536,
+   "turn": 180
+  },
+  {
+   "type": "bush",
+   "x": 94,
+   "y": 754,
+   "turn": 270
+  },
+  {
+   "type": "tree_dark",
+   "x": 52,
+   "y": 666,
+   "turn": 180
+  },
+  {
+   "type": "bush",
+   "x": 692,
+   "y": 307,
+   "turn": 225
+  },
+  {
+   "type": "tree",
+   "x": 209,
+   "y": 721,
+   "turn": 225
+  },
+  {
+   "type": "pisangb",
+   "x": 30,
+   "y": 635,
+   "turn": 315
+  },
+  {
+   "type": "pisang",
+   "x": 539,
+   "y": 751,
+   "turn": 45
+  },
+  {
+   "type": "palm",
+   "x": 201,
+   "y": 29,
+   "turn": 225
+  },
+  {
+   "type": "pisang",
+   "x": 19,
+   "y": 328,
+   "turn": 90
+  },
+  {
+   "type": "tree_dark",
+   "x": 747,
+   "y": 363,
+   "turn": 225
+  },
+  {
+   "type": "palm",
+   "x": 692,
+   "y": 704,
+   "turn": 45
+  },
+  {
+   "type": "pisang",
+   "x": 50,
+   "y": 752,
+   "turn": 225
+  },
+  {
+   "type": "tree_dark",
+   "x": 116,
+   "y": 273,
+   "turn": 135
+  },
+  {
+   "type": "tree_dark",
+   "x": 52,
+   "y": 439,
+   "turn": 0
+  },
+  {
+   "type": "palm",
+   "x": 156,
+   "y": 61,
+   "turn": 225
+  },
+  {
+   "type": "pisangb",
+   "x": 606,
+   "y": 215,
+   "turn": 135
+  },
+  {
+   "type": "pisang",
+   "x": 723,
+   "y": 497,
+   "turn": 45
+  },
+  {
+   "type": "tree_dark",
+   "x": 157,
+   "y": 331,
+   "turn": 180
+  },
+  {
+   "type": "palm",
+   "x": 31,
+   "y": 708,
+   "turn": 135
+  },
+  {
+   "type": "pisangb",
+   "x": 79,
+   "y": 705,
+   "turn": 135
+  },
+  {
+   "type": "bush",
+   "x": 12,
+   "y": 729,
+   "turn": 270
+  },
+  {
+   "type": "pisang",
+   "x": 630,
+   "y": 132,
+   "turn": 315
+  },
+  {
+   "type": "palm",
+   "x": 202,
+   "y": 750,
+   "turn": 225
+  },
+  {
+   "type": "bush",
+   "x": 752,
+   "y": 672,
+   "turn": 90
+  },
+  {
+   "type": "palm",
+   "x": 43,
+   "y": 493,
+   "turn": 180
+  },
+  {
+   "type": "tree",
+   "x": 718,
+   "y": 284,
+   "turn": 0
+  },
+  {
+   "type": "pisangb",
+   "x": 663,
+   "y": 328,
+   "turn": 135
+  },
+  {
+   "type": "palm",
+   "x": 716,
+   "y": 362,
+   "turn": 315
+  },
+  {
+   "type": "bush",
+   "x": 162,
+   "y": 289,
+   "turn": 45
+  },
+  {
+   "type": "pisang",
+   "x": 736,
+   "y": 389,
+   "turn": 225
+  },
+  {
+   "type": "palm",
+   "x": 41,
+   "y": 412,
+   "turn": 225
+  },
+  {
+   "type": "bush",
+   "x": 625,
+   "y": 79,
+   "turn": 0
+  },
+  {
+   "type": "bush",
+   "x": 664,
+   "y": 294,
+   "turn": 0
+  },
+  {
+   "type": "pisang",
+   "x": 141,
+   "y": 86,
+   "turn": 45
+  },
+  {
+   "type": "bush",
+   "x": 694,
+   "y": 751,
+   "turn": 135
+  },
+  {
+   "type": "pisangb",
+   "x": 753,
+   "y": 701,
+   "turn": 90
+  },
+  {
+   "type": "pisangb",
+   "x": 564,
+   "y": 714,
+   "turn": 315
+  },
+  {
+   "type": "palm",
+   "x": 382,
+   "y": 15,
+   "turn": 45
+  },
+  {
+   "type": "pisang",
+   "x": 171,
+   "y": 722,
+   "turn": 0
+  }
+ ],
+ "npcs": [
+  {
+   "id": "salmah",
+   "x": 392,
+   "y": 616
+  }
+ ],
+ "enemies": [
+  {
+   "type": "tikus_padi",
+   "x": 104,
+   "y": 424
+  },
+  {
+   "type": "tikus_padi",
+   "x": 648,
+   "y": 536
+  }
+ ],
+ "boss": {
+  "type": "penjaga_sekam",
+  "x": 376,
+  "y": 200
+ }
+}

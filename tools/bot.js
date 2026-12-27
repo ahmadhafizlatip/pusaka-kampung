@@ -1,4 +1,4 @@
-// Bot ujian: main quest dari mula sampai tamat melalui input sebenar.
+// Bot ujian: main quest dari mula sampai bab3.surat (Bab 1-3) melalui input sebenar.
 // Guna: buka http://127.0.0.1:8123, mula game baru, kemudian: (await import('/tools/bot.js')).run()
 // run({ dodge: false }) main tanpa elak dan skill, untuk ukur kesukaran.
 // Masih di skrin tajuk (contoh selepas muat semula, bila pelayar automatik menolak confirm() "Mula semula?"): sedia() mula
@@ -11,7 +11,7 @@ export function sedia(R = window.__rpg) {
 }
 export function run({ dodge = true, only = null } = {}) {
   sedia();
-  const R = window.__rpg, G = R.game, P = G.player, log = [], dist = (o) => Math.hypot(o.x - P.x, o.y - P.y);
+  const R = window.__rpg, G = R.game, P = G.player, log = (window.__botLog = []), dist = (o) => Math.hypot(o.x - P.x, o.y - P.y);
   let deaths = 0; const emit = G.emit; G.emit = (e, d) => { if (e === 'die') deaths++; emit(e, d); };
   const cell = (v) => Math.floor(v / 8), key = (a) => a[0] + a[1] * 200;
   const route = (o) => routeWith(o, 5.5) || routeWith(o, 4.5) || routeWith(o, 3.9);
@@ -96,7 +96,7 @@ export function run({ dodge = true, only = null } = {}) {
   };
   // adegan titi: masuk zon papan utara sarang, tekan E, ikut semua baris
   const titi = () => { const z = G.story.titik.titi_longgar, v = go(() => (G.misi.done('titi_bekas') ? null : { x: z.x, y: z.y }), 5); talk(); rec('titi_bekas', G.misi.done('titi_bekas') && !R.adegan.on ? v : 'GAGAL'); };
-  if (only) { rec(only, hunt(only)); G.emit = emit; return log.join('\n'); }
+  if (only) { rec(only, only === 'penjaga_sekam' ? sekam() : hunt(only)); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); }
   visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); learn('spin', 'pakbesi');
   if (P.mata) G.train({ str: P.mata }); visit('makkiah', 'Rawatan'); rec('raja', hunt('boss'));
   const chest = (n) => { const v = go(() => G.objects.find((o) => o.type === 'chest'), 26); talk(); rec(n, v); };
@@ -106,6 +106,38 @@ export function run({ dodge = true, only = null } = {}) {
   travel('paya'); visit('nek'); rec('akar menutup', routeWith(G.map.boss, 3.9) ? 'BOCOR' : 'ok');
   for (let i = 0; i < 4; i++) { const h = G.herbs.sort((a, b) => dist(a) - dist(b))[0], v = go(() => h, 22); talk(); rec('teratai', v); }
   visit('nek'); R.ui.closePanel(); learn('wave', 'nek'); visit('awang'); R.ui.closePanel(); G.buy('ubat_akar'); if (P.mata) G.train({ str: P.mata }); rec('buaya', hunt('buaya')); chest('sarang'); titi(); travel('kampung'); visit('tok');
-  R.input.stick = [0, 0]; G.emit = emit;
+  // Bab 3: Tok > Ikut jalan, Salmah, dua pintu limpah, roda, Penjaga Sekam (berlindung di belakang tiang), petak, pulang, Tok
+  const obj = (f) => () => G.objects.find(f);
+  const periksa = (n, get, near = 20) => { const v = go(get, near); talk(); rec(n, v); };
+  visit('tok', 'Ikut jalan'); rec('ke bendang', G.mapId === 'bendang' ? 'ok' : 'GAGAL');
+  visit('salmah');
+  for (const a of ['alur_b', 'alur_t']) periksa(a, obj((o) => o.alur === a && o.type === 'pintu_limpah'), 22);
+  const rd = G.story.titik.roda; periksa('roda', () => (G.misi.done('arus_roda') ? null : rd), 14);
+  rec('penjaga_sekam', sekam()); for (let i = 0; i < 30 && !R.ui.dialog; i++) step(0, 0, false); if (R.ui.dialog) talk(); // baris selepas ikatan putus
+  if (P.mata) G.train({ str: P.mata });
+  periksa('petak', obj((o) => o.id === 'petak'), 26);
+  periksa('pulang', () => (G.mapId === 'bendang' ? G.objects.find((o) => o.pulang) : null), 18);
+  visit('tok');
+  R.input.stick = [0, 0]; R.input.held = false; G.emit = emit;
   return log.join('\n');
+  // Penjaga Sekam: pukul semasa sapuan dan ikatan, elak sapuan, berlindung di belakang tiang terdekat semasa lingkar
+  function sekam() {
+    const st = G.stage, b = G.bal.enemies.penjaga_sekam;
+    for (let g = 0; g < 20000 && G.stage === st; g++) {
+      const e = G.enemies.find((x) => x.type === 'penjaga_sekam' && !x.dead);
+      if (!e) { step(0, 0, false); continue; }
+      if (P.hp < G.maxHp * 0.4) G.use('kuih') || G.use('ubat_akar');
+      const d = dist(e), dx = e.x - P.x, dy = e.y - P.y;
+      if (e.fasa === 'pulang' || e.fasa === 'lingkar') {
+        const h = e.home, t = G.objects.filter((o) => o.type === 'tiang_jelapang').sort((a, c) => dist(a) - dist(c))[0];
+        const l = Math.hypot(t.x - h.x, t.y - h.y), spot = { x: t.x + ((t.x - h.x) / l) * 20, y: t.y + ((t.y - h.y) / l) * 20 };
+        if (dist(spot) > 3) { const r = route(spot), n = r?.[1] ? { x: r[1][0] * 8 + 4, y: r[1][1] * 8 + 4 } : spot; step(n.x - P.x, n.y - P.y, false); } else step(0, 0, false);
+        continue;
+      }
+      if (dodge && e.act?.fase === 'amaran' && d < b.serang.radius + 10) { if (e.act.t > b.serang.wind - 0.15 && !P.dash) R.input.pressed.add('KeyK'); step(-dx, -dy, false); continue; }
+      if (d > b.radius + 24) { const r = route(e), n = r?.[1] ? { x: r[1][0] * 8 + 4, y: r[1][1] * 8 + 4 } : e; step(n.x - P.x, n.y - P.y, false); }
+      else step(dx, dy, true);
+    }
+    return G.stage > st ? 'ok' : 'TAMAT MASA';
+  }
 }

@@ -14,10 +14,10 @@ const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) 
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storan disekat */ } } };
 
 async function boot() {
-  const [kampung, paya, story, balance, items, skills, guru, hidup, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), json('kampung'),
+  const [kampung, paya, bendang, story, balance, items, skills, guru, hidup, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('map_bendang'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), json('kampung'),
     loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; }, (n) => n.startsWith('hero_'))]);
   const pakaian = await loadRupa(stacks);
-  const game = new Game({ maps: { kampung, paya }, story, balance, items, skills, guru, kampung: hidup }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
+  const game = new Game({ maps: { kampung, paya, bendang }, story, balance, items, skills, guru, kampung: hidup }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
   input.toWorld = (x, y) => view.unproject(x, y); // klik tetikus: hadap titik di bawah kursor
   const light = () => (view.map.siang ? lightOf(view.cam.a) : LEGACY);
   const dress = () => pakaian.wear(game.player.equip, light()); // rupa hero ikut kelengkapan semasa
@@ -25,9 +25,10 @@ async function boot() {
   let playing = false, target = 0, saveT = 0, home = null; // home: sudut asal semasa kamera dialog
   let intro = null, talking = false;
   const insets = new Sisipan(), adegan = new Adegan({ game, view, ui, play });
-  ui.onLine = (l) => { insets.set(l?.sisipan || null); adegan.line(l); }; // sisipan dan fasa adegan ikut baris dialog
+  ui.onLine = (l) => { insets.set(l?.sisipan || null); adegan.line(l); if (l?.bunyi) play(l.bunyi); }; // sisipan, fasa adegan dan bunyi ikut baris dialog
   $('langkauadegan').onclick = (e) => { e.stopPropagation(); e.currentTarget.blur(); adegan.finish(); };
-  const lagu = () => (game.mapId === 'paya' ? 'paya' : 'kampung');
+  // Bendang: rebana pincang di jelapang sehingga ikatan Penjaga Sekam putus
+  const lagu = () => (game.mapId === 'paya' ? 'paya' : game.mapId === 'bendang' ? (game.pelantar(game.player) && !game.misi.done('sekam_jatuh') ? 'jelapang' : 'bendang') : 'kampung');
   const persist = () => store.set(game.save());
 
   function on(ev, d) {
@@ -52,7 +53,7 @@ async function boot() {
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
     if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#fae4b9', 14); ui.toast('Dapat teratai'); }
     if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');
-    if (ev === 'map') { pakaian.forget(); scene(); play('talk'); ui.toast(game.map.name); song(lagu()); persist(); }
+    if (ev === 'map') { pakaian.forget(); scene(); play('talk'); ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
     if (ev === 'locked') { play('no'); ui.toast(`${d.name}: belajar daripada ${ui.guruName(d)}`); }
     if (ev === 'guru') ui.openPanel('guru', d);
@@ -79,15 +80,21 @@ async function boot() {
     if (ev === 'makanTamat') { ui.toast(`Kesan ${d.name} tamat`); persist(); }
     if (ev === 'bunyi' && !ui.busy) play(d);
     if (ev === 'quest') { // selepas dialog tutup: petunjuk baharu, kemudian ganjaran sebenar
+      if (d?.step.type === 'aktifkan') { play('pintu'); view.burst(p.x + p.face[0] * 14, p.y + p.face[1] * 14, '#7bd9cb', 10, 2); }
+      if (d?.done && d.step.type === 'kill' && d.step.lines && !ui.dialog) { game.player.moving = false; ui.open({ name: '', lines: d.step.lines }); } // contoh sekam_jatuh: narasi selepas tumbang
       if (d?.done) {
         play('quest');
         const msg = [d.clues?.length && clueToast(d.clues), d.reward?.item && `Dapat ${items[d.reward.item].name}`, d.reward?.gold && `+${d.reward.gold} syiling`];
-        msg.push(d.step.id === 'tamat' ? ui.endText() : d.finished ? `Misi selesai: ${d.finished.tajuk}` : !msg.some(Boolean) && 'Quest dikemas kini');
+        const next = game.misi.main?.misi; // tamat Bab 2: tajuk bab seterusnya; bab terakhir yang dipasang: penamat sementara
+        msg.push(d.step.id === 'tamat' ? (next ? next.bab : ui.endText()) : d.finished?.jenis === 'utama' && !next ? ui.endText() : d.finished ? `Misi selesai: ${d.finished.tajuk}` : !msg.some(Boolean) && 'Quest dikemas kini');
         ui.toasts(msg);
       }
       persist();
     }
     if (ev === 'pin') persist();
+    if (ev === 'salin') { play('quest'); ui.toast('Salinan bukti disimpan'); persist(); }
+    if (ev === 'lingkar') play('beras');
+    if (ev === 'denyut') { view.shake = 6; view.ring(d.e.x, d.e.y, 120, '#ffe481', 0.45); view.burst(d.e.x, d.e.y, '#ebaf2c', 24, 3); if (!d.kena) view.text(p.x, p.y, 'Terlindung', '#fff3d6', 32); view.text(d.e.x, d.e.y, 'Lemah!', '#ffd34d', 40); }
     if (ev === 'die') { ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
   }
   function scene() { // tukar peta: kamera terus ke hero, skrin pudar masuk
@@ -96,7 +103,7 @@ async function boot() {
   }
   ui.onTalk = () => play('talk');
 
-  let hudT = 0, back = false; // kamera sedang kembali: kawalan terus ikut sudut asal, bukan sudut pertengahan
+  let hudT = 0, back = false, musikT = 0; // kamera sedang kembali: kawalan terus ikut sudut asal, bukan sudut pertengahan
   function tick(dt) {
     if (setting && input.hit('Escape', 'KeyO')) closeSettings();
     else if (setting) { /* permainan berhenti semasa tetapan dibuka */ }
@@ -113,8 +120,8 @@ async function boot() {
       if (!locked && input.hit('KeyR')) target += Math.PI / 4;
       if (input.hit('KeyM')) mute();
       if (talking !== !!ui.dialog) { talking = !!ui.dialog; duck(talking ? (adegan.on ? 0.3 : 0.55) : 1); } // dialog mudah dibaca; adegan lebih senyap
-      const boss = game.enemies.find((e) => balance.enemies[e.type].boss && !e.dead);
-      combat(!!boss && Math.hypot(boss.x - game.player.x, boss.y - game.player.y) < 190);
+      combat(!!game.bossNear);
+      if ((musikT -= dt) <= 0) { musikT = 0.5; song(lagu()); } // tukar lagu bila masuk atau keluar jelapang
       if (adegan.on && input.hit('Escape')) adegan.finish(); // Langkau
       else if (ui.choosing) { // menu Urusan
         if (input.hit('KeyS', 'ArrowDown', 'KeyD', 'ArrowRight')) ui.choiceMove(1);

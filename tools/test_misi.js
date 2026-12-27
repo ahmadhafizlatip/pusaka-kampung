@@ -13,13 +13,13 @@ export function run() {
   for (let st = 0; st <= N; st++) for (const v of [1, 2]) {
     const q = Q[st], prog = q?.count > 1 ? q.count - 1 : 0, map = st > idx('nek') && st < N ? 'paya' : 'kampung', tag = `v${v} stage ${st} (${q?.id || 'tamat'})`;
     ok(g.load({ v, player: player(), stage: st, progress: prog, map, taken: q?.id === 'teratai' ? ['teratai0', 'teratai1', 'teratai2'] : [] }), `${tag}: gagal muat`);
-    // simpanan pada `tamat` (sarang selesai) kini menunggu titi_bekas dulu; selepas tamat, titi_bekas dikira selesai
-    const want = q?.id === 'tamat' ? 'titi_bekas' : q?.id || null, stage = st === N ? m.mainLine.length : st;
+    // simpanan pada `tamat` (sarang selesai) kini menunggu titi_bekas dulu; selepas tamat, titi_bekas dikira selesai dan Bab 3 bermula di tanda_air
+    const want = q?.id === 'tamat' ? 'titi_bekas' : q?.id || 'tanda_air', stage = st === N ? m.mainLine.indexOf('tanda_air') : st;
     ok(g.stage === stage, `${tag}: stage ${g.stage}`);
     ok((g.quest?.id || null) === want, `${tag}: langkah ${g.quest?.id}`);
     ok(g.progress === (want === q?.id ? prog : 0), `${tag}: kiraan ${g.progress}`);
     ok(g.mapId === map, `${tag}: peta ${g.mapId}`);
-    for (const w of Object.values(g.worlds)) for (const o of w.objects) if (o.type === 'chest') ok(o.open === st > Q.findIndex((x) => x.type === 'open' && x.target === o.id), `${tag}: peti ${o.id}`);
+    for (const w of Object.values(g.worlds)) for (const o of w.objects) if (o.type === 'chest') { const i = Q.findIndex((x) => x.type === 'open' && x.target === o.id); ok(o.open === (i >= 0 && st > i), `${tag}: peti ${o.id}`); } // petak Bab 3 tiada dalam simpanan lama
     ok(g.worlds.paya.objects.find((o) => o.until).until === 'buaya' && g.active(g.worlds.paya.objects.find((o) => o.until)) === st < idx('buaya'), `${tag}: akar`);
     ok(m.reached('nek') === st >= idx('nek'), `${tag}: jalan ke paya`);
     ok(m.questDone(m.quests.bab1) === st >= idx('khabar') && m.questDone(m.quests.bab2) === st >= N, `${tag}: misi induk`);
@@ -27,7 +27,7 @@ export function run() {
     if (v === 1) ok((g.player.bag.keris_pusaka > 0) === st > idx('peti'), `${tag}: keris v1`);
     const s3 = g.save(); ok(s3.v === 5, `${tag}: versi simpanan ${s3.v}`);
     g.load(JSON.parse(JSON.stringify(s3)));
-    ok(g.stage === stage && (g.quest?.id || null) === want, `${tag}: muat semula v4`);
+    ok(g.stage === stage && (g.quest?.id || null) === want, `${tag}: muat semula v5`);
   }
 
   // 2. ganjaran sekali sahaja: simpan sebelum ganjaran, tuntut, muat semula selepas ganjaran

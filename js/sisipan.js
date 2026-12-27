@@ -193,9 +193,52 @@ const ART = {
     if (u < 1) P.p(10 + dx, 8 + dy, C.emas[1]); // cincin semasa menyambar
   },
 };
+// ---- Bab 3 ----
+Object.assign(ART, {
+  // surat atuk dalam petak kering: lipatan gading bertulisan, satu tepi koyak (muka surat tercabut), sampul bertali
+  surat(P) {
+    planks(P, 24, 16, false); P.r(0, 12, 24, 4, C.kayu[0]);
+    layer(P, 24, 16, (L) => {
+      L.r(2, 2, 12, 11, C.gading[1]); L.r(2, 2, 12, 1, C.gading[2]); L.r(2, 12, 12, 1, C.gading[0]);
+      for (const y of [4, 6, 8, 10]) L.r(4, y, y === 10 ? 5 : 8, 1, C.getah[1]); // tulisan atuk
+      for (let y = 2; y < 13; y += 2) L.p(13, y, C.kayu[1]); // tepi koyak
+      L.r(15, 5, 7, 8, C.gading[0]); L.r(15, 5, 7, 1, C.gading[1]); L.r(18, 5, 1, 8, C.buluh[0]); // sampul bertali
+    });
+  },
+  // buku timbang: dua halaman, garis tutup dan cap penutup; satu baris dakwat melintas cap selepas ditutup
+  buku(P, t) {
+    planks(P, 24, 16, true);
+    layer(P, 24, 16, (L) => {
+      L.r(1, 2, 22, 12, C.gading[1]); L.r(11, 2, 2, 12, C.gading[0]); L.r(1, 2, 22, 1, C.gading[2]);
+      for (const y of [4, 6, 8]) { L.r(3, y, 6, 1, C.getah[2]); L.r(14, y, 6, 1, C.getah[2]); }
+      L.r(14, 9, 7, 1, C.getah[1]); // garis tutup
+      L.r(16, 10, 5, 3, C.manggis[1]); L.r(16, 10, 5, 1, C.manggis[2]); // cap penutup
+    });
+    if (t > 0.6) { const on = Math.floor(t * 3) % 2; P.r(14, 11, 8, 1, on ? C.emas[1] : C.getah[0]); } // baris tambahan melintas cap
+  },
+  // simpul sumpah pada gandar: ketat, hujung tegang menurun ke bawah batas
+  simpul(P) {
+    P.r(0, 0, 24, 16, C.daun[0]); P.r(0, 11, 24, 5, C.kayu[0]);
+    layer(P, 24, 16, (L) => {
+      L.r(0, 4, 24, 3, C.kayu[1]); L.r(0, 4, 24, 1, C.kayu[2]); // gandar
+      L.r(9, 3, 6, 5, C.buluh[1]); L.r(9, 3, 6, 1, C.buluh[2]); L.r(11, 5, 2, 1, C.buluh[0]); // gumpal ketat
+      for (let i = 0; i < 7; i++) L.r(14 + i, 8 + i, 2, 1, C.buluh[1]); // hujung tegang
+    });
+  },
+  // simpul rawatan Nek: gelung longgar, hujung bebas di luar
+  simpul_rawat(P) {
+    P.r(0, 0, 24, 16, C.daun[0]); P.r(0, 11, 24, 5, C.kayu[0]);
+    layer(P, 24, 16, (L) => {
+      L.r(0, 4, 24, 3, C.kayu[1]); L.r(0, 4, 24, 1, C.kayu[2]);
+      L.r(7, 2, 10, 1, C.buluh[1]); L.r(7, 8, 10, 1, C.buluh[1]); L.r(7, 2, 1, 7, C.buluh[1]); L.r(16, 2, 1, 7, C.buluh[1]); // gelung longgar
+      L.r(17, 8, 5, 1, C.buluh[2]); L.r(21, 9, 1, 3, C.buluh[1]); // hujung luar
+    });
+  },
+});
 const SIZE = { serpih: [11, 8] };
 // sisipan berpasangan dengan label tetap
 const SET = {
+  dua_simpul: [['simpul_rawat', 'Rawatan'], ['simpul', 'Sumpah']],
   dua_cap: [['cap', 'Peti'], ['bekas', 'Bekas']],
   bubu: [['bubu', null, ['Hulu', 'Hilir']]],
 };

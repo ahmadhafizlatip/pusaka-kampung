@@ -22,6 +22,11 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Sisipan piksel (cap, timba, pahat, guni, bubu, ketuk, pegang) dan adegan titi | `js/sisipan.js`, `js/adegan.js` |
 | Prop baharu Bab 1-2 (bubu, serpihan, bekas, papan adegan) | `tools/make_bab12.py` (menulis `assets/sprites/bab12.json`) |
 | Ujian penerimaan Bab 1-2 | `tools/test_bab12.js` |
+| Bab 3 Bendang Tanpa Bayang: menu Ikut jalan Tok (`jalan`), papan Pulang ke simpang, reaksi NPC ikut langkah (`reaksi`), langkah `aktifkan` dengan sasaran unik (`sasaran`), salinan bukti awal sampingan (`salinan: true`) | `data/story.json`, `js/game.js` (`jalan`, `berangkat`, `pulangKe`, `spot`, `salinanAwal`), `js/misi.js` (`hit`, `sasaranOf`) |
+| Peta Bendang Tiga Parit dan Jelapang | `data/map_bendang.json` (dijana oleh `tools/make_map_bendang.py`) |
+| Penjaga Sekam (sapuan, lingkar sekam, denyut, perlindungan tiang, ikatan) dan tikus padi | `data/balance.json` (`penjaga_sekam.sekam`, `tikus_padi`), `js/game.js` `updateSekam`/`berlindung`, lukisan `js/render.js` `lingkar` |
+| Seni Bab 3 (Salmah, tikus, Penjaga, roda, pintu limpah, jelapang, padi) | `tools/make_bab3.py` (menulis `assets/sprites/bab3.json`) |
+| Ujian penerimaan Bab 3 dan kit tanpa latihan lawan Penjaga | `tools/test_bab3.js` (`run`, `sekam`) |
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan (6 slot, bonus ATK/DEF/HP dan stat) | `data/items.json` |
 | Ilmu (skill), guru dan syarat | `data/skills.json` (`guru`, `perlu`, `ajar`, `latihan`, `bayar: "lulus"` = bahan dan syiling ditolak hanya bila latihan berjaya), `data/guru.json` (NPC guru baharu, tebusan, barang kedai bersyarat) |
@@ -30,7 +35,7 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Ujian kelengkapan, stat, guru, simpanan v1-v3 | `tools/test_kelengkapan.js` |
 | Gerai, jual di kedai, makan di gerai, penduduk dan haiwan jinak (kedudukan, menu, harga jual, suara A-D) | `data/kampung.json`, logik dalam `js/kampung.js`, panel Beli/Jual dalam `js/kedai.js`, seni dalam `tools/kampung_hidup.py` |
 | Ujian Kampung hidup (jual, perlindungan, makanan, fasa, laluan) | `tools/test_kampung.js` |
-| Peta | `data/map.json`, `data/map_paya.json` (dijana oleh `tools/make_map.py`, `tools/make_map_paya.py`) |
+| Peta | `data/map.json`, `data/map_paya.json`, `data/map_bendang.json` (dijana oleh `tools/make_map.py`, `tools/make_map_paya.py`, `tools/make_map_bendang.py`) |
 | Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy) |
 | Peraturan game | `js/game.js` |
 | Muzik (gambus, bonang, rebana, serunai, gong; disintesis WebAudio) | `js/muzik.js` (lagu dalam `LAGU`, lapisan tempur `TEMPUR`), bus bunyi dan tetapan dalam `js/audio.js` |

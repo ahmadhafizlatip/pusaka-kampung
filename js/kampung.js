@@ -192,7 +192,7 @@ export class Kampung {
     const key = list.map((t) => t.o.id || t.kind).join();
     if (key !== this.altKey) { this.altKey = key; this.alt = 0; }
     const best = list[this.alt % list.length];
-    return { kind: best.kind, o: best.o, others: list.filter((t) => t !== best).map((t) => t.o.name || 'Peti') };
+    return { kind: best.kind, o: best.o, others: list.filter((t) => t !== best).map((t) => t.o.name || t.o.kata || 'Peti') };
   }
   lagi() { this.alt++; }
   label(t) { const n = t.o; return n.jenis === 'haiwan' ? `Sapa ${n.name}` : n.jenis === 'penduduk' ? `Sembang dengan ${n.name}` : null; }
