@@ -6,6 +6,7 @@ import { KOD } from './kampung.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+const DOLL = { w: 38, h: 41, x: 19, y: 35 }; // kanvas pratonton kelengkapan: saiz dan titik kaki hero (lihat .doll-cv dalam style.css)
 const SLOT = { kepala: 'Kepala', baju: 'Baju', pinggang: 'Pinggang', senjata: 'Senjata', azimat: 'Azimat', capal: 'Capal' };
 const STAT = { str: ['STR', 'Kekuatan'], agi: ['AGI', 'Ketangkasan'], dex: ['DEX', 'Ketepatan'], vit: ['VIT', 'Ketahanan'], sem: ['SEM', 'Semangat'], tuah: ['TUAH', 'Tuah'] };
 const TABS = [['utama', 'Utama'], ['sampingan', 'Sampingan'], ['petunjuk', 'Petunjuk']];
@@ -213,7 +214,7 @@ export class UI {
       b.onclick = () => { this.slot = s; this.cand = null; this.render(); $('items').querySelector(`.s-${s}`)?.focus(); };
       fig.append(b);
     }
-    const cv = el('canvas', 'doll-cv'); cv.width = 52; cv.height = 78; this.cv = cv;
+    const cv = el('canvas', 'doll-cv'); cv.width = DOLL.w; cv.height = DOLL.h; this.cv = cv;
     const turn = el('div', 'turn'); turn.append(this.btn('↺', () => this.rotate(-1)), el('span', 'k', 'Q  Pusing  R'), this.btn('↻', () => this.rotate(1)));
     fig.append(cv, turn);
     // senarai barang bagi slot ini
@@ -251,13 +252,14 @@ export class UI {
     return o.join('\n');
   }
 
-  // pratonton x4 daripada stack pakaian sebenar (atau calon); senjata baharu: pose serang sekali
+  // pratonton daripada stack pakaian sebenar (atau calon); senjata baharu: pose serang sekali. Kanvas dipotong rapat
+  // pada sempadan hero (serangan senjata terpanjang x -18..17, tanjak y -34, bayang +5); CSS membesarkan ikut gandaan bulat.
   preview() {
     const cv = this.cv; if (!cv || !this.pakaian || !cv.isConnected) return;
     const eq = { ...this.game.player.equip, [this.slot]: this.cand ?? this.game.player.equip[this.slot] }, s = this.pakaian.set(eq);
     const atk = this.swing && performance.now() - this.swing < 650, f = s[atk ? 'hero_attack' : 'hero_idle'].frame((this.turn / 8) * Math.PI * 2, OPEN), g = cv.getContext('2d');
-    g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#00000044'; g.beginPath(); g.ellipse(26, 68, 13, 5, 0, 0, 7); g.fill();
-    g.drawImage(f.img, 26 + f.x, 68 + f.y);
+    g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#00000044'; g.beginPath(); g.ellipse(DOLL.x, DOLL.y, 13, 5, 0, 0, 7); g.fill();
+    g.drawImage(f.img, DOLL.x + f.x, DOLL.y + f.y);
     clearTimeout(this.swingT); if (atk) this.swingT = setTimeout(() => this.preview(), 680);
   }
 
