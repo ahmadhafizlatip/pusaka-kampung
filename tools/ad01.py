@@ -369,3 +369,89 @@ def semua(Vol):
     rumah(Vol, "house_blue", (232, 208, 164), BIRU, BIRU_D)
     pelita(Vol)
     tumbuhan(Vol)
+
+
+# ---- Fasa 1: teras kampung dan pintu selatan ----
+
+def lobus(v, cx, cy, cz, R, rz, col):
+    """Gumpalan daun bertingkat tebal: setiap tingkat rata di atas, jadi tona jatuh sebagai satah bersih, bukan jalur."""
+    z0, z1 = int(round(cz - rz)), int(round(cz + rz))
+    tiers = ((z0, z0 + 1, .72), (z0 + 2, z1 - 3, 1.0), (z1 - 2, z1, .66))
+    for a, b, k in tiers:
+        if b < a:
+            continue
+        d = np.hypot(v.x - cx, v.y - cy) / (R * k)
+        v.put((d <= 1) & (v.z >= a) & (v.z <= b), col)
+
+
+def pokok(Vol, name, daun, lobes):
+    v = Vol(36, 36, 44)
+    c = 17.5
+    v.cyl(c, c, 3.2, 0, 11, KAYU)
+    v.cyl(c, c, 4.4, 0, 1, KAYU)  # banir pendek
+    for dx, dy in ((-6, 4), (6, -3)):  # cabang pendek bercabang dua di atas pangkal yang sama
+        for z in range(9, 22):
+            u = (z - 9) / 12
+            v.put((np.hypot(v.x - c - dx * u, v.y - c - dy * u) <= 2.1 - u * .5) & (v.z == z), KAYU)
+    for cx, cy, cz, R, rz in lobes:
+        lobus(v, c + cx, c + cy, cz, R, rz, daun)
+    v.save(name, tona=2)
+
+
+def pagar(Vol):
+    v = Vol(18, 6, 12)
+    for x in (1, 14):
+        v.box(x, x + 2, 1, 4, 0, 11, KAYU)
+        v.box(x, x + 2, 1, 4, 11, 11, KAYU_L)  # kepala tiang
+    for z in (3, 7):
+        v.box(0, 17, 2, 3, z, z + 1, KAYU)
+        v.box(0, 17, 2, 3, z + 1, z + 1, KAYU_L)  # tepi atas pucat
+    for x in (1, 14):  # satu sambungan gelap setiap tiang
+        v.box(x + 1, x + 1, 4, 4, 7, 8, KAYU_D)
+    v.save("fence", tona=2)
+
+
+def batu(Vol):
+    v = Vol(20, 18, 13)
+    dx, dy = v.x - 9.5, v.y - 8.5
+    # tapak bersegi, dinding curam (tirus 1 piksel setiap 2 lapis), atas rata: tiga satah jelas
+    inset = v.z / 2.2
+    kaki = (np.abs(dx) * .8 + np.abs(dy) * .45 <= 8 - inset * .8) & (np.abs(dy) <= 7.5 - inset * .6) & (dx * .55 - dy * .9 <= 7 - inset)
+    v.put(kaki & (v.z <= 7), BATU)
+    v.put(kaki & (v.z >= 8) & (v.z <= 9) & (dx < 2.5) & (dy < 3), BATU)  # bongkah atas di belakang kiri
+    v.save("rock", tona=2)
+
+
+def belukar(Vol):
+    # rendah dan berkelompok (semak lebih tinggi dan bulat); daun muda supaya beza daripada semak
+    v = Vol(18, 18, 12)
+    for x, y, r, h in ((6, 7, 4.6, 6), (12, 6, 4.2, 5), (11, 12, 4.8, 7), (5, 12, 3.8, 5)):
+        lobus(v, x, y, h / 2, r, h / 2 + .5, DAUN)
+    for x, y, z in ((5, 6, 6), (12, 12, 7), (4, 13, 5)):
+        v.box(x, x + 1, y, y + 1, z, z + 1, RAYA)
+    v.save("bush", tona=2)
+
+
+def papan(Vol):
+    v = Vol(26, 8, 22)
+    v.box(11, 14, 2, 4, 0, 21, KAYU)
+    v.box(11, 14, 2, 4, 21, 21, KAYU_L)
+    v.box(1, 24, 4, 6, 9, 18, KAYU)
+    v.box(1, 24, 4, 6, 18, 18, KAYU_L)  # tepi atas pucat
+    v.box(1, 24, 6, 6, 9, 9, KAYU_D)
+    v.box(5, 20, 5, 6, 15, 16, KAYU_D)  # tulisan kekal
+    v.box(5, 16, 5, 6, 12, 13, KAYU_D)
+    v.save("papan", tona=2)
+
+
+def andas(Vol):
+    v = Vol(26, 20, 20)
+    v.cyl(12.5, 9.5, 6, 0, 7, KAYU)
+    v.put((np.hypot(v.x - 12.5, v.y - 9.5) <= 6) & (v.z == 7) & (np.hypot(v.x - 12.5, v.y - 9.5) > 4.5), KAYU_D)  # gelang tunggul
+    v.box(9, 16, 7, 12, 8, 10, BIRU)  # pinggang
+    v.box(6, 18, 6, 13, 11, 14, BIRU)  # muka
+    for i in range(6):  # tanduk meruncing ke +x
+        w = 3.4 - i * .55
+        v.box(19 + i, 19 + i, 9.5 - w, 9.5 + w, 12 + (i > 3), 14, BIRU)
+    v.box(3, 5, 7, 12, 12, 14, BIRU)  # ekor segi empat
+    v.save("anvil", tona=2)
