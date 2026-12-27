@@ -243,8 +243,10 @@ export class Renderer {
     for (let z = 3; z <= h.f.top - 3; z += 4) for (const x of [-4, 0, 4]) pts.push([hx + x, hy - z]);
     const hits = front.map((o) => pts.map(([x, y]) => { const X = x - Math.round(o.x) + o.st.R, Y = y - Math.round(o.y) + o.st.base, W = o.st.R * 2; return X >= 0 && X < W && Y >= 0 && o.f.mask[Y * W + X] === 1; }));
     const full = pts.filter((_, k) => hits.some((q) => q[k])).length >= pts.length * 0.55, fade = (this.fade ||= new Map());
-    front.forEach((o, k) => { if (full && hits[k].some(Boolean) && !fade.has(o.o)) fade.set(o.o, 1); });
-    for (const [o, v] of fade) { const k = front.findIndex((q) => q.o === o), on = full && k >= 0 && hits[k].some(Boolean), n = on ? Math.max(0.4, v - dt * 4) : v + dt * 4; if (n >= 1) fade.delete(o); else fade.set(o, n); }
+    // kelapa bermahkota jarang: pudar juga bila pelepahnya menutup sebahagian hero
+    const cover = (k) => k >= 0 && (full ? hits[k].some(Boolean) : front[k].o.type === 'palm' && hits[k].filter(Boolean).length >= 2);
+    front.forEach((o, k) => { if (cover(k) && !fade.has(o.o)) fade.set(o.o, 1); });
+    for (const [o, v] of fade) { const k = front.findIndex((q) => q.o === o), on = cover(k), n = on ? Math.max(0.4, v - dt * 4) : v + dt * 4; if (n >= 1) fade.delete(o); else fade.set(o, n); }
     for (const o of list) if (o.still && fade.has(o.o)) o.alpha = fade.get(o.o);
   }
 
