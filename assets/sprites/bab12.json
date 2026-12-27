@@ -1,0 +1,32 @@
+{
+ "serpih_ombak": {
+  "w": 7,
+  "l": 4,
+  "h": 2,
+  "tona": 2
+ },
+ "bubu_retak": {
+  "w": 11,
+  "l": 5,
+  "h": 5,
+  "tona": 2
+ },
+ "bekas_racun": {
+  "w": 7,
+  "l": 7,
+  "h": 8,
+  "tona": 2
+ },
+ "titi_papan": {
+  "w": 30,
+  "l": 8,
+  "h": 4,
+  "tona": 2
+ },
+ "titi_jongket": {
+  "w": 30,
+  "l": 8,
+  "h": 4,
+  "tona": 2
+ }
+}

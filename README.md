@@ -17,6 +17,10 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Ujian misi dan simpanan lama | `tools/test_misi.js`, `tools/bot.js` (lihat komen dalam fail) |
 | Ujian guru dan haiwan liar | `tools/test_liar.js` |
 | Ujian empat ilmu guru (Serong, Patuk, Tepis, Paut), bayar bila lulus, slot ilmu | `tools/test_ilmu.js` |
+| Misi sampingan Bab 1-2, titik periksa/padan, dialog penduduk ikut langkah | `data/story.json` (`titik`, `adegan`, `sembang`), menu Urusan dalam `js/game.js` |
+| Sisipan piksel (cap, timba, pahat, guni, bubu, ketuk, pegang) dan adegan titi | `js/sisipan.js`, `js/adegan.js` |
+| Prop baharu Bab 1-2 (bubu, serpihan, bekas, papan adegan) | `tools/make_bab12.py` (menulis `assets/sprites/bab12.json`) |
+| Ujian penerimaan Bab 1-2 | `tools/test_bab12.js` |
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan (6 slot, bonus ATK/DEF/HP dan stat) | `data/items.json` |
 | Ilmu (skill), guru dan syarat | `data/skills.json` (`guru`, `perlu`, `ajar`, `latihan`, `bayar: "lulus"` = bahan dan syiling ditolak hanya bila latihan berjaya), `data/guru.json` (NPC guru baharu, tebusan, barang kedai bersyarat) |

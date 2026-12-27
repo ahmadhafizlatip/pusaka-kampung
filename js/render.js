@@ -1,5 +1,7 @@
 import { SQUASH, lightOf } from './stacks.js';
 
+import { ikon } from './sisipan.js'; // ikon tanda misi sampingan (Bab 1-2)
+
 const PAL = {
   '.': ['#6fae5a', '#79b861', '#66a354'], ',': ['#cfa76c', '#d8b279', '#c49b61'], s: ['#e0cb8e', '#e8d59b', '#d6bf80'],
   '#': ['#8d909c', '#989ba6', '#7f828f'], '~': ['#3f86b8', '#4791c2', '#3a7dae'], '=': ['#9a6840', '#a87448', '#85573a'],
@@ -190,19 +192,21 @@ export class Renderer {
     };
     const K = game.kampung;
     for (const o of game.objects) {
-      if (!game.active(o) || o.type === 'gasing') continue; // gasing dilukis bersama gerak Amat
+      if (!game.active(o) || o.hide || o.type === 'gasing') continue; // gasing dilukis bersama gerak Amat
       if (ATAP[o.type]) { push(K.objPose(o, game.time), o, o.turn); push(ATAP[o.type], o, o.turn, 0, { still: true }); continue; } // kanopi sahaja dipudarkan
       push(o.type === 'chest' && o.open ? 'chest_open' : this.pose(o, game.time), o, o.turn, 0, { still: true });
     }
     if (K) { const diam = new Set(this.talk ? [this.talk.id] : []); for (const h of K.hiasan(game.time, diam)) push(h.name, h.o, h.turn, h.z, { noShadow: h.z > 0 }); }
     for (const h of game.herbs) push('teratai', h, 0, Math.round(Math.sin(game.time * 2 + h.x)), { mark: true, markZ: 24 });
-    for (const n of game.npcs) push(K && n.pose ? K.pose(n, game.time, this.talk === n) : game.npcSprite(n), n, this.npcTurn(n, a), 0, { npc: true, mark: game.misi.find('talk', n.id).length > 0 });
+    for (const n of game.npcs) if (!n.hide) push(K && n.pose ? K.pose(n, game.time, this.talk === n) : game.npcSprite(n), n, this.npcTurn(n, a), 0, { npc: true, mark: game.markOf('npc', n.id) });
+    this.marks = []; // prop misi Bab 1-2 dan salinan adegan (tiada perlanggaran); tanpa sprite = tanda sahaja
+    for (const e of [...game.props(), ...(this.scene?.props() || [])]) if (e.name) push(e.name, e, e.turn || 0, e.z || 0, { still: true, mark: !this.scene && e.mark, markZ: 18 }); else if (e.mark && !this.scene) this.marks.push(e);
     for (const e of game.enemies) if (!e.dead) push((game.bal.enemies[e.type].sprite || e.type) + (game.bal.enemies[e.type].still ? '' : game.bal.enemies[e.type].serang ? this.liarPose(e) : game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
     // bayang dodge/tikaman
     if (p.dash) for (const k of [3, 2, 1]) push('hero_walk0', { x: p.x - p.dash.dir[0] * k * 9, y: p.y - p.dash.dir[1] * k * 9 }, turnOf(p.face), 0, { alpha: 0.5 - k * 0.12, noShadow: true });
     for (const c of game.pickups) push(c.type, c, game.time * 3, 2 + Math.abs(Math.sin(game.time * 4 + c.x)) * 3 + Math.max(0, 0.35 - c.t) * 30);
     const spin = p.spinT > 0 ? (p.spinT / 0.34) * Math.PI * 4 : 0;
-    const pose = p.attackT > 0 || spin || p.dash?.hit ? 'hero_attack' : p.moving ? ['hero_walk0', 'hero_idle', 'hero_walk1', 'hero_idle'][step] : game.time % 2 > 1.1 ? 'hero_nafas' : 'hero_idle';
+    const pose = p.pose || p.attackT > 0 || spin || p.dash?.hit ? 'hero_attack' : p.moving ? ['hero_walk0', 'hero_idle', 'hero_walk1', 'hero_idle'][step] : game.time % 2 > 1.1 ? 'hero_nafas' : 'hero_idle';
     push(pose, p, turnOf(p.face) - spin, p.moving && step % 2 ? 1 : 0, { hero: true, hide: p.inv > 0 && Math.floor(game.time * 14) % 2 === 0 });
     return list.sort((q, r) => q.y - r.y);
   }
@@ -294,7 +298,8 @@ export class Renderer {
     g.fillStyle = '#1e182866'; for (const s of game.shots) { const [x, y] = this.project(s.x, s.y); g.fillRect(Math.round(x) - 2, Math.round(y), 5, 2); }
     for (const o of list) this.blit(o, game);
     this.lamps = this.map.siang ? list.filter((o) => o.o.type === 'pelita').map((o) => { const t = o.o.turn + cam.a; return { o, x: Math.round(o.x - Math.cos(t) * 7), y: Math.round(o.y - Math.sin(t) * 7 * SQUASH) - 14, dim: 0 }; }) : [];
-    for (const o of list) if (o.mark) { if (o.npc && this.map.siang) this.quest(o, game); else this.mark(o, game); }
+    for (const o of list) if (o.mark) this.markAt(o, game);
+    for (const e of this.marks) { const [x, y] = this.project(e.x, e.y); this.markAt({ x, y, mark: e.mark, markZ: 34 }, game); }
     const hero = list.find((o) => o.hero); // nampak samar bila terlindung
     if (hero && !hero.hide && !this.talk) { g.globalAlpha = 0.3; this.blit(hero, game); g.globalAlpha = 1; }
     for (const s of game.shots) for (const [k, col, z] of [[7, '#1e1828', 10], [5, '#9be04a', 9], [2, '#eaffb0', 9]]) { const [x, y] = this.project(s.x, s.y); g.fillStyle = col; g.fillRect(Math.round(x) - (k >> 1), Math.round(y) - z - (k >> 1), k, k); }
@@ -325,6 +330,12 @@ export class Renderer {
     if (o.white) g.filter = 'none';
     const X = Math.round(o.x);
     if (o.bar) { const Y = Math.round(o.y) - o.st.h - 9; g.fillStyle = '#1e1828'; g.fillRect(X - 9, Y, 18, 4); g.fillStyle = '#e8505b'; g.fillRect(X - 8, Y + 1, Math.ceil(16 * o.bar), 2); }
+  }
+
+  // 'tawaran' simpul gading, 'semat' penunjuk misi sampingan, selain itu tanda seru emas misi utama
+  markAt(o, game) {
+    if (o.mark === 'tawaran' || o.mark === 'semat') return ikon(this.g, o.mark, Math.round(o.x), Math.round(o.y) - (o.markZ || o.f.top + 12) + Math.round(Math.sin(game.time * 2) * 0.6));
+    if (o.npc && this.map.siang) this.quest(o, game); else this.mark(o, game);
   }
 
   // tanda misi dan barang: dilukis selepas semua objek supaya tak tertutup
