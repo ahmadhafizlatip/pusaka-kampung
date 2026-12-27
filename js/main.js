@@ -28,10 +28,13 @@ async function boot() {
   const insets = new Sisipan(), adegan = new Adegan({ game, view, ui, play });
   ui.onLine = (l) => { insets.set(l?.sisipan || null); adegan.line(l); if (l?.bunyi) [].concat(l.bunyi).forEach(play); }; // sisipan, fasa adegan dan bunyi ikut baris dialog
   $('langkauadegan').onclick = (e) => { e.stopPropagation(); e.currentTarget.blur(); adegan.finish(); };
-  // Bendang: rebana pincang di jelapang sehingga ikatan Penjaga Sekam putus
+  // lagu ikut kawasan (Sarang Buaya dan Kolam Belut ada lagu sendiri, lapis tempur ialah lapis bos); jelapang tegang sehingga ikatan Penjaga Sekam putus
   // Balai: serunai persembahan sehingga palang jatuh (acuan_lihat), kemudian pentas tanpa serunai; rentak titi semasa kait
-  const lagu = () => (game.mapId === 'paya' ? 'paya' : game.mapId === 'bendang' ? (game.pelantar(game.player) && !game.misi.done('sekam_jatuh') ? 'jelapang' : 'bendang')
-    : game.mapId === 'balai' ? (!game.misi.done('acuan_lihat') ? 'balai' : game.tempur ? 'kait' : 'pentas') : game.mapId === 'jeti' ? (game.kawasan === 'jeti' ? 'jeti' : 'gua') : 'kampung');
+  // Jeti Lama: gambus dayung; gua bergema; kolam tegang sehingga Belut Gergasi tumpas, kemudian lagu gua
+  const lagu = () => {
+    if (game.mapId === 'balai') return !game.misi.done('acuan_lihat') ? 'balai' : game.tempur ? 'kait' : 'pentas';
+    const k = game.kawasan; return k === 'jelapang' && game.misi.done('sekam_jatuh') ? 'bendang' : k === 'kolam' && game.misi.done('belut_jatuh') ? 'gua' : k;
+  };
   const persist = () => store.set(game.save());
 
   const raung = (type) => ({ buaya: 'buaya', penjaga_sekam: 'sekam', belut_gergasi: 'debur' })[type] || 'raung'; // bos mengamuk atau tumpas
@@ -43,7 +46,7 @@ async function boot() {
     if (ev === 'pickup') play(d.type === 'coin' ? 'syiling' : 'pickup');
     if (ev === 'hit') { view.text(d.e.x, d.e.y, `${d.dmg}${d.crit ? '!' : ''}`, d.crit ? '#ffd34d' : '#ffffff'); view.shake = Math.max(view.shake, d.crit ? 3 : 1.5); }
     if (ev === 'hurt') { view.text(p.x, p.y, `-${d.dmg}`, '#ff6b74', 32); view.shake = 4; }
-    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); if (b.boss) { play(raung(d.type)); combat(false); sting('menang'); } }
+    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); if (b.boss) { play(raung(d.type)); combat(0, true); sting('menang'); } }
     if (ev === 'charge') duck(0.25, 0.8); // senyap seketika sebelum terkam/hentak: amaran jelas
     if (ev === 'level') { view.text(p.x, p.y, 'NAIK TAHAP!', '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 20); ui.toast(d.mata ? `Mata latihan +${d.mata}. Tekan I, tab Stat` : 'Naik tahap'); persist(); }
     if (ev === 'heal') { view.text(p.x, p.y, 'HP penuh', '#8ff0a0', 32); persist(); }
@@ -73,7 +76,7 @@ async function boot() {
     if (ev === 'selam') { play('selam'); view.burst(d.x, d.y, '#609ca6', 8, 1); }
     if (ev === 'liarSerang' && d.type === 'beruang_liar') { play('hentak'); view.shake = 4; view.burst(d.x + d.face[0] * 20, d.y + d.face[1] * 20, '#857a72', 12, 2); }
     if (ev === 'bahan') { play('bahan'); view.burst(d.x, d.y, '#fff3d6', 8); ui.toast(`Dapat ${items[d.id].name}${d.n > 1 ? ` ×${d.n}` : ''} (Beg → Bahan)`); }
-    if (ev === 'petunjuk') { play('petunjuk'); ui.toast('Petunjuk baharu'); persist(); }
+    if (ev === 'petunjuk') { play('petunjuk'); sting('petunjuk'); ui.toast('Petunjuk baharu'); persist(); }
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
     if (ev === 'collect') { play('teratai'); view.burst(d.x, d.y, '#fae4b9', 14); ui.toast('Dapat teratai'); }
     if (ev === 'exitLocked') play('kunci');
@@ -109,7 +112,7 @@ async function boot() {
       if (d?.step.type === 'aktifkan') { if (!d.step.senyap) play('pintu'); view.burst(p.x + p.face[0] * 14, p.y + p.face[1] * 14, '#7bd9cb', 10, 2); }
       if (d?.done && (d.step.type === 'kill' || d.step.type === 'bertahan') && d.step.lines && !ui.dialog) { game.player.moving = false; ui.open({ name: '', lines: d.step.lines }); } // contoh sekam_jatuh: narasi selepas tumbang
       if (d?.done) {
-        play('quest');
+        if (d.finished) sting('misi'); else play('quest'); // misi selesai: detik muzik
         const msg = [d.clues?.length && clueToast(d.clues), d.reward?.item && `Dapat ${items[d.reward.item].name}`, d.reward?.gold && `+${d.reward.gold} syiling`];
         const next = game.misi.main?.misi; // tamat Bab 2: tajuk bab seterusnya; bab terakhir yang dipasang: penamat sementara
         msg.push(d.step.id === 'tamat' ? (next ? next.bab : ui.endText()) : d.finished?.jenis === 'utama' && !next ? ui.endText() : d.finished ? `Misi selesai: ${d.finished.tajuk}` : !msg.some(Boolean) && 'Quest dikemas kini');
@@ -122,7 +125,7 @@ async function boot() {
     if (ev === 'salin') { play('quest'); ui.toast('Salinan bukti disimpan'); persist(); }
     if (ev === 'lingkar') play('beras');
     if (ev === 'denyut') { play('denyut'); view.shake = 6; view.ring(d.e.x, d.e.y, 120, '#ffe481', 0.45); view.burst(d.e.x, d.e.y, '#ebaf2c', 24, 3); if (!d.kena) view.text(p.x, p.y, 'Terlindung', '#fff3d6', 32); view.text(d.e.x, d.e.y, 'Lemah!', '#ffd34d', 40); }
-    if (ev === 'die') { play('pengsan'); ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
+    if (ev === 'die') { play('pengsan'); sting('pengsan'); ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
   }
   function scene() { // tukar peta: kamera terus ke hero, skrin pudar masuk
     view.setMap(game.map); view.cam.x = game.player.x; view.cam.y = game.player.y;
@@ -163,8 +166,8 @@ async function boot() {
       if (!locked && input.hit('KeyR')) target += Math.PI / 4;
       if (input.hit('KeyM') && !ui.dialog && !ui.panel && !adegan.on) peta.open();
       if (talking !== !!ui.dialog) { talking = !!ui.dialog; duck(talking ? (adegan.on ? 0.3 : 0.55) : 1); } // dialog mudah dibaca; adegan lebih senyap
-      combat(!!game.bossNear);
-      if ((musikT -= dt) <= 0) { musikT = 0.5; song(lagu()); } // tukar lagu bila masuk atau keluar jelapang
+      combat(game.bossNear ? 2 : game.fighting ? 1 : 0); // lapis tempur: musuh memburu, lebih penuh bila bos
+      if ((musikT -= dt) <= 0) { musikT = 0.5; song(lagu()); } // tukar lagu bila masuk atau keluar jelapang dan sarang
       if (adegan.on && input.hit('Escape')) adegan.finish(); // Langkau
       else if (ui.choosing) { // menu Urusan
         if (input.hit('KeyS', 'ArrowDown', 'KeyD', 'ArrowRight')) ui.choiceMove(1);
@@ -242,7 +245,7 @@ async function boot() {
     target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; // permainan baharu bermula serong
     view.talk = null; scene(); $('title').hidden = true; document.activeElement?.blur();
     if (!saved) { // main baharu: pembukaan dahulu, kamera sudah pada sudut serong Simpang Perigi
-      view.cam.a = target; intro = new Intro(stacks, play); $('intro').hidden = false; $('sari').dataset.i = ''; song('tema'); drawIntro(); return;
+      view.cam.a = target; intro = new Intro(stacks, play); $('intro').hidden = false; $('sari').dataset.i = ''; song('pembukaan'); drawIntro(); return;
     }
     song(lagu()); enterPlay();
     if (game.ringkasan?.length) ui.toasts(['Jurnal dikemas kini', clueToast(game.ringkasan)]); // simpanan lama: ringkasan bukti tanpa ulang adegan

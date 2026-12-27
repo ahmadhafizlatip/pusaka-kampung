@@ -39,6 +39,11 @@
   Kekuatan relatif sama seperti dalam game (langkah kaki memang perlahan). Tanda ✓ atau ✗ bagi setiap bunyi; keputusan disimpan dalam browser ini
   dan boleh disalin di bawah.</p>
   <div id="senarai"></div>
+  <h2 id="tajukmuzik">Muzik</h2>
+  <p class="nota"><b>Lama</b> ialah muzik prosedur sekarang (kekal sebagai sandaran). <b>Baru</b> ialah gelung gubahan daripada sampel
+  gamelan, rebana, gendang, gambus, seruling dan serunai sebenar (tools/muzik.py). <b>Tempur</b> memudar masuk lapis tempur atau bos di atas
+  lagu yang sedang dimainkan, seperti dalam game bila musuh memburu. Biar gelung berulang untuk dengar sambungannya.</p>
+  <div id="muzik"></div>
   <h2>Keputusan</h2>
   <button id="salin">Salin keputusan</button>
   <textarea id="hasil" readonly></textarea>
@@ -46,6 +51,7 @@
 <script type="module">
 const SENARAI = /*SENARAI*/[];
 const BASE = '../assets/audio/', LAMA = null; // salinan semakan: BASE 'assets/audio/', LAMA 'lama/' (rakaman bunyi lama)
+const LAGU_JS = '../js/lagu.js'; // salinan semakan: 'lagu.js'
 const ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
 const $ = (s) => document.querySelector(s), induk = () => $('#induk').value / 100;
 const main = new Set(); let ctx = null, gelung = null, lamaMod = null;
@@ -55,7 +61,8 @@ function bunyi(url, vol = 1, rate = 1, loop = false) {
   const a = new Audio(url); a.volume = Math.min(1, vol * induk()); a.preservesPitch = false; a.playbackRate = rate; a.loop = loop;
   a.play().catch(() => {}); main.add(a); a.onended = () => main.delete(a); return a;
 }
-function hentiSemua() { main.forEach((a) => a.pause()); main.clear(); gelung?.(); gelung = null; }
+function hentiSemua() { main.forEach((a) => a.pause()); main.clear(); gelung?.(); gelung = null; muzikHenti?.(); muzikHenti = null; }
+let muzikHenti = null, tempurOn = false, tempurSet = null;
 async function mainLama(b) {
   if (LAMA) { if (b.lama) { if (b.dir === 'suasana') { hentiSemua(); const a = bunyi(`${LAMA}${b.id}.${ext}`, 1, 1, true); gelung = () => a.pause(); } else bunyi(`${LAMA}${b.id}.${ext}`); } return; }
   ctx ??= new AudioContext(); await ctx.resume();
@@ -70,9 +77,57 @@ function mainBaru(b, i, rawak) {
   bunyi(url, (b.v ?? 1) * g, rate);
 }
 function kemas() {
-  const t = SENARAI.map((b) => `${undi[b.id] === 'ok' ? '✓' : undi[b.id] === 'tidak' ? '✗' : '·'} ${b.id}`);
+  const t = [...SENARAI.map((b) => b.id), ...MUZIK.map((m) => m.id)].map((id) => `${undi[id] === 'ok' ? '✓' : undi[id] === 'tidak' ? '✗' : '·'} ${id}`);
   $('#hasil').value = t.join('\n'); localStorage.setItem('semakan-bunyi', JSON.stringify(undi));
-  const n = Object.values(undi).filter(Boolean).length; $('#kira').textContent = `${n}/${SENARAI.length} disemak`;
+  const n = Object.values(undi).filter(Boolean).length; $('#kira').textContent = `${n}/${SENARAI.length + MUZIK.length} disemak`;
+}
+// ---- muzik ----
+const { LAGU_FAIL, STING } = await import(LAGU_JS);
+const MUZIK = [...Object.entries(LAGU_FAIL).map(([n, d]) => ({ id: `muzik:${n}`, n, d })), ...Object.entries(STING).map(([n, d]) => ({ id: `sting:${n}`, n, d, sting: true }))];
+const dekod = new Map();
+async function bufLapis(rel) {
+  if (!dekod.has(rel)) dekod.set(rel, fetch(`${BASE}muzik/${rel}.${ext}`).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)));
+  return dekod.get(rel);
+}
+async function muzikBaru(m, tempur) {
+  hentiSemua(); ctx ??= new AudioContext(); await ctx.resume();
+  const out = ctx.createGain(); out.gain.value = induk() * 0.6; out.connect(ctx.destination);
+  if (m.sting) { const s = ctx.createBufferSource(); s.buffer = await bufLapis(`sting_${m.n}`); s.connect(out); s.start(); muzikHenti = () => s.stop(); return; }
+  let n = m.n; while (LAGU_FAIL[n].kelak) n = LAGU_FAIL[n].ganti;
+  const d = LAGU_FAIL[n], bufs = await Promise.all(d.lapis.map((l) => bufLapis(`${n}_${l}`))), t = ctx.currentTime + 0.05, gains = [];
+  const src = bufs.map((b, i) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = d.gelung; g.gain.value = i === 0 ? 1 : tempur ? 1 : 0; s.connect(g).connect(out); s.start(t); gains.push(g); return s; });
+  tempurOn = tempur;
+  tempurSet = (on) => { tempurOn = on; const k = ctx.currentTime; gains.forEach((g, i) => { g.gain.cancelScheduledValues(k); g.gain.setValueAtTime(g.gain.value, k); g.gain.linearRampToValueAtTime(i === 0 ? (on ? 0.75 : 1) : on ? 1 : 0, k + (on ? 0.6 : 2.5)); }); };
+  muzikHenti = () => { src.forEach((s) => s.stop()); tempurSet = null; };
+}
+async function muzikLama(m, tempur) {
+  hentiSemua(); ctx ??= new AudioContext(); await ctx.resume();
+  let n = m.n; while (!m.sting && LAGU_FAIL[n].kelak) n = LAGU_FAIL[n].ganti;
+  const nama = m.sting ? m.n : LAGU_FAIL[n].sandaran;
+  if (LAMA) { const a = bunyi(`${LAMA}${m.sting ? 'sting_' : 'muzik_'}${nama}${tempur ? '_tempur' : ''}.${ext}`, 1, 1, !m.sting); muzikHenti = () => a.pause(); return; }
+  const out = ctx.createGain(); out.gain.value = induk() * 0.6; out.connect(ctx.destination);
+  const M = await import('../js/muzik.js'), mz = new M.Muzik(ctx, out, { suasana: true });
+  if (m.sting) { mz.sting(nama); muzikHenti = () => out.disconnect(); return; }
+  mz.play(nama, 0.1); mz.combat(tempur); const iv = setInterval(() => mz.schedule(), 50);
+  tempurSet = (on) => { tempurOn = on; mz.combat(on); };
+  muzikHenti = () => { clearInterval(iv); out.disconnect(); tempurSet = null; };
+}
+for (const m of MUZIK) {
+  const r = document.createElement('div'); r.className = `baris ${undi[m.id] || ''}`;
+  const lapis = !m.sting && !m.d.kelak && m.d.lapis?.includes('b');
+  const apa = m.d.kelak ? `${m.d.apa}: belum digubah, game memainkan <code>${m.d.ganti}</code>` : `${m.d.apa} (${m.d.saat} s${m.d.gelung === false ? ', sekali' : m.sting ? '' : ', gelung'})`;
+  r.innerHTML = `<code>${m.sting ? 'sting ' : ''}${m.n}</code><span class="apa">${apa}</span>
+    <span class="var"><button class="lama">Lama</button>${lapis ? '<button class="lamat">Lama + tempur</button>' : ''}</span>
+    <span class="var"><button class="main">Baru</button>${lapis ? '<button class="tempur">Tempur</button>' : ''}<button class="stop">Henti</button></span>
+    <span class="undi"><button class="y" title="Lulus">✓</button><button class="n" title="Tukar">✗</button></span>`;
+  r.querySelector('.lama').onclick = () => muzikLama(m, false);
+  r.querySelector('.lamat')?.addEventListener('click', () => muzikLama(m, true));
+  r.querySelector('.main').onclick = () => muzikBaru(m, false);
+  r.querySelector('.tempur')?.addEventListener('click', () => (tempurSet ? tempurSet(!tempurOn) : muzikBaru(m, true)));
+  r.querySelector('.stop').onclick = hentiSemua;
+  const set = (v) => { undi[m.id] = undi[m.id] === v ? undefined : v; r.className = `baris ${undi[m.id] || ''}`; kemas(); };
+  r.querySelector('.y').onclick = () => set('ok'); r.querySelector('.n').onclick = () => set('tidak');
+  $('#muzik').append(r);
 }
 let kump = null;
 for (const b of SENARAI) {

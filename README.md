@@ -52,7 +52,8 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Peta | `data/map.json`, `data/map_paya.json`, `data/map_bendang.json` (dijana oleh `tools/make_map.py`, `tools/make_map_paya.py`, `tools/make_map_bendang.py`) |
 | Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy) |
 | Peraturan game | `js/game.js` |
-| Muzik (gambus, bonang, rebana, serunai, gong; disintesis WebAudio) | `js/muzik.js` (lagu dalam `LAGU`, lapisan tempur `TEMPUR`), bus bunyi dan tetapan dalam `js/audio.js` |
+| Muzik (gamelan, rebana, gendang, gambus, seruling, serunai daripada sampel CC0; gelung berlapis) | `tools/muzik.py` (gubahan setiap lagu, menjana `assets/audio/muzik/`, `js/lagu.js`, bahagian Muzik `assets/audio/CREDITS.md`), main dalam `js/audio.js` (`song`, `combat`, `sting`) |
+| Muzik prosedur lama (sandaran bila fail muzik gagal dimuat) | `js/muzik.js` (lagu dalam `LAGU`, lapisan tempur `TEMPUR`) |
 | Kesan bunyi dan suasana kawasan (rakaman CC0: Kenney.nl, Freesound CC0) | `tools/bunyi.py` (sumber, potongan, olahan; menjana `assets/audio/`, `js/bunyi.js`, `assets/audio/CREDITS.md`, `tools/dengar.html`), main dan sandaran prosedur dalam `js/audio.js`, peristiwa ke bunyi dalam `js/main.js` `on()` |
 | Semak bunyi lama lawan baharu dengan telinga | `tools/dengar.html` (buka melalui `python tools/serve.py`) |
 | Ujian bunyi (fail dimuat, nama bunyi, varian, langkah, suasana, sandaran, tetapan) | `tools/test_bunyi.js` |
@@ -120,6 +121,17 @@ pembukaan. Naik tahap ialah frasa demung gamelan yang naik; calon lain (`assets/
 
 **Sandaran.** Fail yang gagal dimuat (atau belum siap dimuat) memainkan bunyi prosedur lama (`prosedur()` dalam
 `js/audio.js`); suasana paya dan sarang kembali kepada suasana prosedur `SUASANA.paya` (`js/muzik.js`).
+
+**Muzik.** Lagu dalam `assets/audio/muzik/` digubah oleh `tools/muzik.py` daripada sampel alat **CC0** (demung, saron
+dan gong gamelan Freesound, rebana, darbuka, gong, kentung, gambang, rekorder dan dengung bilah daripada VCSL, obo VSCO 2 CE
+untuk serunai, petikan oud untuk gambus; bonang disintesis). Sumber ada dalam folder yang sama dengan `tools/bunyi.py`
+(`fs/`, `vcsl/`, `vsco/`), kemudian `python tools/muzik.py <folder> [lagu ...]`. Setiap lagu kawasan ialah gelung tanpa
+jahitan dengan dua lapis yang sama panjang dan dimainkan serentak: `a` jelajah dan `b` tempur. Lapis tempur naik bila musuh
+memburu (`game.fighting`) dan penuh bila bos (`game.bossNear`), turun selepas 3.5 s tenang. Lagu: `tema` (tajuk),
+`pembukaan` (20 s ikut babak `js/intro.js`), `kampung`, `paya`, `sarang` (lapis bos Buaya Putih), `bendang`, `jelapang`
+(lapis bos Penjaga Sekam); detik `menang`, `misi` (misi selesai), `petunjuk`, `pengsan`. Slot Bab 4-6 (`balai`, `jeti`,
+`gua`, `perigi`, `akhir`, `dedah`, `kredit`, `kampung_malam`) sudah ada dalam `js/lagu.js` dengan `ganti` (lagu yang
+dimainkan sehingga digubah). Fail gagal dimuat: lagu prosedur `js/muzik.js` dimainkan (`sandaran`).
 
 **Tetapan.** Muzik, Kesan bunyi dan Suasana berasingan (Tetapan, kekunci O), disimpan dalam `localStorage`
 `pusaka-tetapan`; butang Bunyi dalam Tetapan senyap semua (M kini membuka peta).

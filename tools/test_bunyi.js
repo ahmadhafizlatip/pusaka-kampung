@@ -77,6 +77,34 @@ export async function run() {
   ok(document.getElementById('vsuasana'), 'tiada slider Suasana dalam Tetapan');
   A.setVolume('suasana', v0.suasana); A.setVolume('sfx', v0.sfx);
 
+  // 7. muzik: setiap lagu fail dinyahkod dan sama panjang, lagu ikut kawasan, lapis tempur, sandaran prosedur, sting, slot Bab 4-6
+  const { LAGU_FAIL, STING } = await import('/js/lagu.js'), until = async (f, ms = 5000) => { for (let i = 0; i < ms / 50 && !f(); i++) await wait(50); return f(); };
+  const lagu = Object.keys(LAGU_FAIL).filter((n) => !LAGU_FAIL[n].kelak);
+  for (const n of lagu) {
+    const b = await A.muatSemulaLagu(n), d = LAGU_FAIL[n];
+    ok(b?.length === d.lapis.length, `lagu ${n}: ${b?.length} lapis dinyahkod`);
+    if (b) ok(b.every((x) => Math.abs(x.duration - d.saat) < 0.08 && x.numberOfChannels === 2), `lagu ${n}: tempoh ${b.map((x) => x.duration.toFixed(2))} bukan ${d.saat}`);
+  }
+  for (const [n, d] of Object.entries(LAGU_FAIL)) if (d.kelak) ok(LAGU_FAIL[d.ganti] && !LAGU_FAIL[d.ganti].kelak && LAGU_FAIL[d.ganti].gelung, `slot ${n}: ganti ${d.ganti} bukan gelung siap`);
+  const dengar = async (map, x, y, n) => { await kaw(map, x, y); return until(() => R.audio().song === n && R.audio().sumberLagu === 'fail'); };
+  ok(await dengar('kampung', 224, 536, 'kampung'), `lagu kampung: ${JSON.stringify([R.audio().song, R.audio().sumberLagu])}`);
+  ok(await dengar('paya', 384, 80, 'paya'), `lagu paya: ${R.audio().song}`);
+  ok(await dengar('paya', 384, 600, 'sarang'), `lagu sarang: ${R.audio().song}`);
+  ok(await dengar('bendang', 392, 680, 'bendang'), `lagu bendang: ${R.audio().song}`);
+  ok(await dengar('bendang', 384, 200, 'jelapang'), `lagu jelapang: ${R.audio().song}`);
+  ok(await dengar('kampung', 240, 696, 'kampung'), `lagu pulang: ${R.audio().song}`);
+  A.combat(1); ok(R.audio().tempur === 1, 'lapis tempur tidak naik');
+  A.combat(0); ok(R.audio().tempur === 1, 'lapis tempur turun serta-merta (patut tunggu tenang)');
+  A.combat(2); ok(R.audio().tempur === 2, 'lapis bos tidak naik');
+  A.combat(0, true); ok(R.audio().tempur === 0, 'lapis tempur tidak turun bila dipaksa');
+  ok(R.audio().stingSiap === Object.keys(STING).length, `sting dimuat ${R.audio().stingSiap}/${Object.keys(STING).length}`);
+  A.sting('misi');
+  A.lupakanLagu('kampung'); await kaw('paya', 384, 80); await until(() => R.audio().song === 'paya');
+  await kaw('kampung', 240, 696); ok(await until(() => R.audio().song === 'kampung' && R.audio().sumberLagu === 'prosedur'), `lagu kampung tanpa fail: ${R.audio().sumberLagu}`);
+  await A.muatSemulaLagu('kampung'); await kaw('paya', 384, 80); await until(() => R.audio().song === 'paya');
+  ok(await dengar('kampung', 240, 696, 'kampung'), 'lagu kampung tidak kembali ke fail');
+  ok(document.getElementById('vmuzik'), 'tiada slider Muzik dalam Tetapan');
+
   st = R.audio();
-  return out.length ? out.join('\n') : `ok: ${Object.keys(BANK).length} bunyi dimuat, ${names.size} nama dipanggil game semua ada fail, varian/nada, ${Object.keys(T).length} jubin + ${n0} langkah berjalan, suasana kampung/paya/sarang/bendang/jelapang/jeti, sandaran prosedur, 3 tetapan disimpan`;
+  return out.length ? out.join('\n') : `ok: ${Object.keys(BANK).length} bunyi dimuat, ${names.size} nama dipanggil game semua ada fail, varian/nada, ${Object.keys(T).length} jubin + ${n0} langkah berjalan, suasana kampung/paya/sarang/bendang/jelapang/jeti, sandaran prosedur, 3 tetapan disimpan, ${lagu.length} lagu fail + lapis tempur + sting + sandaran muzik`;
 }

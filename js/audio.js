@@ -1,8 +1,9 @@
-// Bunyi: kesan bunyi dan suasana daripada fail rakaman CC0 (assets/audio, senarai dalam js/bunyi.js dan
-// assets/audio/CREDITS.md). Muzik kekal disintesis (js/muzik.js). Kalau fail gagal dimuat atau belum siap,
-// bunyi prosedur lama dimainkan sebagai sandaran. Satu konteks: induk (senyap) -> muzik + kesan bunyi + suasana.
+// Bunyi: kesan bunyi, suasana dan muzik daripada fail CC0 (assets/audio, senarai dalam js/bunyi.js, js/lagu.js dan
+// assets/audio/CREDITS.md). Kalau fail gagal dimuat atau belum siap, bunyi dan muzik prosedur lama (js/muzik.js)
+// dimainkan sebagai sandaran. Satu konteks: induk (senyap) -> muzik + kesan bunyi + suasana.
 import { Muzik, SUASANA } from './muzik.js';
 import { BANK } from './bunyi.js';
+import { LAGU_FAIL, STING } from './lagu.js';
 
 const SET = 'pusaka-tetapan', DIR = new URL('../assets/audio/', import.meta.url).href;
 let ctx = null, master, sfxBus, musicBus, ambBus, music = null, want = null, duckT = 0, duckLevel = 1, ambDuck = 1;
@@ -141,8 +142,8 @@ export function unlock() {
     setInterval(() => { music.schedule(); if (duckT && ctx.currentTime > duckT) { duckT = 0; duckLevel = 1; apply(); } }, 50);
     document.addEventListener('visibilitychange', () => (document.hidden ? ctx.suspend() : ctx.resume()));
     apply();
-    if (want) music.play(want);
-    muatSemua();
+    muatSemua(); muatLagu();
+    if (want) mainLagu(want);
     if (amb.want) suasana(amb.want.slice(4), true);
   }
   ctx.resume();
@@ -152,10 +153,87 @@ export const toggleMute = () => { muted = !muted; localStorage.setItem('rpg-mute
 export const volume = () => ({ ...vol });
 export function setVolume(k, v) { vol[k] = Math.max(0, Math.min(1, v)); try { localStorage.setItem(SET, JSON.stringify(vol)); } catch { /* storan disekat */ } apply(); }
 
+// ---- muzik: fail gelung berlapis (a jelajah, b tempur) daripada tools/muzik.py; sandaran lagu prosedur js/muzik.js ----
+// Fail mampat dimuat turun semua sekali; nyahkod ikut keperluan (lagu semasa + 2 terakhir sahaja disimpan, jimat memori).
+const LDIR = `${DIR}muzik/`, mentah = new Map(), nyah = new Map(), lguna = [], lgagal = new Set(), stingBuf = {};
+const lg = { now: null, tunggu: null, level: 0, sejak: 0 }; // now: { nama, g, lapis: [gain], src: [], sumber }
+const sebenar = (n) => { for (let i = 0; i < 5 && LAGU_FAIL[n]?.kelak; i++) n = LAGU_FAIL[n].ganti; return n; }; // slot Bab 4-6
+function ambil(rel) {
+  if (!mentah.has(rel)) mentah.set(rel, (async () => {
+    for (const ext of fmt()) { try { const r = await fetch(`${LDIR}${rel}.${ext}`); if (r.ok) return await r.arrayBuffer(); } catch { /* format lain */ } }
+    return null;
+  })());
+  return mentah.get(rel);
+}
+const kod = async (rel) => { const a = await ambil(rel); try { return a ? await ctx.decodeAudioData(a.slice(0)) : null; } catch { return null; } };
+function nyahkod(n) {
+  if (!nyah.has(n)) nyah.set(n, Promise.all(LAGU_FAIL[n].lapis.map((l) => kod(`${n}_${l}`))).then((b) => {
+    if (b.some((x) => !x)) { lgagal.add(n); nyah.delete(n); return null; }
+    return b;
+  }));
+  lguna.splice(lguna.indexOf(n) >>> 0, lguna.includes(n) ? 1 : 0); lguna.push(n);
+  while (lguna.length > 3) { const o = lguna.shift(); if (o !== lg.now?.nama) nyah.delete(o); }
+  return nyah.get(n);
+}
+function muatLagu() {
+  for (const [n, d] of Object.entries(LAGU_FAIL)) if (!d.kelak) d.lapis.forEach((l) => ambil(`${n}_${l}`));
+  nyahkod('pembukaan'); // pembukaan mesti bermula tepat pada masanya
+  for (const n of Object.keys(STING)) kod(`sting_${n}`).then((b) => { if (b) stingBuf[n] = b; });
+}
+const aras = (lv) => [lv >= 2 ? 0.75 : 1, lv >= 2 ? 1 : lv === 1 ? 0.85 : 0.0001]; // [jelajah, tempur]
+function henti(o, fade) {
+  const t = ctx.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + fade);
+  o.src.forEach((s) => s.stop(t + fade + 0.05));
+}
+function mulaFail(n, bufs, fade) {
+  if (lg.now?.nama === n && lg.now.sumber === 'fail') return;
+  const t = ctx.currentTime + 0.03, d = LAGU_FAIL[n];
+  if (lg.now?.sumber === 'fail') henti(lg.now, fade); else music.play(null, fade); // pudar keluar lagu prosedur
+  const g = ctx.createGain(); g.connect(musicBus);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (lg.now ? fade : 0.05)); // lagu pertama (pembukaan) terus pada masanya
+  const lv = aras(lg.level), lapis = [], src = [];
+  bufs.forEach((b, i) => {
+    const s = ctx.createBufferSource(), lgn = ctx.createGain(); s.buffer = b; s.loop = d.gelung; if (d.gelung) { s.loopStart = 0; s.loopEnd = Math.min(d.saat, b.duration); }
+    lgn.gain.value = lv[i]; s.connect(lgn).connect(g); s.start(t); lapis.push(lgn); src.push(s);
+  });
+  lg.now = { nama: n, g, lapis, src, sumber: 'fail' };
+}
+function mainProsedur(n) {
+  if (lg.now?.sumber === 'fail') henti(lg.now, 1.4);
+  lg.now = { nama: n, sumber: 'prosedur' }; music.play(LAGU_FAIL[n]?.sandaran || n);
+}
+function mainLagu(name) {
+  const n = sebenar(name), d = LAGU_FAIL[n];
+  if (lg.now?.nama === n) { lg.tunggu = null; return; }
+  const tk = (lg.tunggu = {});
+  if (!d || lgagal.has(n)) return mainProsedur(n);
+  const fade = d.gelung ? 2.2 : 0.05;
+  nyahkod(n).then((b) => { if (lg.tunggu !== tk) return; lg.tunggu = null; if (b) mulaFail(n, b, fade); else mainProsedur(n); });
+  setTimeout(() => { if (lg.tunggu === tk && !lg.now) mainProsedur(n); }, 2500); // muat terlalu lama: prosedur dahulu, fail menyusul
+}
 // tukar lagu (pudar silang). Kalau audio belum dibuka, lagu diingat dan dimainkan selepas interaksi pertama.
-export function song(name) { want = name; music?.play(name); }
-export const combat = (on) => music?.combat(on);
-export const sting = (name) => music?.sting(name);
+export function song(name) { if (want === name) return; want = name; if (ctx) mainLagu(name); }
+// tempur: 0 jelajah, 1 musuh biasa memburu, 2 bos. Naik serta-merta; turun selepas 3.5 s tenang (tidak berkelip). segera: terus.
+export function combat(level, segera = false) {
+  if (!ctx) return;
+  level = +level; const t = ctx.currentTime;
+  if (level >= lg.level) lg.sejak = t;
+  if (level === lg.level || (level < lg.level && !segera && t - lg.sejak < 3.5)) return;
+  lg.level = level; music.combat(level > 0);
+  const o = lg.now; if (o?.sumber !== 'fail') return;
+  aras(level).forEach((v, i) => { const p = o.lapis[i]?.gain; if (!p) return; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + (v > p.value ? 0.6 : 2.5)); });
+}
+// detik pendek (menang, misi, petunjuk, pengsan) di atas lagu yang direndahkan seketika
+export function sting(name) {
+  if (!ctx) return;
+  const b = stingBuf[name], o = lg.now;
+  if (!b) return music.sting(name);
+  const t = ctx.currentTime, s = ctx.createBufferSource(); s.buffer = b; s.connect(musicBus); s.start(t);
+  if (o?.sumber === 'fail') { const p = o.g.gain, end = t + Math.max(1, b.duration - 1.2); p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0.3, t + 0.25); p.setValueAtTime(0.3, end); p.linearRampToValueAtTime(1, end + 1.5); }
+}
+// untuk ujian tempatan: fail lagu gagal dimuat -> prosedur
+export const lupakanLagu = (n) => { lgagal.add(n); nyah.delete(n); };
+export const muatSemulaLagu = (n) => { lgagal.delete(n); return nyahkod(n); };
 // rendahkan muzik sekejap (amaran tempur, dialog); tahan saat < 0 = sehingga dipanggil semula dengan aras 1
 export function duck(level, secs = -1) { if (!ctx) return; duckLevel = level; duckT = level >= 1 ? 0 : secs < 0 ? Infinity : ctx.currentTime + secs; apply(); }
 // suasana lebih perlahan semasa adegan berskrip
@@ -207,5 +285,6 @@ export function suasana(name, force = false) {
 // untuk ujian tempatan: lupakan() meniru fail gagal dimuat, muatSemula() memuatnya kembali
 export const lupakan = (name) => { delete bufs[name]; gagal.add(name); };
 export const muatSemula = (name) => { gagal.delete(name); return load(ctx, name); };
-export const state = () => ({ ctx: ctx?.state || null, song: music?.now?.name || null, want, fight: !!music?.fight, muted, ...vol,
+export const state = () => ({ ctx: ctx?.state || null, song: lg.now?.nama || null, sumberLagu: lg.now?.sumber || null, tempur: lg.level, want, fight: lg.level > 0, muted, ...vol,
+  stingSiap: Object.keys(stingBuf).length,
   suasana: amb.now?.key?.slice(4) || null, dimuat: Object.keys(bufs).length, gagal: [...gagal], siap: muatan === Object.keys(BANK).length, akhir: [...akhir] });
