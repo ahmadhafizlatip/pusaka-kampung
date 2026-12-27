@@ -2,7 +2,9 @@
 
 RPG pixel art dalam browser. Tiada build, tiada library: HTML, CSS dan JavaScript biasa.
 
-Main secara tempatan: `python -m http.server 8123`, kemudian buka http://localhost:8123
+Main secara tempatan: `python tools/serve.py 8123`, kemudian buka http://localhost:8123
+(pelayan ini tanpa cache, jadi muat semula biasa sentiasa dapat kod terkini; `python -m http.server` boleh
+buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 (jangan dwiklik `index.html`; browser akan sekat fail data).
 
 | Nak ubah | Fail |
