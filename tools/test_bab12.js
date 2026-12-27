@@ -89,8 +89,9 @@ export function run() {
   // 4. menu Urusan: tiada langkah sampingan maju tanpa dipilih
   prep({ done: ['mula'], x: 163, y: 494 });
   stand(npc('makkiah')); press('KeyE');
+  for (let i = 0; i < 3 && ui.dialog && !ui.choosing; i++) press('KeyE'); // sebutan gerai Mak Kiah (sekali) sebelum menu
   ok(ui.choosing && ui.dialog.choice.map((c) => c.label).join() === 'Timba yang tenggelam,Rawatan,Kembali', `menu Mak Kiah ${ui.dialog?.choice?.map((c) => c.label)}`);
-  ok(ui.line.text === S.sembang.makkiah.lendir, 'baris Mak Kiah ikut langkah');
+  ok(ui.dialog.lines[0] === S.sembang.makkiah.lendir, 'baris Mak Kiah ikut langkah');
   g.player.hp = 3; through('Rawatan'); ok(g.player.hp === g.maxHp && !m.done('timba_mula'), 'Rawatan tanpa maju');
   press('KeyE'); through('Kembali'); ok(!m.done('timba_mula') && !ui.dialog, 'Kembali tanpa maju');
   press('KeyE'); press('KeyS'); g.player.hp = 3; press('KeyE'); ok(!ui.dialog && g.player.hp === g.maxHp && !m.done('timba_mula'), 'papan kekunci: S kemudian E pilih Rawatan');
