@@ -647,3 +647,107 @@ def sampan(Vol):
     for y in (16, 34):  # dua bangku
         v.box(3, 18, y, y + 2, 4, 5, KAYU)
     v.save("sampan", tona=2)
+
+
+# ---- Fasa 5: bakau, kolam teratai dan titian ----
+
+def kubah(v, cx, cy, rx, ry, hh, col, t=2, z0=0):
+    """Kubah bertingkat tebal (atas rata) dengan tapak bujur."""
+    mid, rz = hh * .3, hh * .7
+    v.put((((v.x - cx) / (rx * .86)) ** 2 + ((v.y - cy) / (ry * .86)) ** 2 <= 1) & (v.z == z0), col)
+    for a in range(1, hh, t):
+        u = max(0, (a + t / 2 - mid) / rz)
+        k = np.sqrt(max(0, 1 - u * u))
+        if k > .2:
+            v.put((((v.x - cx) / (rx * k)) ** 2 + ((v.y - cy) / (ry * k)) ** 2 <= 1) & (v.z >= z0 + a) & (v.z <= z0 + min(hh - 1, a + t - 1)), col)
+
+
+def bakau(Vol):
+    # bakau: akar jangkang ramping; bakau tua: akar lebar bersilang. Daun gelap, hujung terang sedikit.
+    for name, n, reach, tebal, lobes, tips, seed in (
+            ("bakau", 6, 13, 1.1, ((0, 0, 30, 13, 4.5), (-7, 5, 34, 8.5, 4), (7, -4, 35, 8.5, 4)), ((-6, 6, 38), (6, -3, 39)), 2),
+            ("bakau_tua", 10, 18.5, 1.5, ((0, 0, 30, 16, 5), (-8, 6, 35, 10, 4.5), (8, -5, 36, 10, 4.5), (2, 1, 39, 8, 4)), ((-7, 7, 39),), 3)):
+        v = Vol(42, 42, 44)
+        c = 20.5
+        for k in range(n):  # akar melengkung dari batang ke air, celah air kekal terbuka
+            t = k * 2 * np.pi / n + seed + (k % 2) * .25
+            far = reach * (1 if k % 2 == 0 else .78)
+            for u in np.linspace(0, 1, 40):
+                r, z = 2.5 + far * u, 15 * (1 - u * u) + (k % 3)
+                sx = c + np.cos(t + (u * .5 if name == "bakau_tua" else 0)) * r
+                sy = c + np.sin(t + (u * .5 if name == "bakau_tua" else 0)) * r
+                v.put((np.hypot(v.x - sx, v.y - sy) <= tebal) & (abs(v.z - z) <= 1), KAYU)
+        v.cyl(c, c, 2.6 if name == "bakau" else 3.2, 12, 28, KAYU)
+        v.put((np.hypot(v.x - c, v.y - c) <= 3.3) & (v.z % 5 == 0) & (v.z >= 13) & (v.z <= 27), KAYU_D)
+        for dx, dy, cz, R, rz in lobes:
+            lobus(v, c + dx, c + dy, cz, R, rz, SEMAK)
+        for dx, dy, z in tips:  # hujung pucuk muda, kecil
+            lobus(v, c + dx, c + dy, z + 1, 3.2, 1.5, DAUN)
+        v.save(name, tona=2)
+
+
+def mensiang(Vol):
+    # tiga rumpun bilah bertangga; celah di antara rumpun supaya air kelihatan
+    v = Vol(18, 18, 20)
+    for cx, cy, top in ((5, 6, 16), (12, 5, 13), (9, 12, 18)):
+        for i, (dx, dy) in enumerate(((0, 0), (1, 1), (-1, 1), (1, -1), (0, 2))):
+            h = top - i * 2
+            v.box(cx + dx, cx + dx, cy + dy, cy + dy, 0, h, SEMAK if i % 2 else DAUN)
+        v.box(cx, cx + 1, cy, cy, top + 1, top + 3, KAYU)  # kepala buah
+    v.save("mensiang", tona=2)
+
+
+def teratai(Vol):
+    # daun gelap bertakuk, kelopak krim padat, putik emas kecil
+    v = Vol(20, 20, 11)
+    c = 9.5
+    ang = np.arctan2(v.y - c, v.x - c)
+    pad = (np.hypot(v.x - c, v.y - c) <= 8.6) & ~((ang > .9) & (ang < 1.5))
+    v.put(pad & (v.z <= 1), SEMAK)
+    v.put(pad & (v.z == 1) & (np.hypot(v.x - c, v.y - c) > 7.6), SEMAK_D)
+    for r0, z0, n, rr_ in ((3.4, 2, 6, 2.1), (1.8, 4, 5, 1.7)):
+        for k in range(n):
+            t = k * 2 * np.pi / n + z0
+            v.put((np.hypot(v.x - c - np.cos(t) * r0, v.y - c - np.sin(t) * r0) <= rr_) & (v.z >= z0) & (v.z <= z0 + 2), GADING)
+    v.box(9, 10, 9, 10, 6, 7, EMAS)
+    v.save("teratai", tona=2)
+
+
+def akar_halang(Vol):
+    # tumbuhan akar ungu yang padat merentang laluan selatan; tunas hijau bercahaya kekal
+    v = Vol(44, 18, 26)
+    rng = np.random.default_rng(9)
+    for k in range(14):
+        x0, w, h, ph = rng.uniform(4, 40), rng.uniform(4, 10), rng.uniform(10, 23), rng.uniform(5, 12)
+        for u in np.linspace(0, np.pi, 50):
+            v.put(np.sqrt((v.x - x0 - np.cos(u) * w) ** 2 + (v.y - ph - np.sin(u * 2) * 3) ** 2 + (v.z - np.sin(u) * h) ** 2) <= 2.1, MANGGIS if k % 3 == 0 else (92, 48, 74))
+    v.box(2, 41, 5, 12, 0, 2, (92, 48, 74))  # tapak berselirat rapat
+    for k in range(12):
+        x, y, z = rng.integers(3, 40), rng.integers(3, 14), rng.integers(4, 20)
+        v.put((abs(v.x - x) <= 1) & (abs(v.y - y) <= 1) & (abs(v.z - z) <= 1) & (v.a[..., 3] > 0), (170, 232, 90))
+    v.save("akar", tona=2)
+
+
+def makhluk_paya(Vol):
+    LUMPUR = (150, 112, 74)  # lumpur suam
+    for name, q in (("lumpur", 0), ("lumpur_squash", 1)):
+        v = Vol(22, 22, 14)
+        kubah(v, 10.5, 10.5, 9 + q, 9 + q, 11 - 2 * q, LUMPUR)
+        for sx in (-1, 1):  # mata
+            cx = 10.5 + sx * 3.4
+            v.put((abs(v.x - cx) <= 1) & (v.z >= 4) & (v.z <= 6) & (v.y > 14) & (v.a[..., 3] > 0), HITAM)
+        for x, y in ((7, 8), (13, 6)):  # gelembung di atas
+            v.box(x, x + 1, y, y + 1, 9 - 2 * q, 10 - 2 * q, LUMPUR)
+        v.save(name, tona=2)
+    for name, q in (("katak", 0), ("katak_squash", 1)):  # badan daun sejuk, perut krim
+        v = Vol(22, 22, 14)
+        c = 10.5
+        for s in (-1, 1):
+            kubah(v, c + s * 7, c - 3, 3, 5, 4, SEMAK)  # kaki belakang
+            v.box(c + s * 6 - 1, c + s * 6 + 1, 15, 18, 0, 1, SEMAK)
+        kubah(v, c, c, 7.4 + q * .5, 8, 9 - 2 * q, DAUN)
+        v.put((v.a[..., 3] > 0) & (v.z <= 2) & (v.y > c + 3), GADING)
+        for s in (-1, 1):
+            kubah(v, c + s * 4, c + 4, 2.6, 2.6, 3, DAUN, z0=7 - 2 * q)
+            v.put((abs(v.x - c - s * 4) <= 1) & (v.y >= c + 5) & (v.z >= 8 - 2 * q) & (v.z <= 9 - 2 * q) & (v.a[..., 3] > 0), HITAM)
+        v.save(name, tona=2)

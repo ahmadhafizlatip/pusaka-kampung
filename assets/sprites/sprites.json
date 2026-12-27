@@ -287,12 +287,28 @@
   "w": 22,
   "l": 22,
   "h": 14,
+  "tona": 2,
   "late": 1
  },
  "lumpur_squash": {
   "w": 22,
   "l": 22,
   "h": 14,
+  "tona": 2,
+  "late": 1
+ },
+ "katak": {
+  "w": 22,
+  "l": 22,
+  "h": 14,
+  "tona": 2,
+  "late": 1
+ },
+ "katak_squash": {
+  "w": 22,
+  "l": 22,
+  "h": 14,
+  "tona": 2,
   "late": 1
  },
  "nek": {
@@ -314,18 +330,6 @@
   "l": 52,
   "h": 54,
   "tona": 2,
-  "late": 1
- },
- "katak": {
-  "w": 22,
-  "l": 22,
-  "h": 14,
-  "late": 1
- },
- "katak_squash": {
-  "w": 22,
-  "l": 22,
-  "h": 14,
   "late": 1
  },
  "buaya": {
@@ -350,24 +354,28 @@
   "w": 42,
   "l": 42,
   "h": 44,
+  "tona": 2,
   "late": 1
  },
  "bakau_tua": {
   "w": 42,
   "l": 42,
   "h": 44,
+  "tona": 2,
   "late": 1
  },
  "mensiang": {
   "w": 18,
   "l": 18,
   "h": 20,
+  "tona": 2,
   "late": 1
  },
  "teratai": {
   "w": 20,
   "l": 20,
   "h": 11,
+  "tona": 2,
   "late": 1
  },
  "papan": {
@@ -381,6 +389,7 @@
   "w": 44,
   "l": 18,
   "h": 26,
+  "tona": 2,
   "late": 1
  },
  "sampan": {

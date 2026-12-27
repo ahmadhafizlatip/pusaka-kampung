@@ -55,29 +55,6 @@ SKIN = (222, 164, 118)
 STONE, STONE_D, STONE_L = (138, 142, 152), (102, 104, 120), (170, 174, 180)
 
 
-def slime(name, r, h, col, dark, light, crown=False, squash=0):
-    size = 2 * r + 4
-    v = Vol(size, size, h + 3 + (7 if crown else 0))
-    c = (size - 1) / 2
-    rr, hh = r + squash, h - squash * 2
-    v.ell(c, c, hh * 0.3, rr, rr, hh * 0.7, dark)
-    v.ell(c, c, hh * 0.42, rr - 0.4, rr - 0.4, hh * 0.58, col)
-    v.ell(c - r * 0.3, c - r * 0.2, hh * 0.72, r * 0.45, r * 0.45, hh * 0.3, light)
-    e = max(1, r // 5)
-    # mata tertanam di permukaan depan
-    for sx in (-1, 1):
-        cx = c + sx * r * 0.38
-        eye = (abs(v.x - cx) <= e) & (v.z >= hh * 0.36) & (v.z <= hh * 0.36 + 2 * e + 1) & (v.y > c + r * 0.45)
-        v.put(eye & (v.a[..., 3] > 0), INK)
-    if crown:
-        top = int(hh * 0.94)
-        ring = np.hypot(v.x - c, v.y - c)
-        v.put((ring <= 7.5) & (ring >= 5) & (v.z >= top) & (v.z <= top + 3), GOLD)
-        spikes = (abs(v.x - c) < 1.6) | (abs(v.y - c) < 1.6)
-        v.put((ring <= 7.5) & (ring >= 5) & spikes & (v.z > top + 3) & (v.z <= top + 6), GOLD)
-    v.save(name, grain=0.02)
-
-
 def props():
     ad01.peti(Vol)  # AD01 fasa 3
 
@@ -143,26 +120,9 @@ def items():
 
 
 def swamp():
-    M = ((134, 116, 84), (88, 74, 62), (178, 160, 118))
-    slime("lumpur", 9, 11, *M)
-    slime("lumpur_squash", 9, 11, *M, squash=1)
+    ad01.makhluk_paya(Vol)  # AD01 fasa 5
     ad01.penduduk_paya(Vol)  # AD01 fasa 4
     ad01.pondok(Vol)
-
-    for name, q in (("katak", 0), ("katak_squash", 1)):
-        v = Vol(22, 22, 14)
-        c, G, D, L = 10.5, (214, 104, 60), (150, 58, 56), (250, 196, 104)
-        for s in (-1, 1):
-            v.ell(c + s * 7, c - 3, 2.5, 3, 5, 3, D)
-            v.box(c + s * 6 - 1, c + s * 6 + 1, 15, 18, 0, 1, D)
-        v.ell(c, c, 4 - q * 0.5, 7.4 + q * 0.5, 8, 5 - q, G)
-        v.ell(c, c + 3, 2.5, 5.5, 5.5, 3, L)
-        for s in (-1, 1):
-            v.ell(c + s * 4, c + 4, 8 - q, 2.6, 2.6, 3, G)
-            v.put((abs(v.x - c - s * 4) <= 1) & (v.y >= c + 5) & (v.z >= 7 - q) & (v.z <= 9 - q) & (v.a[..., 3] > 0), INK)
-        for x, y in ((7, 6), (13, 8), (9, 11)):
-            v.put((abs(v.x - x) <= 1) & (abs(v.y - y) <= 1) & (v.z > 5) & (v.a[..., 3] > 0), D)
-        v.save(name, grain=0.02)
 
     W, WD, WL = (226, 230, 222), (164, 176, 180), (250, 250, 240)
     for name, step, jaw in (("buaya", 0, 0), ("buaya_walk", 3, 0), ("buaya_open", 0, 4)):
@@ -197,52 +157,13 @@ def swamp():
             v.box(c + s * 2.5 - .5, c + s * 2.5 + .5, 65, 66, 8 + jaw, 8 + jaw, INK)
         v.save(name, grain=0.04)
 
-    for name, a, b, seed in (("bakau", (64, 128, 88), (100, 160, 92), 2), ("bakau_tua", (52, 100, 92), (78, 132, 104), 3)):
-        v = Vol(42, 42, 44)
-        c = 20.5
-        for k in range(7):  # akar jangkang
-            t = k * 2 * np.pi / 7 + seed
-            for u in np.linspace(0, 1, 30):
-                r, z = 13 * u, 15 * (1 - u * u)
-                v.put((np.hypot(v.x - c - np.cos(t) * r, v.y - c - np.sin(t) * r) <= 1.5) & (abs(v.z - z) <= 1.2), (116, 84, 66))
-        v.cyl(c, c, 3, 13, 28, WOOD_D)
-        v.ell(c, c, 31, 18, 18, 6, tuple(int(q * 0.72) for q in a))
-        v.ell(c - 7, c + 5, 34, 11, 11, 6, a)
-        v.ell(c + 8, c - 4, 35, 11, 11, 6, a)
-        v.ell(c, c, 38, 11, 11, 5, b)
-        v.save(name, grain=0.1, seed=seed)
-
-    v = Vol(18, 18, 20)  # mensiang
-    rng = np.random.default_rng(5)
-    for i in range(16):
-        x, y, h = rng.integers(2, 15), rng.integers(2, 15), rng.integers(9, 17)
-        v.box(x, x + 1, y, y + 1, 0, h, (120, 158, 84) if i % 2 else (88, 128, 80))
-        if i % 3 == 0:
-            v.box(x, x + 1, y, y + 1, h, h + 3, (134, 82, 54))
-    v.save("mensiang")
-
-    v = Vol(20, 20, 11)  # teratai
-    c = 9.5
-    v.cyl(c, c, 9, 0, 1, (70, 146, 98))
-    for r0, z0, n, col in ((6, 3, 8, (232, 112, 168)), (4, 5, 6, (250, 168, 204))):
-        for k in range(n):
-            t = k * 2 * np.pi / n
-            v.ell(c + np.cos(t) * r0 * 0.7, c + np.sin(t) * r0 * 0.7, z0, 2.4, 2.4, 2.6, col)
-    v.cyl(c, c, 1.8, 3, 8, GOLD)
-    v.save("teratai", grain=0)
+    ad01.bakau(Vol)  # AD01 fasa 5
+    ad01.mensiang(Vol)
+    ad01.teratai(Vol)
 
     ad01.papan(Vol)  # papan tanda
 
-    v = Vol(44, 18, 26)  # akar penghalang
-    rng = np.random.default_rng(9)
-    for k in range(9):
-        x0, w, h, ph = rng.uniform(4, 40), rng.uniform(4, 11), rng.uniform(12, 23), rng.uniform(5, 12)
-        for u in np.linspace(0, np.pi, 50):
-            v.put(np.sqrt((v.x - x0 - np.cos(u) * w) ** 2 + (v.y - ph - np.sin(u * 2) * 3) ** 2 + (v.z - np.sin(u) * h) ** 2) <= 2.1, (112, 78, 98) if k % 2 else (84, 58, 82))
-    for k in range(12):
-        x, y, z = rng.integers(3, 40), rng.integers(3, 14), rng.integers(4, 20)
-        v.put((abs(v.x - x) <= 1) & (abs(v.y - y) <= 1) & (abs(v.z - z) <= 1) & (v.a[..., 3] > 0), (170, 232, 90))
-    v.save("akar")
+    ad01.akar_halang(Vol)  # AD01 fasa 5
 
     ad01.sampan(Vol)  # AD01 fasa 4
 
