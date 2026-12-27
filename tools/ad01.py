@@ -118,9 +118,8 @@ def songkok(v, X, Y, h):
     rr(v, X, Y - .3, 6.5, 5.3, h + 6, h + 10, HITAM, 3)
 
 
-def tudung(v, X, Y, h):
+def tudung(v, X, Y, h, KAIN=(250, 206, 110), LIPAT=(222, 160, 72)):
     on = lambda: v.a[..., 3] > 0
-    KAIN, LIPAT = (250, 206, 110), (222, 160, 72)
     muka = (abs(v.x - X) <= 4.6) & (v.y > Y + 1.5) & (v.z >= h + 1) & (v.z <= h + 5)
     kulit = on() & muka
     simpan = v.a[kulit].copy()
@@ -572,3 +571,79 @@ def lendir(Vol, name, r, h, col, crown=False, squash=0):
         spikes = (abs(v.x - c) < 1.6) | (abs(v.y - c) < 1.6)
         v.put(band & spikes & (v.z > top + 3) & (v.z <= top + 6), EMAS)
     v.save(name, tona=2)
+
+
+# ---- Fasa 4: pintu masuk Paya dan petempatan ----
+
+def rambut(col):
+    def k(v, X, Y, h):  # rambut pendek tanpa janggut, ikut bentuk kepala Pak Besi
+        m = v.a[..., 3] > 0
+        v.put(m & (v.y < Y - 1) & (abs(v.x - X) > 4.6) & (v.z >= h + 2) & (v.z <= h + 7), col)
+        v.put(m & (v.y < Y - 1.5) & (v.z >= h) & (v.z <= h + 7), col)
+        rr(v, X, Y - .3, 6.4, 5.2, h + 6, h + 8, col, 3)
+        rr(v, X, Y - .5, 5, 4, h + 9, h + 9, col, 2.6)
+        for a in (7, 14):
+            v.put((v.a[..., 3] > 0) & (v.y > Y + 2) & (v.z == h + 5) & (v.x >= a) & (v.x <= a + 2), col)
+    return k
+
+
+def penduduk_paya(Vol):
+    # Nek Siti: tudung putih, baju hijau, kain labuh; Awang: baju kuning, seluar biru, sampin merah
+    putih = lambda v, X, Y, h: tudung(v, X, Y, h, (226, 226, 214), (178, 180, 170))
+    orang(Vol, "nek", (120, 168, 120), (70, 96, 92), (120, 168, 120), putih, labuh=True, belakang=True)
+    orang(Vol, "awang", (232, 190, 92), (72, 84, 116), (168, 62, 58), rambut((52, 40, 38)))
+
+
+def pondok(Vol):
+    # rumah atap nipah: tiang kayu, dinding papan, bumbung jerami bertingkat; tapak sama seperti dahulu
+    v = Vol(60, 52, 54)
+    for x in (9, 28, 47):
+        for y in (9, 24, 39):
+            v.box(x, x + 3, y, y + 3, 0, 9, KAYU)
+    v.box(6, 53, 6, 45, 9, 10, KAYU)
+    v.box(6, 53, 45, 45, 9, 9, KAYU_D)
+    v.box(8, 51, 8, 39, 11, 28, KAYU)
+    on = v.a[..., 3] > 0
+    v.put(on & (v.z >= 11) & (v.z <= 28) & (((v.x % 6 == 2) & ((v.y <= 8) | (v.y >= 39))) | ((v.y % 6 == 2) & ((v.x <= 8) | (v.x >= 51)))), KAYU_D)
+    for x in (8, 50):
+        for y in (8, 38):
+            v.box(x, x + 1, y, y + 1, 11, 28, KAYU_L)
+    v.box(25, 34, 39, 40, 11, 24, KAYU_L)  # pintu
+    v.box(27, 32, 40, 40, 11, 22, GELAP)
+    for x in (12, 40):  # tingkap bercahaya suam
+        v.box(x, x + 7, 39, 40, 16, 23, KAYU_L)
+        v.box(x + 1, x + 6, 40, 40, 17, 22, (255, 222, 130))
+    for x in (7, 52):
+        v.box(x, x, 18, 27, 16, 23, KAYU_L)
+        v.box(x, x, 19, 26, 17, 22, (255, 222, 130))
+    for i in range(5):  # tangga
+        v.box(25, 34, 46 + i, 47 + i, 0, 9 - 2 * i, KAYU_L if i % 2 else KAYU)
+    Y = 23.5
+    for x in (8, 51):  # tebar layar anyaman buluh
+        m = (abs(v.x - x) <= 1) & (v.z >= 29) & (v.z <= 27 + (20 - abs(v.y - Y)) * .95)
+        v.put(m, BULUH)
+        v.put(m & ((v.z % 3 == 0) | ((v.y + v.z) % 6 == 0)), BULUH_D)
+    # bumbung jerami: cerun berbaris, cucur bertingkat di bawah (satu lapis terjulur lebih jauh)
+    atap(v, 29.5, Y, 27, 20, 30, 1.0, BULUH, BULUH_D, 64, 4)
+    d = abs(v.y - Y)
+    cucur = (abs(v.x - 29.5) <= 28) & (d > 17) & (d <= 23) & (v.z >= 27 + (23 - d) * 1.0) & (v.z <= 29 + (23 - d) * 1.0)
+    v.put(cucur, BULUH)
+    v.put(cucur & (v.z <= 27 + (23 - d) * 1.0 + .5), BULUH_D)
+    v.save("house_attap", tona=2)
+
+
+def sampan(Vol):
+    v = Vol(22, 54, 12)
+    for y in range(54):
+        t = abs(y - 26.5) / 27
+        w, z = 9.5 * (1 - t ** 3), int(5 * t ** 3)
+        s = (v.y == y) & (abs(v.x - 10.5) <= w)
+        v.put(s & (v.z >= z) & (v.z <= z + 5), KAYU)
+        v.put(s & (v.z >= z + 4) & (v.z <= z + 5), KAYU_L)  # bibir terang
+        if t < 0.88:
+            dalam = (v.y == y) & (abs(v.x - 10.5) <= w - 2)
+            v.a[dalam & (v.z >= z + 2)] = 0
+            v.put(dalam & (v.z == z + 1), GELAP)  # lubang gelap
+    for y in (16, 34):  # dua bangku
+        v.box(3, 18, y, y + 2, 4, 5, KAYU)
+    v.save("sampan", tona=2)

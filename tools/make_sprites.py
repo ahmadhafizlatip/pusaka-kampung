@@ -55,59 +55,6 @@ SKIN = (222, 164, 118)
 STONE, STONE_D, STONE_L = (138, 142, 152), (102, 104, 120), (170, 174, 180)
 
 
-def human(name, shirt, pants, hat=None, hair=INK, step=0, attack=False, scarf=None, sash=None, sword=False, beard=None):
-    v = Vol(22, 34, 26)
-    X, Y = 3, 11  # badan di tengah isipadu
-    b = lambda x0, x1, y0, y1, z0, z1, c: v.box(X + x0, X + x1, Y + y0, Y + y1, z0, z1, c)
-    for x0, s in ((4, step), (8, -step)):
-        b(x0, x0 + 3, 4 + s, 7 + s, 0, 1, INK if not scarf else shirt)
-        b(x0, x0 + 3, 4 + s, 7 + s, 2, 6, pants)
-    b(4, 11, 3, 8, 7, 14, shirt)
-    if scarf:
-        b(3, 12, 2, 9, 2, 8, pants)
-    if sash:
-        b(4, 11, 3, 8, 7, 9, sash)
-        b(3, 12, 2, 9, 7, 8, sash)
-    # tangan
-    b(2, 3, 4 - step, 7 - step, 9, 14, shirt)
-    b(2, 3, 4 - step, 7 - step, 7, 8, SKIN)
-    if attack:
-        b(12, 13, 5, 12, 11, 13, shirt)
-        b(12, 13, 11, 13, 11, 13, SKIN)
-        b(11, 14, 14, 14, 10, 13, GOLD)
-        b(12, 13, 15, 22, 11, 12, STEEL)
-    else:
-        b(12, 13, 4 + step, 7 + step, 9, 14, shirt)
-        b(12, 13, 4 + step, 7 + step, 7, 8, SKIN)
-        if sword:
-            b(12, 13, 7, 9, 7, 8, GOLD)
-            b(12, 13, 10, 16, 6, 7, STEEL)
-    # kepala
-    b(4, 11, 2, 9, 15, 22, SKIN)
-    b(5, 6, 9, 9, 17, 19, INK)
-    b(9, 10, 9, 9, 17, 19, INK)
-    if scarf:
-        b(3, 12, 1, 6, 13, 23, scarf)
-        b(3, 12, 1, 9, 21, 23, scarf)
-        b(3, 4, 1, 9, 13, 23, scarf)
-        b(11, 12, 1, 9, 13, 23, scarf)
-        b(4, 11, 3, 9, 13, 15, scarf)
-    else:
-        b(3, 12, 1, 4, 17, 23, hair)
-        b(4, 11, 2, 9, 21, 23, hair)
-        b(3, 3, 1, 6, 19, 23, hair)
-        b(12, 12, 1, 6, 19, 23, hair)
-    if beard:
-        b(5, 10, 8, 10, 14, 16, beard)
-    if hat == "songkok":
-        b(3, 12, 1, 9, 21, 25, (30, 28, 40))
-    elif hat == "tanjak":
-        b(3, 12, 1, 10, 20, 22, (196, 52, 58))
-        b(3, 12, 10, 10, 21, 21, GOLD)
-        b(8, 12, 2, 7, 23, 25, (222, 74, 70))
-    v.save(name, grain=0.025)
-
-
 def slime(name, r, h, col, dark, light, crown=False, squash=0):
     size = 2 * r + 4
     v = Vol(size, size, h + 3 + (7 if crown else 0))
@@ -129,48 +76,6 @@ def slime(name, r, h, col, dark, light, crown=False, squash=0):
         spikes = (abs(v.x - c) < 1.6) | (abs(v.y - c) < 1.6)
         v.put((ring <= 7.5) & (ring >= 5) & spikes & (v.z > top + 3) & (v.z <= top + 6), GOLD)
     v.save(name, grain=0.02)
-
-
-def house(name, wall, roof, roof_d):
-    v = Vol(60, 52, 54)
-    for x in (9, 28, 47):
-        for y in (9, 24, 39):
-            v.box(x, x + 3, y, y + 3, 0, 8, WOOD_D)
-            v.box(x - 1, x + 4, y - 1, y + 4, 0, 1, STONE)
-    v.box(6, 53, 6, 45, 8, 10, WOOD_D)
-    v.box(8, 51, 8, 39, 11, 28, wall)
-    for x in range(8, 52, 6):  # papan dinding
-        m = (v.x == x) & (v.z >= 11) & (v.z <= 28) & (v.a[..., 3] > 0) & (v.y >= 8) & (v.y <= 39)
-        v.put(m, tuple(int(c * 0.84) for c in wall))
-    for x in (8, 50):
-        for y in (8, 38):
-            v.box(x, x + 1, y, y + 1, 11, 28, WOOD_D)
-    # pintu, tingkap
-    v.box(25, 34, 39, 39, 11, 24, WOOD_D)
-    v.box(27, 32, 39, 39, 11, 22, (72, 44, 38))
-    for x in (12, 40):
-        v.box(x, x + 7, 39, 39, 16, 24, WOOD_L)
-        v.box(x + 1, x + 6, 39, 39, 17, 23, (255, 222, 130))
-    for x in (8, 51):
-        v.box(x, x, 18, 27, 16, 24, WOOD_L)
-        v.box(x, x, 19, 26, 17, 23, (255, 222, 130))
-    v.box(24, 35, 8, 8, 16, 24, WOOD_L)
-    v.box(25, 34, 8, 8, 17, 23, (90, 120, 150))
-    # tangga
-    for i in range(5):
-        v.box(25, 34, 46 + i, 47 + i, 0, 9 - 2 * i, WOOD_L if i % 2 else WOOD)
-    # bumbung limas: rabung sepanjang x
-    for i in range(24):
-        z = 28 + i
-        y0, y1 = 2 + i, 45 - i
-        x0, x1 = 3 + i // 3, 56 - i // 3
-        if y0 > y1:
-            break
-        v.box(x0, x1, y0, y1, z, z, roof_d if i % 4 == 0 else roof)
-    v.box(9, 50, 22, 25, 49, 51, roof_d)
-    for x in (8, 49):  # tunjuk langit
-        v.box(x, x + 2, 22, 25, 49, 53, GOLD)
-    v.save(name, grain=0.04)
 
 
 def props():
@@ -241,9 +146,8 @@ def swamp():
     M = ((134, 116, 84), (88, 74, 62), (178, 160, 118))
     slime("lumpur", 9, 11, *M)
     slime("lumpur_squash", 9, 11, *M, squash=1)
-    human("nek", (120, 168, 120), (70, 96, 92), scarf=(226, 226, 214))
-    human("awang", (232, 190, 92), (72, 84, 116), hair=(52, 40, 38), sash=(168, 62, 58))
-    house("house_attap", (150, 112, 78), (172, 146, 92), (126, 102, 66))
+    ad01.penduduk_paya(Vol)  # AD01 fasa 4
+    ad01.pondok(Vol)
 
     for name, q in (("katak", 0), ("katak_squash", 1)):
         v = Vol(22, 22, 14)
@@ -340,18 +244,7 @@ def swamp():
         v.put((abs(v.x - x) <= 1) & (abs(v.y - y) <= 1) & (abs(v.z - z) <= 1) & (v.a[..., 3] > 0), (170, 232, 90))
     v.save("akar")
 
-    v = Vol(22, 54, 12)  # sampan
-    for y in range(54):
-        t = abs(y - 26.5) / 27
-        w, z = 9.5 * (1 - t ** 3), int(5 * t ** 3)
-        s = (v.y == y) & (abs(v.x - 10.5) <= w)
-        v.put(s & (v.z >= z) & (v.z <= z + 5), WOOD)
-        v.put(s & (v.z == z + 5), WOOD_L)
-        if t < 0.88:
-            v.a[(v.y == y) & (abs(v.x - 10.5) <= w - 2) & (v.z >= z + 2)] = 0
-    for y in (16, 34):
-        v.box(3, 18, y, y + 3, 4, 5, WOOD_L)
-    v.save("sampan")
+    ad01.sampan(Vol)  # AD01 fasa 4
 
     v = Vol(20, 20, 4)  # sundang
     t, side = (v.x - v.y) / 2 ** 0.5, (v.x + v.y - 19) / 2 ** 0.5
