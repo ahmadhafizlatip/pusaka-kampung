@@ -44,7 +44,9 @@ export function run() {
   // adegan titi: fokus berskrip, kemudian sudut pemain kekal
   prep({ done: upto('titi_bekas'), map: 'paya', x: 384, y: 440 });
   turnTo(3); const a1 = view.cam.a;
-  press('KeyE'); ok(adegan.on, 'adegan titi tidak mula');
+  if (ui.dialog) through('Kembali'); if (ui.panel) ui.closePanel(); Object.assign(g.player, { x: 384, y: 440, moving: false }); // tiada dialog/panel tertinggal sebelum E
+  const pra = JSON.stringify([g.nearby()?.kind, g.player.x, g.player.y, !!ui.dialog, ui.panel, view.cam.a, document.querySelector('#peta:not([hidden])')?.id]);
+  press('KeyE'); ok(adegan.on, `adegan titi tidak mula ${pra}`);
   for (let i = 0; i < 12 && adegan.on; i++) { press('KeyE'); frames(20); }
   frames(120);
   ok(!adegan.on && !view.focus && near(view.cam.a, a1), `adegan titi: sudut ${view.cam.a.toFixed(3)} bukan ${a1.toFixed(3)}`);
