@@ -139,8 +139,8 @@ export const ALAT = {
   },
 };
 
-// bunyi suasana berterusan: pulangkan fungsi henti
-const SUASANA = {
+// bunyi suasana berterusan: pulangkan fungsi henti. Dalam game kini sandaran sahaja (fail rakaman dalam js/audio.js).
+export const SUASANA = {
   paya(ctx, out, t) {
     const air = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), ga = ctx.createGain(), lfo = ctx.createOscillator(), dl = ctx.createGain();
     air.buffer = noise(ctx); air.loop = true; lp.type = 'lowpass'; lp.frequency.value = 380; ga.gain.value = 0.05;
@@ -155,10 +155,10 @@ const SUASANA = {
 
 // Penjadual: satu instance bagi setiap lagu yang sedang berbunyi; tukar lagu dengan pudar silang.
 export class Muzik {
-  constructor(ctx, out) {
+  constructor(ctx, out, { suasana = true } = {}) {
     const lim = ctx.createDynamicsCompressor(); // penghad lembut: lapisan tempur + gong tak pecah
     lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = 0.005; lim.release.value = 0.25; lim.connect(out);
-    Object.assign(this, { ctx, out: lim, now: null, old: [], fight: false });
+    Object.assign(this, { ctx, out: lim, now: null, old: [], fight: false, suasana });
   }
 
   play(name, fade = 1.4) {
@@ -170,7 +170,7 @@ export class Muzik {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + (this.old.length ? fade : 0.4));
     lay.gain.value = this.fight ? 1 : 0.0001;
     const base = ctx.createGain(); base.connect(g); base.gain.value = this.fight ? 0.5 : 1;
-    const def = LAGU[name], amb = def.suasana && SUASANA[def.suasana](ctx, base, t);
+    const def = LAGU[name], amb = this.suasana && def.suasana ? SUASANA[def.suasana](ctx, base, t) : null;
     this.now = { name, def, g, base, lay, amb, step: 0, next: t, dur: 60 / def.bpm / 4, parts: def.parts.map((p) => ({ ...p, tk: tokens(p.p) })), fx: TEMPUR.parts.map((p) => ({ ...p, tk: tokens(p.p) })) };
   }
 

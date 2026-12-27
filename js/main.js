@@ -6,7 +6,7 @@ import { Input } from './input.js';
 import { UI, clueToast } from './ui.js';
 import { Sisipan } from './sisipan.js';
 import { Adegan } from './adegan.js';
-import { play, unlock, toggleMute, isMuted, song, combat, sting, duck, volume, setVolume, state } from './audio.js';
+import { play, unlock, toggleMute, isMuted, song, combat, sting, duck, volume, setVolume, state, langkah, suasana, duckSuasana } from './audio.js';
 import { Intro } from './intro.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'pusaka-kampung-save';
@@ -33,27 +33,32 @@ async function boot() {
 
   function on(ev, d) {
     const p = game.player;
-    if (['swing', 'hurt', 'pickup', 'heal', 'level', 'kill', 'hit', 'dodge', 'charge', 'slam'].includes(ev)) play(ev);
+    if (['swing', 'hurt', 'heal', 'level', 'dodge', 'charge', 'slam'].includes(ev)) play(ev);
+    if (ev === 'kill') play(d.type.startsWith('jerami') ? 'jerami' : balance.enemies[d.type].serang ? 'rebah' : 'kill'); // sasaran latihan, haiwan liar rebah, lendir dan katak pecah
+    if (ev === 'hit') play(d.crit ? 'hitkuat' : 'hit');
+    if (ev === 'pickup') play(d.type === 'coin' ? 'syiling' : 'pickup');
     if (ev === 'hit') { view.text(d.e.x, d.e.y, `${d.dmg}${d.crit ? '!' : ''}`, d.crit ? '#ffd34d' : '#ffffff'); view.shake = Math.max(view.shake, d.crit ? 3 : 1.5); }
     if (ev === 'hurt') { view.text(p.x, p.y, `-${d.dmg}`, '#ff6b74', 32); view.shake = 4; }
-    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); if (b.boss) { combat(false); sting('menang'); } }
+    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); if (b.boss) { play(d.type === 'buaya' ? 'buaya' : 'raung'); combat(false); sting('menang'); } }
     if (ev === 'charge') duck(0.25, 0.8); // senyap seketika sebelum terkam/hentak: amaran jelas
     if (ev === 'level') { view.text(p.x, p.y, 'NAIK TAHAP!', '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 20); ui.toast(d.mata ? `Mata latihan +${d.mata}. Tekan I, tab Stat` : 'Naik tahap'); persist(); }
     if (ev === 'heal') { view.text(p.x, p.y, 'HP penuh', '#8ff0a0', 32); persist(); }
     if (ev === 'dodge') view.burst(p.x, p.y, '#e0cb8e', 5, 1);
     if (ev === 'skill') { play(d.id); if (d.id === 'spin') { view.ring(p.x, p.y, d.radius, '#cfe6f2'); view.ring(p.x, p.y, d.radius - 7, '#ffffff', 0.28); } }
     if (ev === 'slam') { view.shake = 7; view.ring(d.x, d.y, balance.enemies.boss.slam.radius, '#e0c4f4', 0.4); view.burst(d.x, d.y, '#8d909c', 26, 2); }
+    if (ev === 'rage') play(d.type === 'buaya' ? 'buaya' : 'raung');
     if (ev === 'rage') ui.toast(`${balance.enemies[d.type].name} mengamuk!`);
-    if (ev === 'dizzy') { play('slam'); view.shake = 5; view.burst(d.x, d.y, '#857a72', 16, 2); view.text(d.x, d.y, 'Pening!', '#ffd34d', 30); }
+    if (ev === 'dizzy') { play('pening'); view.shake = 5; view.burst(d.x, d.y, '#857a72', 16, 2); view.text(d.x, d.y, 'Pening!', '#ffd34d', 30); }
     if (ev === 'spit') play('spit');
     if (ev === 'amaran') { play(balance.enemies[d.type].serang.bunyi); duck(0.4, 0.5); } // haiwan liar: amaran berbentuk di tanah + satu bunyi
-    if (ev === 'liarSerang' && d.type === 'beruang_liar') { play('slam'); view.shake = 4; view.burst(d.x + d.face[0] * 20, d.y + d.face[1] * 20, '#857a72', 12, 2); }
-    if (ev === 'bahan') { play('pickup'); view.burst(d.x, d.y, '#fff3d6', 8); ui.toast(`Dapat ${items[d.id].name}${d.n > 1 ? ` ×${d.n}` : ''} (Beg → Bahan)`); }
-    if (ev === 'petunjuk') { play('quest'); ui.toast('Petunjuk baharu'); persist(); }
+    if (ev === 'liarSerang' && d.type === 'beruang_liar') { play('hentak'); view.shake = 4; view.burst(d.x + d.face[0] * 20, d.y + d.face[1] * 20, '#857a72', 12, 2); }
+    if (ev === 'bahan') { play('bahan'); view.burst(d.x, d.y, '#fff3d6', 8); ui.toast(`Dapat ${items[d.id].name}${d.n > 1 ? ` ×${d.n}` : ''} (Beg → Bahan)`); }
+    if (ev === 'petunjuk') { play('petunjuk'); ui.toast('Petunjuk baharu'); persist(); }
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
-    if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#fae4b9', 14); ui.toast('Dapat teratai'); }
+    if (ev === 'collect') { play('teratai'); view.burst(d.x, d.y, '#fae4b9', 14); ui.toast('Dapat teratai'); }
+    if (ev === 'exitLocked') play('kunci');
     if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');
-    if (ev === 'map') { pakaian.forget(); scene(); play('talk'); ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(lagu()); persist(); }
+    if (ev === 'map') { pakaian.forget(); scene(); play('pintu'); ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
     if (ev === 'locked') { play('no'); ui.toast(`${d.name}: belajar daripada ${ui.guruName(d)}`); }
     if (ev === 'guru') ui.openPanel('guru', d);
@@ -61,22 +66,22 @@ async function boot() {
     if (ev === 'latihan') { ui.closePanel(); ui.toast(skills.find((s) => s.id === d.id).cuba); persist(); }
     if (ev === 'latihanUlang') ui.toast('Belum kena semua. Cuba lagi.');
     if (ev === 'latihanKeluar') ui.toast('Latihan ditangguh. Cakap dengan guru untuk sambung.');
-    if (ev === 'learn') { const i = p.slot.indexOf(d.id); play('quest'); view.text(p.x, p.y, d.name, '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 24); ui.toast(i >= 0 ? `Ilmu baru: ${d.name} (kekunci ${i + 1})` : `Ilmu baru: ${d.name}. Pasang di Beg → Ilmu (tekan I)`); persist(); }
+    if (ev === 'learn') { const i = p.slot.indexOf(d.id); play('ilmu'); view.text(p.x, p.y, d.name, '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 24); ui.toast(i >= 0 ? `Ilmu baru: ${d.name} (kekunci ${i + 1})` : `Ilmu baru: ${d.name}. Pasang di Beg → Ilmu (tekan I)`); persist(); }
     if (ev === 'latihanKurang') ui.toast(`Syarat ${d.name} tak cukup lagi. Tiada bahan atau syiling ditolak.`);
     if (ev === 'slot') { play('pickup'); persist(); }
     if (ev === 'tetikusKosong') { play('no'); ui.toast('Klik kanan belum ada ilmu. Pasang di Beg → Ilmu (tekan I)'); }
     if (ev === 'serong') { view.ring(d.x, d.y, d.r, '#e0cb8e', 0.22); view.burst(d.x, d.y, '#c47d38', 6, 1); }
     if (ev === 'patuk') view.burst(d.x, d.y, '#c5bc59', 5, 6);
-    if (ev === 'tepis') { play('slam'); view.shake = 3; view.ring(d.x, d.y, d.r, '#ffd34d', 0.3); view.text(p.x, p.y, 'Tepis!', '#ffd34d', 34); }
+    if (ev === 'tepis') { play('tangkis'); view.shake = 3; view.ring(d.x, d.y, d.r, '#ffd34d', 0.3); view.text(p.x, p.y, 'Tepis!', '#ffd34d', 34); }
     if (ev === 'paut') { view.ring(d.x, d.y, d.r, '#6e8c44', 0.5); view.ring(d.x, d.y, d.r - 5, '#e2ac54', 0.4); }
     if (ev === 'train') { play('quest'); persist(); }
     if (ev === 'pickup' && d.type !== 'coin') ui.toast(`Dapat ${items[d.type].name}${items[d.type].slot ? '. Tekan I untuk pakai' : ''}`);
     if (ev === 'use') { play('heal'); view.text(p.x, p.y, d.heal ? `+${d.heal}` : 'Segar!', '#8ff0a0', 32); }
     if (ev === 'equip') { play('talk'); dress(); persist(); }
-    if (ev === 'buy') { play('quest'); persist(); }
+    if (ev === 'buy') { play('beli'); persist(); }
     if (ev === 'shop') ui.openPanel('shop', d);
-    if (ev === 'sold') { play('pickup'); ui.toast(d.resit); persist(); } // tolak stok, tambah wang dan simpan dalam transaksi yang sama
-    if (ev === 'makan') { play('heal'); view.text(p.x, p.y, d.f.heal ? `+${d.f.heal}` : 'Kenyang!', '#8ff0a0', 32); persist(); }
+    if (ev === 'sold') { play('syiling'); ui.toast(d.resit); persist(); } // tolak stok, tambah wang dan simpan dalam transaksi yang sama
+    if (ev === 'makan') { play('makan'); view.text(p.x, p.y, d.f.heal ? `+${d.f.heal}` : 'Kenyang!', '#8ff0a0', 32); persist(); }
     if (ev === 'makanTamat') { ui.toast(`Kesan ${d.name} tamat`); persist(); }
     if (ev === 'bunyi' && !ui.busy) play(d);
     if (ev === 'quest') { // selepas dialog tutup: petunjuk baharu, kemudian ganjaran sebenar
@@ -95,13 +100,25 @@ async function boot() {
     if (ev === 'salin') { play('quest'); ui.toast('Salinan bukti disimpan'); persist(); }
     if (ev === 'lingkar') play('beras');
     if (ev === 'denyut') { view.shake = 6; view.ring(d.e.x, d.e.y, 120, '#ffe481', 0.45); view.burst(d.e.x, d.e.y, '#ebaf2c', 24, 3); if (!d.kena) view.text(p.x, p.y, 'Terlindung', '#fff3d6', 32); view.text(d.e.x, d.e.y, 'Lemah!', '#ffd34d', 40); }
-    if (ev === 'die') { ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
+    if (ev === 'die') { play('pengsan'); ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
   }
   function scene() { // tukar peta: kamera terus ke hero, skrin pudar masuk
     view.setMap(game.map); view.cam.x = game.player.x; view.cam.y = game.player.y;
     $('fade').getAnimations().forEach((a) => a.cancel()); $('fade').animate([{ opacity: 1 }, { opacity: 0 }], 500);
   }
   ui.onTalk = () => play('talk');
+  // klik butang menu, tetapan dan panel (bukan butang sentuh/ilmu HUD, yang sudah berbunyi melalui aksi)
+  addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b && !b.closest('#touch, #skills')) play('klik'); }, true);
+
+  // langkah kaki ikut kitaran jalan hero (dua langkah setiap pusingan p.walk) dan jubin di bawahnya
+  let jejak = 0;
+  function kaki() {
+    const p = game.player, n = Math.floor(p.walk / Math.PI);
+    if (n !== jejak && p.moving) { const T = game.map.tile; langkah(game.map.ground[Math.floor(p.y / T)]?.[Math.floor(p.x / T)]); }
+    jejak = n;
+  }
+  // suasana: Kampung siang, Paya senja, Sarang Buaya (tanah sarang di selatan paya)
+  const kawasan = () => (game.mapId !== 'paya' ? 'kampung' : game.player.x > 256 && game.player.x < 512 && game.player.y > 464 && game.player.y < 720 ? 'sarang' : 'paya');
 
   let hudT = 0, back = false, musikT = 0; // kamera sedang kembali: kawalan terus ikut sudut asal, bukan sudut pertengahan
   function tick(dt) {
@@ -151,7 +168,8 @@ async function boot() {
         if (d?.adegan) { game.player.moving = false; adegan.start(d.step); play('talk'); }
         else if (d) {
           if (game.map.siang && near.kind === 'npc') { home = target; view.talk = near.o; target = view.talkAngle(game, near.o, target); back = false; }
-          game.player.moving = false; ui.open(d); play('talk'); } else game.update(dt, input.world(back ? target : view.cam.a));
+          game.player.moving = false; ui.open(d); play(near?.kind !== 'chest' ? 'talk' : d.name === 'Peti Lama' ? 'peti' : 'kunci');
+        } else { game.update(dt, input.world(back ? target : view.cam.a)); kaki(); }
       }
       if ((saveT += dt) > 10) { saveT = 0; persist(); }
     } else { game.time += dt; target += dt * 0.12; }
@@ -159,6 +177,7 @@ async function boot() {
     view.cam.a += (target - view.cam.a) * (1 - Math.exp(-9 * dt));
     if (Math.abs(target - view.cam.a) < 0.002) { view.cam.a = target; back = false; }
     const f = 1 - Math.exp(-8 * dt), fo = view.focus || game.player; view.cam.x += (fo.x - view.cam.x) * f; view.cam.y += (fo.y - view.cam.y) * f;
+    suasana(intro ? null : kawasan()); duckSuasana(adegan.on ? 0.45 : 1);
     insets.update(dt); adegan.update(dt);
     view.update(dt); view.draw(game); insets.draw(view); bakeNext();
     if (playing) { ui.hud(); if ((hudT -= dt) <= 0) { hudT = 0.4; view.hud = [...document.querySelectorAll('.stats, .quest, #skills, .corner')].map((e) => e.getBoundingClientRect()); } }
@@ -169,7 +188,7 @@ async function boot() {
 
   // ---- tetapan bunyi: muzik dan kesan bunyi berasingan, disimpan dalam localStorage ----
   let setting = false;
-  for (const k of ['muzik', 'sfx']) {
+  for (const k of ['muzik', 'sfx', 'suasana']) {
     const r = $(`v${k}`), show = () => { $(`o${k}`).textContent = `${r.value}%`; };
     r.value = Math.round(volume()[k] * 100); show();
     r.oninput = () => { unlock(); setVolume(k, r.value / 100); show(); if (k === 'sfx') play('talk'); };
