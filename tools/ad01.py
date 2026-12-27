@@ -496,3 +496,79 @@ def lampu(Vol):
     v.box(3, 8, 3, 8, 23, 23, KAYU)
     v.box(4, 7, 4, 7, 24, 24, KAYU)
     v.save("lamp", tona=2)
+
+
+# ---- Fasa 3: laluan tempur dan runtuhan timur laut ----
+
+def tiang(Vol):
+    # tiang batu bersegi lapan: satah lebar, sambungan gelap sahaja; tiang patah berhujung bertangga
+    for name, h, utuh in (("pillar", 34, True), ("pillar_broken", 17, False)):
+        v = Vol(16, 16, h)
+        dx, dy = np.abs(v.x - 7.5), np.abs(v.y - 7.5)
+        v.box(1, 14, 1, 14, 0, 2, BATU)  # tapak
+        v.box(2, 13, 2, 13, 3, 3, BATU)
+        segi = (dx <= 5) & (dy <= 5) & (dx + dy <= 7)
+        v.put(segi & (v.z >= 4) & (v.z <= h - 1), BATU)
+        v.put(segi & (v.z % 8 == 3) & (v.z > 4) & (v.z < h - 5), BATU_D)  # sambungan blok
+        if utuh:
+            v.box(2, 13, 2, 13, h - 4, h - 3, BATU)  # kepala dua tingkat
+            v.box(1, 14, 1, 14, h - 2, h - 1, BATU)
+        else:
+            # patah serong bertangga: tinggi turun dua lapis setiap tiga piksel ke arah +x+y
+            atas = h - 1 - 2 * np.maximum(0, (v.x + v.y - 9) // 3)
+            v.a[(v.z > atas) & (v.z >= 6)] = 0
+            v.box(10, 13, 11, 14, 3, 4, BATU)  # serpihan di tapak
+        v.put((v.a[..., 3] > 0) & (v.x < 6) & (v.y > 9) & (v.z <= 5), SEMAK)  # lumut di kaki
+        v.save(name, tona=2)
+
+
+def peti(Vol):
+    # sisi kayu, sambungan gelap, kancing emas; engsel dan tapak sama seperti dahulu
+    for name, buka in (("chest", False), ("chest_open", True)):
+        v = Vol(20, 18, 18)
+        v.box(2, 17, 4, 14, 0, 7, KAYU)
+        v.box(2, 17, 4, 14, 0, 0, KAYU_D)
+        if buka:
+            v.box(4, 15, 6, 12, 4, 7, GELAP)
+            v.box(5, 14, 7, 11, 4, 5, EMAS)  # syiling di dalam
+            v.box(2, 17, 2, 4, 7, 15, KAYU)  # penutup tegak di engsel belakang
+            v.box(2, 17, 2, 4, 14, 15, EMAS)
+            v.box(2, 17, 2, 4, 8, 8, KAYU_D)
+        else:
+            v.box(2, 17, 4, 14, 7, 7, KAYU_D)  # celah penutup
+            v.box(2, 17, 4, 14, 8, 10, KAYU)
+            v.box(2, 17, 6, 12, 11, 12, KAYU)
+            v.box(2, 17, 6, 12, 12, 12, KAYU_L)  # tepi atas pucat
+            v.box(8, 11, 14, 15, 5, 9, EMAS)  # kancing
+        bucu = ((v.x <= 3) | (v.x >= 16)) & ((v.y <= 5) | (v.y >= 13))  # sudut emas kecil; sisi kekal kayu
+        v.put(bucu & (v.a[..., 3] > 0) & ((v.z <= 1) | (v.z >= 6)), EMAS)
+        v.save(name, tona=2)
+
+
+def lendir(Vol, name, r, h, col, crown=False, squash=0):
+    # kubah bertingkat tebal (atas rata) supaya tona jatuh sebagai satah; tiada kilat dicat
+    size = 2 * r + 4
+    v = Vol(size, size, h + 3 + (7 if crown else 0))
+    c = (size - 1) / 2
+    rr_, hh = r + squash, h - squash * 2
+    t = 3 if r > 12 else 2  # tebal setiap tingkat
+    mid, rz = hh * .3, hh * .7
+    v.put((np.hypot(v.x - c, v.y - c) <= rr_ * .86) & (v.z == 0), col)
+    for z0 in range(1, hh, t):  # profil kubah seperti badan lama, tetapi setiap tingkat rata di atas
+        u = max(0, (z0 + t / 2 - mid) / rz)
+        k = np.sqrt(max(0, 1 - u * u))
+        if k > .2:
+            v.put((np.hypot(v.x - c, v.y - c) <= rr_ * k) & (v.z >= z0) & (v.z <= min(hh - 1, z0 + t - 1)), col)
+    e = max(1, r // 5)
+    for sx in (-1, 1):  # mata tertanam di permukaan depan
+        cx = c + sx * r * 0.38
+        eye = (abs(v.x - cx) <= e) & (v.z >= hh * 0.36) & (v.z <= hh * 0.36 + 2 * e + 1) & (v.y > c + r * 0.45)
+        v.put(eye & (v.a[..., 3] > 0), HITAM)
+    if crown:
+        top = hh - 1
+        ring = np.hypot(v.x - c, v.y - c)
+        band = (ring <= 7.5) & (ring >= 5)
+        v.put(band & (v.z >= top) & (v.z <= top + 3), EMAS)
+        spikes = (abs(v.x - c) < 1.6) | (abs(v.y - c) < 1.6)
+        v.put(band & spikes & (v.z > top + 3) & (v.z <= top + 6), EMAS)
+    v.save(name, tona=2)
