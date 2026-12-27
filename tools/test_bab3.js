@@ -1,4 +1,4 @@
-// Ujian penerimaan Bab 3 (Bendang Tanpa Bayang): peta, menu Ikut jalan Tok, papan pulang, dua pintu limpah dalam dua urutan,
+// Ujian penerimaan Bab 3 (Bendang Tanpa Bayang): peta, jalan kaki Kampung-Bendang, dua pintu limpah dalam dua urutan,
 // roda, Penjaga Sekam (sapuan, lingkar, denyut, perlindungan tiang, ikatan), petak kering, bab3.surat dan Paut Akar,
 // dua sampingan dengan salinan awal, simpanan lama dan v5, ganjaran sekali, hujung sementara dan nama dalang tersembunyi.
 // Guna: buka http://127.0.0.1:8123, mula game, kemudian: (await import('/tools/test_bab3.js')).run()
@@ -42,29 +42,38 @@ export function run() {
   ok(obj('pintu_limpah').map((o) => o.x).join() === `${c(11)},${c(35)}` && obj('pintu_limpah').every((o) => o.y < c(29) && o.y >= c(27)) && S.titik.alur_b.x === c(11) && S.titik.alur_t.x === c(35) && S.titik.alur_b.y === c(29), 'pintu limpah (11,29) (35,29)');
   ok(S.titik.roda.x === c(23) && S.titik.roda.y === c(23) && S.titik.simpul.x === c(25) && S.titik.buku.x === c(27) && S.titik.buku.y === c(38), 'roda, simpul, buku timbang');
   ok(obj('tiang_jelapang').map((o) => `${(o.x - 8) / 16},${(o.y - 8) / 16}`).sort().join() === '18,15,18,9,29,15,29,9' && W.boss.x === c(23) && W.boss.y === c(12) && obj('chest', (o) => o.id === 'petak')[0]?.y === c(6), 'tiang, Penjaga, petak kering');
-  ok(obj('papan', (o) => o.pulang).length === 1 && obj('papan', (o) => o.pulang)[0].x === c(24) && obj('papan', (o) => o.pulang)[0].y === c(44), 'papan Pulang ke simpang (24,44)');
-  ok((W.exits || []).length === 0 && S.jalan?.[0].peta === 'bendang' && S.jalan[0].selepas === 'tamat', 'masuk melalui Tok sahaja');
+  const KW = g.worlds.kampung.map, keB = KW.exits.find((x) => x.to === 'bendang'), keK = W.exits.find((x) => x.to === 'kampung');
+  ok(!obj('papan', (o) => o.pulang).length && obj('papan').length >= 1 && !S.jalan, 'tiada papan Pulang atau menu Ikut jalan');
+  ok(keB && keB.x < 16 && keB.needs === 'tanda_air' && keB.kunci && keB.tx === W.spawn.x && keB.ty === W.spawn.y && [0, 3, 7].every((x) => ',='.includes(KW.ground[31][x]) && ',='.includes(KW.ground[32][x])), 'jalan barat Kampung ke Bendang');
+  ok(keK && W.exits.length === 1 && keK.y > 46 * 16 && [44, 45, 46, 47].every((y) => T(24, y) === ',') && !g.worlds.kampung.objects.some((o) => o.x < 128 && o.y > 31 * 16 && o.y < 33 * 16 && o.solid), 'lorong selatan Bendang ke Kampung');
   const BT = g.bal.enemies.tikus_padi, BP = g.bal.enemies.penjaga_sekam;
   ok([BT.hp, BT.atk, BT.speed, BT.sight, BT.radius, BT.xp, BT.gold[0], BT.respawn].join('/') === '36/10/55/48/5/10/2/32' && BT.leash === 56 && BT.drops[0].join() === 'kuih,0.15' && BT.serang.wind === 0.7 && BT.serang.length === 36 && BT.serang.width === 10 && BT.serang.rest === 1, 'imbangan tikus_padi');
   ok([BP.hp, BP.atk, BP.speed, BP.sight, BP.radius, BP.xp, BP.gold[0], BP.respawn].join('/') === '560/14/34/180/14/80/35/0' && !BP.drops.length && BP.serang.radius === 48 && BP.serang.arc === 130 && BP.serang.wind === 0.85 && BP.serang.rest === 1, 'imbangan penjaga_sekam');
   ok(W.enemies.filter((e) => e.type === 'tikus_padi').map((e) => `${(e.x - 8) / 16},${(e.y - 8) / 16}`).join() === '6,26,40,33', 'tikus (6,26) (40,33)');
 
-  // 2. Tok: Ikut jalan selepas tamat sahaja, titik selamat disimpan, papan pulang kembali ke sisi Tok
-  prep({ done: upto('tamat') }); stand(npc('tok')); press('KeyE');
-  ok(!labels().includes('Ikut jalan'), `Ikut jalan sebelum tamat: ${labels()}`); through();
+  // 2. jalan kaki: pintu barat Kampung terkunci dengan sebab sebelum tamat, terbuka selepasnya, dan lorong selatan Bendang pulang
+  const ev = []; const emit0 = g.emit; g.emit = (e, d) => { ev.push([e, d]); emit0.call(g, e, d); };
+  const jalan = (x, y, dx, dy, n = 90) => { Object.assign(g.player, { x, y }); for (let i = 0; i < n; i++) { const id = g.mapId; upd(1, { x: dx, y: dy }); if (g.mapId !== id) break; } };
+  prep({ done: upto('tamat') }); jalan(40, 512, -1, 0);
+  const kunci = ev.find(([e]) => e === 'exitLocked');
+  ok(g.mapId === 'kampung' && kunci?.[1]?.kunci === keB.kunci, `pintu barat terkunci sebelum tamat: ${g.mapId} ${kunci?.[1]?.kunci}`);
+  ok(!g.props().some((o) => o.id === 'pintu'), 'tiada tanda pintu sebelum langkah di bendang');
   prep({ done: upto('tanda_air') }); stand(npc('tok')); press('KeyE');
-  ok(ui.line.text === S.reaksi.tok[0][1] && labels() === 'Ikut jalan,Tanya tugas,Kembali', `menu Tok ${labels()}`);
-  ok(g.markOf('npc', 'tok') === 'utama', 'tanda Tok semasa langkah di bendang');
+  ok(ui.line.text === S.reaksi.tok[0][1] && labels() === 'Tanya tugas,Kembali', `menu Tok ${labels()}`);
   through('Tanya tugas'); ok(m.main.step.id === 'tanda_air', 'Tanya tugas tidak maju');
-  const at = { x: g.player.x, y: g.player.y }; press('KeyE'); through('Ikut jalan');
-  ok(g.mapId === 'bendang' && g.player.x === W.spawn.x && g.player.y === W.spawn.y && g.pulang?.x === at.x && g.pulang.y === at.y && !g.blocked(at.x, at.y, 5), `Ikut jalan ${g.mapId} ${JSON.stringify(g.pulang)}`);
-  const sv = g.save(); ok(sv.pulang?.x === at.x, 'titik selamat dalam simpanan'); g.load(JSON.parse(JSON.stringify(sv))); ok(g.pulang?.x === at.x && g.mapId === 'bendang', 'titik selamat selepas muat');
-  ok(g.markOf('npc', 'salmah') === 'utama', 'tanda Salmah');
-  const papan = obj('papan', (o) => o.pulang)[0]; Object.assign(g.player, { x: papan.x, y: papan.y - 14 });
-  ok(g.nearby()?.kind === 'pulang', `papan pulang ${g.nearby()?.kind}`); press('KeyE');
-  ok(g.mapId === 'kampung' && g.player.x === at.x && g.player.y === at.y, 'pulang ke sisi Tok');
-  prep({ done: upto('tanda_air'), map: 'bendang' }); g.pulang = null; Object.assign(g.player, { x: papan.x, y: papan.y - 14 }); press('KeyE');
-  ok(g.mapId === 'kampung' && !g.blocked(g.player.x, g.player.y, 5), 'pulang tanpa titik tersimpan');
+  ok(g.markOf('npc', 'tok') !== 'utama', 'Tok tidak lagi ditanda');
+  const tp = g.props().find((o) => o.id === 'pintu'); ok(tp?.mark === 'utama' && tp.x === keB.x && tp.y === keB.y, `tanda pintu barat ${JSON.stringify(tp)}`);
+  ok(g.pintuKe('bendang') === keB && g.pintuKe('paya')?.to === 'paya', 'laluan pintu');
+  ev.length = 0; jalan(40, 512, -1, 0);
+  ok(g.mapId === 'bendang' && g.player.x === W.spawn.x && g.player.y === W.spawn.y && !g.blocked(g.player.x, g.player.y, 5), `jalan ke bendang ${g.mapId} ${g.player.x},${g.player.y}`);
+  ok(g.kawasan === 'bendang' && g.jelajah.has('bendang') && ev.some(([e, d]) => e === 'jumpa' && d.nama === 'Bendang Tiga Parit'), 'Bendang ditemui');
+  const sv = g.save(); ok(sv.jelajah.includes('bendang') && !('pulang' in sv), 'jelajah dalam simpanan'); g.load(JSON.parse(JSON.stringify(sv))); ok(g.jelajah.has('bendang') && !g.jelajah.has('jelapang') && g.mapId === 'bendang', 'jelajah selepas muat');
+  ok(g.markOf('npc', 'salmah') === 'utama' && !g.props().some((o) => o.id === 'pintu'), 'tanda Salmah, tiada tanda pintu di bendang');
+  jalan(keK.x, keK.y - 30, 0, 1);
+  ok(g.mapId === 'kampung' && g.player.x === keK.tx && g.player.y === keK.ty && !g.blocked(g.player.x, g.player.y, 5), `lorong selatan pulang ke Kampung ${g.mapId} ${g.player.x},${g.player.y}`);
+  prep({ done: upto('bab3.surat'), map: 'bendang' }); ok(g.jelajah.has('jelapang') && g.jelajah.has('sarang') && g.jelajah.has('paya'), `jelajah simpanan lama ${[...g.jelajah]}`);
+  Object.assign(g.player, { x: c(24), y: c(12) }); ok(g.kawasan === 'jelapang', 'kawasan jelapang');
+  g.emit = emit0;
 
   // 3. Salmah dan dua pintu limpah: kedua-dua urutan, ulang E, muat semula 0/2 1/2
   prep({ done: upto('tanda_air'), map: 'bendang' }); stand(npc('salmah')); press('KeyE');
@@ -247,7 +256,7 @@ export function run() {
   ok(g.liarLarang(c(24), c(38)) && g.liarLarang(S.titik.roda.x, S.titik.roda.y) && !g.liarLarang(c(6), c(26)), 'larangan jalan/titik');
 
   // 12. nama dalang: data, NPC dan jurnal setiap langkah Bab 3
-  const visible = JSON.stringify([S.misi, S.petunjuk, S.quest, S.titik, S.adegan, Object.values(S.reaksi), S.jalan, Object.values(S.npcs).map((n) => [n.name, n.shop, n.lines])]);
+  const visible = JSON.stringify([S.misi, S.petunjuk, S.quest, S.titik, S.adegan, Object.values(S.reaksi), Object.values(S.npcs).map((n) => [n.name, n.shop, n.lines])]);
   ok(!SECRET.test(visible), 'nama dalang dalam data Bab 3');
   for (let i = m.mainLine.indexOf('tamat'); i <= m.mainLine.length; i++) {
     prep({ done: m.mainLine.slice(0, i).concat(i > m.mainLine.indexOf('arus_roda') ? ['kira_mula', 'bidan_mula'] : []), map: i > 14 && i < 19 ? 'bendang' : 'kampung' });
@@ -259,7 +268,7 @@ export function run() {
   ok(ui.dialog && !SECRET.test(ui.dialog.name + ui.line.text) && ui.dialog.name === 'Pendayung' && ui.line.text === S.reaksi.awang[0][1], `Pendayung selepas tamat: ${ui.dialog?.name}`); through('Kembali');
 
   g.load(keep); R().view.setMap(g.map);
-  return out.length ? out.join('\n') : `ok: peta, Ikut jalan + papan pulang, dua urutan pintu + ulang E + muat, roda, Penjaga [${info.slice(0, 4)}], petak, surat, Paut selepas surat, dua sampingan + salinan awal, simpanan v1-v5, tikus, tiada nama dalang`;
+  return out.length ? out.join('\n') : `ok: peta, jalan kaki barat + lorong selatan + jelajah, dua urutan pintu + ulang E + muat, roda, Penjaga [${info.slice(0, 4)}], petak, surat, Paut selepas surat, dua sampingan + salinan awal, simpanan v1-v5, tikus, tiada nama dalang`;
 }
 
 // Kit tanpa latihan selepas Bab 2: tahap 7, tiada ilmu atau mata latihan, keris + baju besi + azimat kelip, laju 78 dan jarak pukul 27.

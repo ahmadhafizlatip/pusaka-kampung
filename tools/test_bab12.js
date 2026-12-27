@@ -10,7 +10,7 @@ const KEY = 'pusaka-kampung-save';
 // keadaan v3 terus: langkah selesai, peta dan kedudukan hero
 export function prep({ done = [], map = 'kampung', x, y, pin = null, kiraan = {}, bag, gold = 0 } = {}) {
   const { game: g, view, ui } = R();
-  if (R().adegan.on) R().adegan.finish(); if (ui.dialog) ui.close(); if (ui.panel) ui.closePanel();
+  if (R().adegan.on) R().adegan.finish(); if (R().peta?.on) R().peta.close(); if (ui.dialog) ui.close(); if (ui.panel) ui.closePanel();
   ui.queue = []; clearTimeout(ui.toastT); document.getElementById('toast').classList.remove('on');
   g.reset();
   const s = g.save(), m = g.misi;

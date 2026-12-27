@@ -16,7 +16,16 @@ const SOLID = {
   pillar: { r: 8 }, pillar_broken: { r: 8 }, lamp: { r: 3 }, pelita: { r: 3 }, pisang: { r: 8 }, pisangb: { r: 8 }, raya: { r: 6 }, semak: { r: 8 }, chest: { r: 8 },
   roda: { hw: 3, hl: 14 }, pintu_limpah: { r: 4 }, takuk: { r: 3 }, buku_timbang: { r: 7 }, pintu_jelapang: { hw: 24, hl: 4 }, tiang_jelapang: { r: 9 }, guni_tampal: { r: 7 }, // Bab 3
 };
-const PEJAL = 'xX'; // tile sempadan pejal dan dinding jelapang (peta Bab 3)
+const PEJAL = 'xX';
+// Kawasan untuk skrin peta dan suasana: peta, segi empat dalam peta (unit dunia) bagi sub-kawasan, langkah yang
+// membuktikan pemain pernah ke situ (simpanan lama tanpa rekod jelajah). Sub-kawasan didahulukan.
+export const KAWASAN = {
+  kampung: { peta: 'kampung', nama: 'Kampung' },
+  sarang: { peta: 'paya', nama: 'Sarang Buaya', zon: [256, 464, 512, 720], selepas: 'buaya' },
+  paya: { peta: 'paya', nama: 'Paya Kelip-kelip', selepas: 'nek' },
+  jelapang: { peta: 'bendang', nama: 'Jelapang', zon: 'jelapang', selepas: 'sekam_jatuh' }, // zon peta (pelantar)
+  bendang: { peta: 'bendang', nama: 'Bendang Tiga Parit', selepas: 'tanda_air' },
+}; // tile sempadan pejal dan dinding jelapang (peta Bab 3)
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class Game {
@@ -56,6 +65,30 @@ export class Game {
     });
   }
 
+  // kawasan semasa pemain (sub-kawasan dahulu)
+  get kawasan() {
+    const p = this.player, inZ = (z) => { z = typeof z === 'string' ? this.map.zon?.[z] : z; return !!z && p.x >= z[0] && p.x < z[2] && p.y >= z[1] && p.y < z[3]; };
+    return Object.entries(KAWASAN).find(([, k]) => k.peta === this.mapId && (!k.zon || inZ(k.zon)))?.[0] || this.mapId;
+  }
+  // rekod kawasan yang ditemui (skrin peta): sekali bagi setiap kawasan
+  jumpa() {
+    const k = this.kawasan;
+    if (this.jelajah.has(k) || !KAWASAN[k]) return;
+    this.jelajah.add(k); this.emit('jumpa', KAWASAN[k]);
+  }
+  // laluan pintu dari peta ini ke peta lain (BFS ikut pintu keluar yang terbuka); pulangkan pintu pertama
+  pintuKe(to, from = this.mapId) {
+    if (!to || to === from) return null;
+    const seen = new Set([from]), q = [[from, null]];
+    for (const [id, first] of q) for (const x of this.worlds[id].map.exits || []) {
+      if (seen.has(x.to) || (x.needs && !this.misi.reached(x.needs))) continue;
+      const f = first || x;
+      if (x.to === to) return f;
+      seen.add(x.to); q.push([x.to, f]);
+    }
+    return null;
+  }
+
   enter(id, x, y) {
     Object.assign(this.player, { x, y, dash: null, kx: 0, ky: 0 });
     this.setWorld(id); this.emit('map');
@@ -91,7 +124,7 @@ export class Game {
       energy: p.energy, bag: { parang_lama: 1, tanjak_merah: 1, baju_melayu: 1, sampin_emas: 1, capal_kulit: 1, kuih: 2 }, equip: { ...MULA },
       stat: Object.fromEntries(STATS.map((k) => [k, this.bal.stat.base])), mata: 0, ilmu: [], latih: null, guruMata: [], slot: [...SLOT_MULA], tetikus: null,
       moving: false, walk: 0, attackT: 0, cool: 0, inv: 0, ghost: 0, dash: null, spinT: 0, ilmuT: 0, tepis: null, patuk: null, cds: {}, kx: 0, ky: 0, makan: null };
-    this.time = 0; this.mati = {}; this.latihan = null; this.pulang = null; this.kampung?.reset();
+    this.time = 0; this.mati = {}; this.latihan = null; this.jelajah = new Set(['kampung']); this.kampung?.reset();
     this.syncChests();
     this.setWorld('kampung');
   }
@@ -106,7 +139,7 @@ export class Game {
   save() {
     const { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag, equip, stat, mata, ilmu, latih, guruMata, slot, tetikus } = this.player;
     return { v: SAVE, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip }, stat: { ...stat }, mata, ilmu: [...ilmu], latih, guruMata: [...guruMata], slot: [...slot], tetikus },
-      map: this.mapId, taken: [...this.taken], misi: this.misi.save(), liar: this.liarSave(), pulang: this.pulang && { ...this.pulang }, ...(this.kampung && { kampung: this.kampung.save() }) };
+      map: this.mapId, taken: [...this.taken], misi: this.misi.save(), liar: this.liarSave(), jelajah: [...this.jelajah], ...(this.kampung && { kampung: this.kampung.save() }) };
   }
 
   // baki saat sebelum setiap haiwan liar yang mati muncul semula
@@ -125,7 +158,6 @@ export class Game {
     const fresh = this.player;
     Object.assign(this.player, s.player);
     this.taken = [...(s.taken || [])];
-    this.pulang = Number.isFinite(s.pulang?.x) && Number.isFinite(s.pulang?.y) ? { x: s.pulang.x, y: s.pulang.y } : null; // titik pulang di sisi Tok
     let fresh2;
     if (s.v >= SAVE_V) fresh2 = this.misi.load(s.misi || {});
     else { // pindah simpanan versi 1-2: satu `stage` linear menjadi keadaan setiap misi
@@ -143,7 +175,14 @@ export class Game {
     this.kampung?.load(s.kampung); // kesan makanan dan sebutan Mak Kiah; simpanan lama bermula kosong
     this.syncChests();
     this.setWorld(this.worlds[s.map] ? s.map : 'kampung');
+    this.jelajah = new Set(['kampung', ...this.jelajahLama(), ...(s.jelajah || []).filter((k) => KAWASAN[k])]);
+    this.jelajah.add(this.kawasan);
     return true;
+  }
+  // simpanan tanpa rekod jelajah (sebelum skrin peta): kawasan yang pasti sudah dilalui ikut kemajuan misi
+  jelajahLama() {
+    const m = this.misi;
+    return Object.entries(KAWASAN).filter(([, k]) => k.selepas && m.done(k.selepas)).map(([id]) => id);
   }
 
   // Simpanan v1-v3 -> v4, sekali sahaja. ATK dan HP asas tersimpan (termasuk asahan) dikekalkan, mata tertunggak
@@ -471,6 +510,7 @@ export class Game {
     this.updateWaves(dt); this.updateShots(dt); this.updateLatihan(dt);
     const home = this.mapId;
     this.checkExits();
+    this.jumpa();
     if (this.mapId !== home) return;
     for (const c of this.pickups) {
       c.t += dt;
@@ -490,7 +530,7 @@ export class Game {
     for (const x of this.map.exits || []) if (dist(x, this.player) < x.r) {
       inside = true;
       if (!x.needs || this.misi.reached(x.needs)) return this.enter(x.to, x.tx, x.ty);
-      if (!this.warned) this.emit('exitLocked');
+      if (!this.warned) this.emit('exitLocked', x);
     }
     this.warned = inside;
   }
@@ -1016,28 +1056,11 @@ export class Game {
     this.misi.petunjuk.add(id); this.emit('petunjuk', c);
   }
 
-  // ---- Bab 3+: reaksi penduduk, peringatan, Ikut jalan dan papan pulang ----
+  // ---- Bab 3+: reaksi penduduk dan peringatan ----
   // baris terakhir dalam story.reaksi yang langkahnya selesai (null kalau tiada)
   reaksi(id) { let out = null; for (const [s, l] of this.story.reaksi?.[id] || []) if (this.misi.done(s)) out = l; return out; }
   // peringatan tugas: objektif tepat dengan kiraan unik
   ingat(st) { return `${st.objective}${st.count > 1 ? ` (${this.misi.count(st.id)}/${st.count})` : ''}`; }
-  // destinasi menu Ikut jalan ikut langkah selesai (story.jalan); peta mesti wujud
-  jalan() { return (this.story.jalan || []).filter((j) => this.misi.done(j.selepas) && this.worlds[j.peta]); }
-  ikutJalan(n, list) {
-    if (list.length === 1) { this.berangkat(list[0]); return null; }
-    return { name: n.name, lines: [list.map((j) => j.nama).join(' · ')], choice: [...list.map((j) => ({ label: j.nama, pick: () => (this.berangkat(j), null) })), { label: 'Kembali', pick: () => null, back: true }] };
-  }
-  // simpan titik selamat di sisi Tok sebelum berangkat (enter() menyimpan permainan)
-  berangkat(j) {
-    const p = this.player, m = this.worlds[j.peta].map, at = m.masuk || m.spawn;
-    if (this.mapId === 'kampung' && !this.blocked(p.x, p.y, this.bal.player.radius)) this.pulang = { x: p.x, y: p.y };
-    this.enter(j.peta, at.x, at.y);
-  }
-  pulangKe() {
-    const tok = this.worlds.kampung.npcs.find((n) => n.id === 'tok'), at = this.pulang || { x: tok.x, y: tok.y + 18 };
-    this.enter('kampung', at.x, at.y);
-  }
-
   die() {
     const p = this.player, lost = Math.floor(p.gold / 2);
     this.kampung?.pengsan(); // pengsan memadam kesan makanan
@@ -1081,7 +1104,7 @@ export class Game {
     let best = null, bd = 28;
     const see = (o, kind, r = 28, as = o) => { const d = dist(o, p); if (d < r) all.push({ kind, o: as, d }); if (d < bd && as === o) { bd = d; best = { kind, o }; } };
     this.npcs.forEach((n) => see(n, 'npc'));
-    this.objects.forEach((o) => { if (o.type === 'chest' && !o.open && (!o.rupa || this.misi.find('open', o.id).length)) see(o, 'chest'); else if (o.pulang) see(o, 'pulang'); }); // petak: hanya bila langkahnya berjalan
+    this.objects.forEach((o) => { if (o.type === 'chest' && !o.open && (!o.rupa || this.misi.find('open', o.id).length)) see(o, 'chest'); }); // petak: hanya bila langkahnya berjalan
     this.herbs.forEach((o) => see(o, 'collect'));
     if (!this.kampung) return best;
     this.kampung.near(see); // meja gerai membuka kedai penjualnya
@@ -1101,7 +1124,6 @@ export class Game {
       if (st.type === 'aktifkan') return { name: '', lines: st.kiraanLines[this.misi.sasaranOf(st.id).length], after: () => this.advance(st.id, 1, k.id) };
       return { name: '', lines: st.lines, after: () => this.advance(st.id) };
     }
-    if (t.kind === 'pulang') { this.pulangKe(); return null; }
     if (t.kind === 'chest') {
       const q = this.misi.find('open', t.o.id)[0]?.step;
       if (!q) return { name: 'Peti', lines: ['Peti ni terkunci oleh satu kuasa ganjil.'] };
@@ -1135,9 +1157,8 @@ export class Game {
     const service = n.heal ? { label: 'Rawatan', pick: () => (heal(), teach && this.emit('guru', n), null) } : n.shop ? { label: 'Kedai', pick: () => (this.emit('shop', n), null) }
       : teach ? { label: 'Ilmu', pick: () => (this.emit('guru', n), null) } : null;
     const reminder = ms?.reminder && (ms.guide || 'tok') === n.id ? (ms.reminder === true ? [this.ingat(ms)] : ms.reminder) : null;
-    const jalan = n.id === 'tok' ? this.jalan() : [], ikut = jalan.length ? [{ label: 'Ikut jalan', pick: () => this.ikutJalan(n, jalan) }] : [];
-    if (urusan.length || reminder || ikut.length) {
-      const choice = [...urusan, ...(service ? [service] : []), ...ikut, ...(reminder ? [{ label: 'Tanya tugas', pick: () => ({ name: n.name, lines: reminder }) }] : []), { label: 'Kembali', pick: () => null, back: true }];
+    if (urusan.length || reminder) {
+      const choice = [...urusan, ...(service ? [service] : []), ...(reminder ? [{ label: 'Tanya tugas', pick: () => ({ name: n.name, lines: reminder }) }] : []), { label: 'Kembali', pick: () => null, back: true }];
       return { name: n.name, lines, choice };
     }
     if (service) return { name: n.name, lines, after: () => service.pick() };
@@ -1167,9 +1188,8 @@ export class Game {
   markOf(kind, id) {
     const m = this.misi, t = m.tracked, ms = m.main?.step;
     if (this.hits(ms, kind, id)) return 'utama';
-    // penunjuk luar peta bawa ke pintu dahulu: Tok (Ikut jalan) di Kampung, papan pulang di peta lain
-    const ke = ms && this.petaLangkah(ms);
-    if (ke && ke !== this.mapId && ((kind === 'npc' && id === 'tok' && this.mapId === 'kampung' && this.jalan().some((j) => j.peta === ke)) || (kind === 'pulang' && ke === 'kampung'))) return 'utama';
+    // penunjuk luar peta: pintu keluar pertama di laluan ke peta langkah itu
+    if (kind === 'pintu' && ms && this.pintuKe(this.petaLangkah(ms)) === id) return 'utama';
     if (m.pin && t && t.misi.jenis !== 'utama' && this.hits(t.step, kind, id)) return 'semat';
     if (kind === 'npc' && m.current().some((c) => c.misi.jenis !== 'utama' && m.offered(c.misi) && this.hits(c.step, kind, id))) return 'tawaran';
     return null;
@@ -1178,7 +1198,7 @@ export class Game {
   // objek visual baharu (tiada perlanggaran) dan tanda titik: ikut peta dan kemajuan; name null = tanda sahaja
   props() {
     const out = [];
-    for (const o of this.objects) if (o.pulang) { const mark = this.markOf('pulang', o.id); if (mark) out.push({ id: 'pulang', name: null, x: o.x, y: o.y, mark }); }
+    for (const x of this.map.exits || []) { const mark = this.markOf('pintu', x); if (mark) out.push({ id: 'pintu', name: null, x: x.x, y: x.y, mark }); }
     for (const [id, k] of Object.entries(this.story.titik || {})) {
       if (k.peta !== this.mapId || (k.muncul && !this.misi.done(k.muncul)) || (k.hilang && this.misi.done(k.hilang))) continue;
       const mark = this.markOf('titik', id);

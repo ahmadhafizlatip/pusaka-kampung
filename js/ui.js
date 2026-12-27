@@ -79,9 +79,9 @@ export class UI {
     }
     const heals = game.healCount; set('kuihn', `Pulih ${heals}`); $('potion').dataset.state = heals ? 'ok' : 'energy';
     const t = !this.busy && game.nearby();
-    $('prompt').hidden = !t; if (t) set('prompttext', (t.kind === 'chest' ? t.o.kata || 'Buka peti' : t.kind === 'collect' ? 'Petik teratai' : t.kind === 'titik' || t.kind === 'pulang' ? t.o.kata : game.kampung?.label(t) || `Cakap dengan ${t.o.name}`) + (t.others?.length ? ` · Tab: ${t.others[0]}` : ''));
+    $('prompt').hidden = !t; if (t) set('prompttext', (t.kind === 'chest' ? t.o.kata || 'Buka peti' : t.kind === 'collect' ? 'Petik teratai' : t.kind === 'titik' ? t.o.kata : game.kampung?.label(t) || `Cakap dengan ${t.o.name}`) + (t.others?.length ? ` · Tab: ${t.others[0]}` : ''));
     const mk = this.makanTeks(); $('makan').hidden = !mk; if (mk) set('makantext', mk);
-    const eb = $('ebtn'), verb = (t?.kind === 'titik' || t?.kind === 'pulang' || t?.kind === 'chest') && t.o.kata ? t.o.kata.split(' ')[0] : 'Cakap'; if (eb && eb.textContent !== verb) eb.textContent = verb; // butang sentuh ikut kata kerja
+    const eb = $('ebtn'), verb = (t?.kind === 'titik' || t?.kind === 'chest') && t.o.kata ? t.o.kata.split(' ')[0] : 'Cakap'; if (eb && eb.textContent !== verb) eb.textContent = verb; // butang sentuh ikut kata kerja
     const boss = game.bossNear, near = !!boss;
     $('boss').hidden = !near; if (near) set('bossname', game.bal.enemies[boss.type].name); if (near) $('bossfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
   }

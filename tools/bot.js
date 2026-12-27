@@ -6,6 +6,7 @@
 export function sedia(R = window.__rpg) {
   if (!R.playing) R.mula();
   if (R.adegan.on) R.adegan.finish();
+  if (R.peta?.on) R.peta.close(); // skrin peta juga menghentikan permainan
   R.ui.close(); R.ui.closePanel(); R.input.stick = [0, 0]; R.input.held = false; // dialog atau panel terbuka juga menghentikan hero
   if (!R.playing) throw new Error('Bot: permainan tidak bermula');
 }
@@ -106,17 +107,17 @@ export function run({ dodge = true, only = null } = {}) {
   travel('paya'); visit('nek'); rec('akar menutup', routeWith(G.map.boss, 3.9) ? 'BOCOR' : 'ok');
   for (let i = 0; i < 4; i++) { const h = G.herbs.sort((a, b) => dist(a) - dist(b))[0], v = go(() => h, 22); talk(); rec('teratai', v); }
   visit('nek'); R.ui.closePanel(); learn('wave', 'nek'); visit('awang'); R.ui.closePanel(); G.buy('ubat_akar'); if (P.mata) G.train({ str: P.mata }); rec('buaya', hunt('buaya')); chest('sarang'); titi(); travel('kampung'); visit('tok');
-  // Bab 3: Tok > Ikut jalan, Salmah, dua pintu limpah, roda, Penjaga Sekam (berlindung di belakang tiang), petak, pulang, Tok
+  // Bab 3: jalan barat ke Bendang, Salmah, dua pintu limpah, roda, Penjaga Sekam (berlindung di belakang tiang), petak, lorong selatan pulang, Tok
   const obj = (f) => () => G.objects.find(f);
   const periksa = (n, get, near = 20) => { const v = go(get, near); talk(); rec(n, v); };
-  visit('tok', 'Ikut jalan'); rec('ke bendang', G.mapId === 'bendang' ? 'ok' : 'GAGAL');
+  travel('bendang');
   visit('salmah');
   for (const a of ['alur_b', 'alur_t']) periksa(a, obj((o) => o.alur === a && o.type === 'pintu_limpah'), 22);
   const rd = G.story.titik.roda; periksa('roda', () => (G.misi.done('arus_roda') ? null : rd), 14);
   rec('penjaga_sekam', sekam()); for (let i = 0; i < 30 && !R.ui.dialog; i++) step(0, 0, false); if (R.ui.dialog) talk(); // baris selepas ikatan putus
   if (P.mata) G.train({ str: P.mata });
   periksa('petak', obj((o) => o.id === 'petak'), 26);
-  periksa('pulang', () => (G.mapId === 'bendang' ? G.objects.find((o) => o.pulang) : null), 18);
+  travel('kampung');
   visit('tok');
   R.input.stick = [0, 0]; R.input.held = false; G.emit = emit;
   return log.join('\n');
