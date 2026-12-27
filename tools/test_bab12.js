@@ -209,6 +209,10 @@ export function run() {
   g.advance('titi_bekas'); g.advance('tamat'); ok(g.player.gold === 165, 'v3 lama: tiada hadiah berulang');
   const old3b = JSON.parse(JSON.stringify(old3)); old3b.misi.selesai = STAGE_LAMA.slice(0, 12); old3b.misi.ganjaran = ['lapor', 'peti', 'pulang', 'rawat', 'sarang']; old3b.misi.pin = null;
   g.load(old3b); ok(g.quest.id === 'titi_bekas' && !m.done('titi_bekas'), 'v3 lama sebelum tamat: arah ke titi');
+  // v4 dari main (kelengkapan, sebelum titi_bekas wujud): sama, tanpa pindahan stat berulang
+  const v4 = g.save(); v4.misi = JSON.parse(JSON.stringify(old3.misi)); g.load(v4); const st4 = JSON.stringify(g.player.stat);
+  ok(m.done('titi_bekas') && !g.misi.main && g.ringkasan.length === 3 && g.save().v === 4, `v4 selepas tamat ${g.ringkasan.map((c) => c.id)}`);
+  g.load(g.save()); ok(JSON.stringify(g.player.stat) === st4, 'v4: stat kekal');
   // simpan selepas setiap ganjaran sampingan dan muat dua kali
   prep({ done: m.mainLine });
   for (const id of ['timba_mula', 'timba_tarik', 'timba_lapor', 'pahat_mula', 'pahat_ambil', 'pahat_padan', 'kain_mula', 'kain_padan', 'kain_lapor', 'bubu_mula', 'bubu_periksa', 'bubu_lapor']) {
@@ -231,5 +235,5 @@ export function run() {
   ok(S.adegan.titi.every((l) => l.who !== 'awang') && S.adegan.titi.filter((l) => l.who === 'Pendayung').length === 2, 'penutur adegan Pendayung');
 
   g.load(keep); R().view.setMap(g.map);
-  return out.length ? out.join('\n') : `ok: 26 langkah, 20 petunjuk, menu Urusan, titik [${info}], adegan titi 2 lajur + langkau + muat semula + pengsan, 28 simpanan lama + v3, tiada nama dalang`;
+  return out.length ? out.join('\n') : `ok: 26 langkah, 20 petunjuk, menu Urusan, titik [${info}], adegan titi 2 lajur + langkau + muat semula + pengsan, 28 simpanan lama + v3 + v4, tiada nama dalang`;
 }
