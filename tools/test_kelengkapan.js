@@ -74,6 +74,28 @@ export async function run() {
   P().hp = g.maxHp; g.gain('azimat_kelip'); g.use('azimat_kelip'); P().hp = g.maxHp; g.use('azimat_kelip'); ok(P().hp === g.maxHp, 'tanggal azimat: HP dihadkan, tiada rawatan percuma');
   ok(!g.buy('songkok_lis', g.npcs.find((n) => n.id === 'pakbesi')), 'Songkok belum dijual sebelum lapor');
 
+  // 3b. tab Semua: setiap barang kelengkapan dimiliki (semua slot) dengan ikon, nama, bonus dan tanda dipakai; klik = calon dalam Pakai
+  const U = R.ui, D = document, owned = Object.keys(g.items).filter((id) => P().bag[id] && g.items[id].slot);
+  U.openPanel('bag'); U.setTab('semua');
+  const tiles = [...D.querySelectorAll('#items .semua .sitem')], ids = tiles.map((t) => t.dataset.id);
+  ok(D.querySelector('#tabs [aria-selected="true"]')?.textContent === 'Semua', 'tab Semua tidak dipilih');
+  ok(ids.length === owned.length && owned.every((id) => ids.includes(id)), `Semua: ${ids} != ${owned}`);
+  ok(new Set(owned.map((id) => g.items[id].slot)).size >= 5, `Semua: slot ${[...new Set(owned.map((id) => g.items[id].slot))]}`);
+  for (const t of tiles) {
+    const it = g.items[t.dataset.id], on = P().equip[it.slot] === t.dataset.id;
+    ok(t.querySelector('canvas') && t.querySelector('span').textContent === it.name && t.querySelector('.fx').textContent === U.effects(it), `Semua: isi ${t.dataset.id}`);
+    ok(t.classList.contains('on') === on && !!t.querySelector('.dipakai') === on, `Semua: tanda dipakai ${t.dataset.id}`);
+  }
+  const lain = owned.find((id) => g.items[id].slot === 'baju' && P().equip.baju !== id), bajuLama = P().equip.baju;
+  tiles.find((t) => t.dataset.id === lain).click();
+  ok(U.tab === 'pakai' && U.slot === 'baju' && U.cand === lain && P().equip.baju === bajuLama, `klik Semua: tab ${U.tab} slot ${U.slot} calon ${U.cand}`);
+  ok(D.querySelector('.plist .pitem.cand') && D.querySelector('.doll-cv'), 'klik Semua: calon dan pratonton dalam Pakai');
+  [...D.querySelectorAll('#items .acts button')].find((b) => b.textContent === 'Pakai').click();
+  ok(P().equip.baju === lain && !U.cand, `klik Semua lalu Pakai: baju ${P().equip.baju}`);
+  U.setTab('semua'); ok(D.querySelector(`.sitem[data-id="${lain}"]`)?.classList.contains('on') && !D.querySelector(`.sitem[data-id="${bajuLama}"]`).classList.contains('on'), 'Semua: tanda dipakai dikemas kini');
+  D.querySelector(`.sitem[data-id="${lain}"]`).click(); ok(U.tab === 'pakai' && U.slot === 'baju' && U.cand === null, 'klik barang dipakai: pilih slot tanpa calon');
+  U.closePanel();
+
   // 4. guru dan latihan
   g.load({ ...old(3, { level: 1, gold: 50 }), misi: g.misi.fromStage(g.stageOf('lapor'), 0) }); P().ilmu = [];
   const besi = g.npcs.find((n) => n.id === 'pakbesi'), spin = g.skills.find((s) => s.id === 'spin');
@@ -134,6 +156,6 @@ export async function run() {
   const perf = `30 tukar: purata ${(times.reduce((a, b) => a + b, 0) / 30).toFixed(1)} ms, paling lama ${Math.max(...times).toFixed(1)} ms, jumlah ${Math.round(performance.now() - t0)} ms, cache ${K.cache.size}, heap ${mem} MB`;
 
   g.load(keep); R.dress();
-  return (out.length ? out.join('\n') : 'ok: pindahan v1-v3, formula stat, agihan, pakai/tanggal, guru dan latihan, rupa kawalan 64/64') + `\n${perf}`;
+  return (out.length ? out.join('\n') : 'ok: pindahan v1-v3, formula stat, agihan, pakai/tanggal, tab Semua, guru dan latihan, rupa kawalan 64/64') + `\n${perf}`;
 }
 const STATS = () => ['str', 'agi', 'dex', 'vit', 'sem', 'tuah'];

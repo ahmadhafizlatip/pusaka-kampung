@@ -83,14 +83,17 @@ body:has(#tetapan:not([hidden])) #title > * { opacity: .2; }
 
 /* kelengkapan: paper-doll, stat, guru */
 #panel.wide { width: min(860px, calc(100vw - 24px)); }
-.doll { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(220px, 1fr); gap: 12px; }
-.figure { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto auto auto auto; gap: 6px 8px; justify-items: center; align-items: center; background: #2b2438; padding: 10px; }
+.doll { display: grid; grid-template-columns: auto minmax(220px, 1fr); gap: 12px; }
+.figure { display: grid; grid-template-columns: auto auto auto; grid-template-rows: 1fr 1fr 1fr auto; gap: 6px 8px; justify-content: center; justify-items: center; align-items: center; background: #2b2438; padding: 10px; }
 .slot { width: 76px; min-height: 64px; padding: 4px; display: grid; justify-items: center; gap: 2px; background: var(--ink); color: var(--paper); border: 3px solid var(--paper); }
 .slot.focus { border-color: var(--gold); background: #3a3020; } .slot.empty { color: #a99cb8; border-style: dashed; }
 .slot canvas { width: 40px; height: 40px; image-rendering: pixelated; } .slot small { font-size: 11px; } .slot .kosong { font-style: normal; height: 40px; line-height: 40px; }
-.s-kepala { grid-area: 1 / 2; } .s-baju { grid-area: 2 / 1; } .s-azimat { grid-area: 2 / 3; } .s-pinggang { grid-area: 3 / 1; } .s-senjata { grid-area: 3 / 3; } .s-capal { grid-area: 4 / 2; }
-.doll-cv { grid-area: 2 / 2 / 4 / 3; width: 208px; height: 312px; image-rendering: pixelated; }
-.turn { grid-area: 5 / 1 / 6 / 4; display: flex; gap: 10px; align-items: center; } .turn button { min-width: 44px; min-height: 36px; }
+/* hero di tengah, slot di kiri dan kanan; .doll-cv ialah kanvas 38x41 (DOLL dalam js/ui.js), saiz CSS mesti gandaan bulat */
+.s-kepala { grid-area: 1 / 1; } .s-baju { grid-area: 2 / 1; } .s-pinggang { grid-area: 3 / 1; } .s-azimat { grid-area: 1 / 3; } .s-senjata { grid-area: 2 / 3; } .s-capal { grid-area: 3 / 3; }
+.doll-cv { grid-area: 1 / 2 / 4 / 3; width: 304px; height: 328px; image-rendering: pixelated; }
+@media (max-height: 700px) { .doll-cv { width: 266px; height: 287px; } }
+@media (max-width: 820px) { .doll-cv { width: 190px; height: 205px; } }
+.turn { grid-area: 4 / 1 / 5 / 4; display: flex; gap: 10px; align-items: center; } .turn button { min-width: 44px; min-height: 36px; }
 .pick { display: grid; align-content: start; gap: 8px; } .ptitle2 { color: var(--gold); font-size: 19px; }
 .plist { display: grid; gap: 4px; max-height: 210px; overflow-y: auto; }
 .pitem { display: grid; grid-template-columns: 32px 1fr; grid-template-rows: auto auto; column-gap: 8px; text-align: left; padding: 5px 8px; background: #352c45; color: var(--paper); border: 3px solid transparent; min-height: 44px; }
@@ -102,14 +105,28 @@ body:has(#tetapan:not([hidden])) #title > * { opacity: .2; }
 .srow { display: grid; grid-template-columns: 1fr auto 44px 44px; gap: 8px; align-items: center; background: #352c45; padding: 6px 10px; } .srow > div:first-child { display: grid; } .srow b { color: var(--gold); }
 .srow button { min-height: 40px; font-size: 18px; padding: 2px; } .sval { text-align: right; font-size: 13px; }
 .item .note { white-space: pre-line; }
+/* Kelengkapan > Semua: semua barang dimiliki, satu baris setiap slot */
+.semua { display: grid; gap: 6px; align-content: start; }
+.sgroup { display: grid; grid-template-columns: 84px 1fr; gap: 8px; align-items: center; } .sslot { color: var(--gold); font-size: 14px; }
+.sgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 6px; } .sgrid .note { margin: 0; align-self: center; }
+.sitem { grid-template-columns: 32px 1fr auto; align-content: center; } .sitem .fx { grid-column: 2 / 4; }
+.sitem .dipakai { grid-area: 1 / 3; color: #9fe39a; font-style: normal; font-weight: 700; padding-left: 4px; } .sitem.on { border-color: #9fe39a; }
+@media (max-height: 700px) { .semua { gap: 4px; } .sitem { padding: 3px 6px; min-height: 40px; } }
+@media (max-width: 640px) { .sgroup { grid-template-columns: 1fr; gap: 2px; } .sgrid { grid-template-columns: 1fr 1fr; } .sitem { padding: 4px 6px; column-gap: 6px; } }
+/* skrin sempit: slot sebaris di atas dan di bawah hero supaya hero dapat lebar penuh */
+@media (max-width: 640px) {
+  .doll { grid-template-columns: 1fr; } .figure { grid-template-columns: repeat(3, auto); grid-template-rows: auto auto auto auto; justify-content: space-evenly; }
+  .s-baju { grid-area: 1 / 1; } .s-kepala { grid-area: 1 / 2; } .s-azimat { grid-area: 1 / 3; } .s-pinggang { grid-area: 3 / 1; } .s-capal { grid-area: 3 / 2; } .s-senjata { grid-area: 3 / 3; }
+  .doll-cv { grid-area: 2 / 1 / 3 / 4; width: 228px; height: 246px; }
+  .srow { grid-template-columns: 1fr 44px 44px; } .sval { grid-column: 1; text-align: left; }
+}
 @media (max-height: 560px) {
   #panel.wide { padding: 10px 12px; gap: 6px; } #panel.wide #ptitle { font-size: 18px; } #panel.wide #pstats { display: none; }
-  .figure { padding: 6px; gap: 4px 6px; } .doll-cv { width: 104px; height: 156px; grid-area: 1 / 2 / 4 / 3; }
+  .figure { padding: 6px; gap: 4px 6px; grid-template-columns: auto auto auto; grid-template-rows: 1fr 1fr 1fr auto; justify-content: center; } .doll-cv { width: 114px; height: 123px; grid-area: 1 / 2 / 4 / 3; }
   .slot { width: 104px; min-height: 44px; grid-template-columns: 28px 1fr; align-items: center; text-align: left; } .slot canvas, .slot .kosong { width: 28px; height: 28px; line-height: 28px; }
   .s-kepala { grid-area: 1 / 1; } .s-baju { grid-area: 2 / 1; } .s-pinggang { grid-area: 3 / 1; } .s-azimat { grid-area: 1 / 3; } .s-senjata { grid-area: 2 / 3; } .s-capal { grid-area: 3 / 3; }
   .turn { grid-area: 4 / 1 / 5 / 4; } .turn .k { display: none; } .plist { max-height: 132px; } .statline { padding: 4px; gap: 2px 12px; font-size: 13px; }
 }
-@media (max-width: 640px) { .doll { grid-template-columns: 1fr; } .doll-cv { width: 156px; height: 234px; } .srow { grid-template-columns: 1fr 44px 44px; } .sval { grid-column: 1; text-align: left; } }
 
 /* ---- Kampung hidup: kedai Beli/Jual, makan di gerai ---- */
 .makan { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gold); } .makan canvas { width: 20px; height: 16px; image-rendering: pixelated; }

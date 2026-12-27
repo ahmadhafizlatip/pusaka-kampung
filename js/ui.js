@@ -6,6 +6,7 @@ import { KOD } from './kampung.js';
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+const DOLL = { w: 38, h: 41, x: 19, y: 35 }; // kanvas pratonton kelengkapan: saiz dan titik kaki hero (lihat .doll-cv dalam style.css)
 const SLOT = { kepala: 'Kepala', baju: 'Baju', pinggang: 'Pinggang', senjata: 'Senjata', azimat: 'Azimat', capal: 'Capal' };
 const STAT = { str: ['STR', 'Kekuatan'], agi: ['AGI', 'Ketangkasan'], dex: ['DEX', 'Ketepatan'], vit: ['VIT', 'Ketahanan'], sem: ['SEM', 'Semangat'], tuah: ['TUAH', 'Tuah'] };
 const TABS = [['utama', 'Utama'], ['sampingan', 'Sampingan'], ['petunjuk', 'Petunjuk']];
@@ -162,7 +163,7 @@ export class UI {
 
   tabsFor() {
     if (this.panel === 'jurnal') return TABS;
-    if (this.panel === 'bag') return [['pakai', 'Pakai'], ['stat', this.game.player.mata ? `Stat (${this.game.player.mata})` : 'Stat'], ['bekalan', 'Bekalan'], ['ilmuku', 'Ilmu']];
+    if (this.panel === 'bag') return [['pakai', 'Pakai'], ['semua', 'Semua'], ['stat', this.game.player.mata ? `Stat (${this.game.player.mata})` : 'Stat'], ['bekalan', 'Bekalan'], ['ilmuku', 'Ilmu']];
     if (this.panel === 'shop') { const T = [['beli', 'Beli'], ...(this.kedai.bolehJual ? [['jual', 'Jual']] : []), ...(this.keeper.guru ? [['ilmu', 'Ilmu']] : [])]; return T.length > 1 ? T : null; }
     return null;
   }
@@ -205,6 +206,7 @@ export class UI {
     if (this.tab === 'stat') return this.stats();
     if (this.tab === 'bekalan') return this.supplies();
     if (this.tab === 'ilmuku') return this.ilmuku();
+    if (this.tab === 'semua') return this.semua();
     const eq = p.equip, slot = this.slot, cand = this.cand ?? eq[slot], wrap = el('div', 'doll'), fig = el('div', 'figure'), pick = el('div', 'pick');
     for (const s of SLOTS) {
       const id = s === slot ? cand : eq[s], b = el('button', `slot s-${s}`);
@@ -213,7 +215,7 @@ export class UI {
       b.onclick = () => { this.slot = s; this.cand = null; this.render(); $('items').querySelector(`.s-${s}`)?.focus(); };
       fig.append(b);
     }
-    const cv = el('canvas', 'doll-cv'); cv.width = 52; cv.height = 78; this.cv = cv;
+    const cv = el('canvas', 'doll-cv'); cv.width = DOLL.w; cv.height = DOLL.h; this.cv = cv;
     const turn = el('div', 'turn'); turn.append(this.btn('↺', () => this.rotate(-1)), el('span', 'k', 'Q  Pusing  R'), this.btn('↻', () => this.rotate(1)));
     fig.append(cv, turn);
     // senarai barang bagi slot ini
@@ -243,6 +245,33 @@ export class UI {
     this.preview();
   }
 
+  // semua kelengkapan dimiliki, ikut slot; klik = pilih sebagai calon dalam Pakai (pratonton + banding + butang Pakai)
+  semua() {
+    const { game } = this, p = game.player, eq = p.equip, out = [];
+    for (const s of SLOTS) {
+      const own = Object.keys(game.items).filter((id) => p.bag[id] && game.items[id].slot === s);
+      const row = el('div', 'sgroup'), tiles = el('div', 'sgrid');
+      row.append(el('b', 'sslot', `${SLOT[s]} (${own.length})`), tiles); out.push(row);
+      if (!own.length) tiles.append(el('p', 'note', 'Tiada barang.'));
+      for (const id of own) {
+        const it = game.items[id], on = eq[s] === id, r = el('button', `pitem sitem${on ? ' on' : ''}`);
+        r.dataset.id = id; r.setAttribute('aria-label', `${it.name}, ${SLOT[s]}${on ? ', dipakai' : ''}. ${this.effects(it)}`);
+        r.append(this.icon(id, 24), el('span', '', it.name), el('small', 'fx', this.effects(it)));
+        if (on) r.append(el('i', 'dipakai', '✓'));
+        r.onclick = () => this.pilihSemua(id); r.title = on ? 'Dipakai' : 'Pilih untuk dipakai';
+        tiles.append(r);
+      }
+    }
+    const grid = el('div', 'semua'); grid.append(...out);
+    $('items').replaceChildren(grid);
+  }
+  pilihSemua(id) {
+    const it = this.game.items[id], eq = this.game.player.equip;
+    this.tab = 'pakai'; this.slot = it.slot; this.cand = id === eq[it.slot] ? null : id;
+    if (it.slot === 'senjata' && this.cand) this.swing = performance.now();
+    this.render(); $('items').querySelector('.pitem.cand, .pitem.on')?.focus();
+  }
+
   compare(a, b, e0, e1) {
     const o = [], f = (n, k, fmt = (x) => x, inv = false) => { if (a[k] !== b[k]) o.push(`${n} ${fmt(a[k])} → ${fmt(b[k])} (${(b[k] > a[k]) !== inv ? '▲' : '▼'})`); };
     f('Serangan', 'atk'); f('Pertahanan', 'def'); f('Darah', 'maxHp'); f('Kritikal', 'crit', (x) => `${Math.round(x * 100)}%`); f('Gandaan kritikal', 'critX', (x) => `×${x.toFixed(2)}`);
@@ -251,13 +280,14 @@ export class UI {
     return o.join('\n');
   }
 
-  // pratonton x4 daripada stack pakaian sebenar (atau calon); senjata baharu: pose serang sekali
+  // pratonton daripada stack pakaian sebenar (atau calon); senjata baharu: pose serang sekali. Kanvas dipotong rapat
+  // pada sempadan hero (serangan senjata terpanjang x -18..17, tanjak y -34, bayang +5); CSS membesarkan ikut gandaan bulat.
   preview() {
     const cv = this.cv; if (!cv || !this.pakaian || !cv.isConnected) return;
     const eq = { ...this.game.player.equip, [this.slot]: this.cand ?? this.game.player.equip[this.slot] }, s = this.pakaian.set(eq);
     const atk = this.swing && performance.now() - this.swing < 650, f = s[atk ? 'hero_attack' : 'hero_idle'].frame((this.turn / 8) * Math.PI * 2, OPEN), g = cv.getContext('2d');
-    g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#00000044'; g.beginPath(); g.ellipse(26, 68, 13, 5, 0, 0, 7); g.fill();
-    g.drawImage(f.img, 26 + f.x, 68 + f.y);
+    g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#00000044'; g.beginPath(); g.ellipse(DOLL.x, DOLL.y, 13, 5, 0, 0, 7); g.fill();
+    g.drawImage(f.img, DOLL.x + f.x, DOLL.y + f.y);
     clearTimeout(this.swingT); if (atk) this.swingT = setTimeout(() => this.preview(), 680);
   }
 
