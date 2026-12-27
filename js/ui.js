@@ -163,7 +163,7 @@ export class UI {
 
   tabsFor() {
     if (this.panel === 'jurnal') return TABS;
-    if (this.panel === 'bag') return [['pakai', 'Pakai'], ['stat', this.game.player.mata ? `Stat (${this.game.player.mata})` : 'Stat'], ['bekalan', 'Bekalan'], ['ilmuku', 'Ilmu']];
+    if (this.panel === 'bag') return [['pakai', 'Pakai'], ['semua', 'Semua'], ['stat', this.game.player.mata ? `Stat (${this.game.player.mata})` : 'Stat'], ['bekalan', 'Bekalan'], ['ilmuku', 'Ilmu']];
     if (this.panel === 'shop') { const T = [['beli', 'Beli'], ...(this.kedai.bolehJual ? [['jual', 'Jual']] : []), ...(this.keeper.guru ? [['ilmu', 'Ilmu']] : [])]; return T.length > 1 ? T : null; }
     return null;
   }
@@ -206,6 +206,7 @@ export class UI {
     if (this.tab === 'stat') return this.stats();
     if (this.tab === 'bekalan') return this.supplies();
     if (this.tab === 'ilmuku') return this.ilmuku();
+    if (this.tab === 'semua') return this.semua();
     const eq = p.equip, slot = this.slot, cand = this.cand ?? eq[slot], wrap = el('div', 'doll'), fig = el('div', 'figure'), pick = el('div', 'pick');
     for (const s of SLOTS) {
       const id = s === slot ? cand : eq[s], b = el('button', `slot s-${s}`);
@@ -242,6 +243,33 @@ export class UI {
     line.append(el('span', 'mata', p.mata ? `Mata baki ${p.mata}` : ''));
     $('items').replaceChildren(wrap, line);
     this.preview();
+  }
+
+  // semua kelengkapan dimiliki, ikut slot; klik = pilih sebagai calon dalam Pakai (pratonton + banding + butang Pakai)
+  semua() {
+    const { game } = this, p = game.player, eq = p.equip, out = [];
+    for (const s of SLOTS) {
+      const own = Object.keys(game.items).filter((id) => p.bag[id] && game.items[id].slot === s);
+      const row = el('div', 'sgroup'), tiles = el('div', 'sgrid');
+      row.append(el('b', 'sslot', `${SLOT[s]} (${own.length})`), tiles); out.push(row);
+      if (!own.length) tiles.append(el('p', 'note', 'Tiada barang.'));
+      for (const id of own) {
+        const it = game.items[id], on = eq[s] === id, r = el('button', `pitem sitem${on ? ' on' : ''}`);
+        r.dataset.id = id; r.setAttribute('aria-label', `${it.name}, ${SLOT[s]}${on ? ', dipakai' : ''}. ${this.effects(it)}`);
+        r.append(this.icon(id, 24), el('span', '', it.name), el('small', 'fx', this.effects(it)));
+        if (on) r.append(el('i', 'dipakai', '✓'));
+        r.onclick = () => this.pilihSemua(id); r.title = on ? 'Dipakai' : 'Pilih untuk dipakai';
+        tiles.append(r);
+      }
+    }
+    const grid = el('div', 'semua'); grid.append(...out);
+    $('items').replaceChildren(grid);
+  }
+  pilihSemua(id) {
+    const it = this.game.items[id], eq = this.game.player.equip;
+    this.tab = 'pakai'; this.slot = it.slot; this.cand = id === eq[it.slot] ? null : id;
+    if (it.slot === 'senjata' && this.cand) this.swing = performance.now();
+    this.render(); $('items').querySelector('.pitem.cand, .pitem.on')?.focus();
   }
 
   compare(a, b, e0, e1) {
