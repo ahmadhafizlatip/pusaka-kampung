@@ -31,6 +31,6 @@ export class Input {
     const x = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + this.stick[0], y = k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp') + this.stick[1];
     const c = Math.cos(angle), s = Math.sin(angle);
     return { x: x * c + y * s, y: -x * s + y * c, attack: this.keys.has('Space') || this.keys.has('KeyJ') || this.held || this.hit('Space', 'KeyJ'),
-      dodge: this.hit('KeyK', 'KeyC'), skill: this.hit('Digit1') ? 'spin' : this.hit('Digit2') ? 'dash' : this.hit('Digit3') ? 'wave' : null };
+      dodge: this.hit('KeyK', 'KeyC'), skill: this.hit('Digit1') ? 0 : this.hit('Digit2') ? 1 : this.hit('Digit3') ? 2 : null }; // indeks slot ilmu (Beg → Ilmu)
   }
 }

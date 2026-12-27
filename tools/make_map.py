@@ -88,5 +88,8 @@ data = {
     "enemies": [{"type": "slime", "x": round(x * T), "y": round(y * T)} for x, y in ((32, 27), (35, 31), (39, 28), (41, 24), (35, 21), (40, 19), (36, 17), (33, 35), (39, 36), (8, 12), (14, 9), (18, 16))],
     "boss": {"type": "boss", "x": 38.7 * T, "y": 10.5 * T},
 }
+# haiwan liar (reka-guru-raksasa.md; Pak Jali dan Cik Seri dalam data/guru.json): rumput lapang, pusat petak = 16 x indeks + 8, tambahan sahaja
+data["enemies"] += [{"type": t, "x": x * T + 8, "y": y * T + 8, "selepas": s} for t, x, y, s in (
+    ("anjing_liar", 6, 18, "lapor"), ("anjing_liar", 12, 18, "lapor"), ("anjing_liar", 19, 17, "lapor"), ("beruang_liar", 35, 25, "pulang"), ("beruang_liar", 40, 16, "pulang"))]
 Path(__file__).resolve().parents[1].joinpath("data/map.json").write_text(json.dumps(data, indent=1))
 print(len(objs), "objek")

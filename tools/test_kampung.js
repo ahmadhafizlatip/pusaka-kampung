@@ -1,12 +1,11 @@
 // Ujian Kampung hidup: jual, perlindungan, makan di gerai, fasa suara, simpanan dan laluan.
 // Guna: buka http://127.0.0.1:8123, mula game, kemudian: (await import('/tools/test_kampung.js')).run()
-// Bahan haiwan (taring_anjing dan lain-lain) dimock di sini sehingga cabang raksasa-guru digabung.
+// Bahan haiwan (taring_anjing, kulit_ular, bulu_beruang) dari data/items.json; simpanan guru dari syarat `bawa` dalam data/skills.json.
 export function run() {
   const R = window.__rpg, g = R.game, K = g.kampung, out = [], keep = g.save(), items0 = { ...g.items }, skills0 = g.skills;
   const ok = (c, msg) => { if (!c) out.push(`GAGAL: ${msg}`); };
   const SECRET = /awang/i;
-  const MOCK = { taring_anjing: { name: 'Taring anjing', bahan: true, jual: 1, desc: 'mock' }, bulu_beruang: { name: 'Gumpal bulu beruang', bahan: true, jual: 2, desc: 'mock' }, kulit_ular: { name: 'Kulit salin ular', bahan: true, jual: 1, desc: 'mock' } };
-  for (const [k, v] of Object.entries(MOCK)) if (!g.items[k]) g.items[k] = v;
+  for (const k of ['taring_anjing', 'bulu_beruang', 'kulit_ular']) ok(g.items[k]?.bahan, `bahan ${k} tiada dalam items.json`);
   const fresh = (bag = {}, gold = 24, extra = {}) => {
     g.reset();
     Object.assign(g.player, { gold, bag: { parang_lama: 1, tanjak_merah: 1, baju_melayu: 1, sampin_emas: 1, capal_kulit: 1, kuih: 2, ...bag }, ...extra });
@@ -152,7 +151,6 @@ export function run() {
   // jalan 14–15 dan laluan ke jambatan tidak disekat oleh prop baharu
   for (let y = 24 * 16; y < 30 * 16; y += 8) ok(!g.blocked(15 * 16, y, 5), `jalan lajur 15 disekat di ${y}`);
 
-  for (const k of Object.keys(MOCK)) if (!items0[k]) delete g.items[k];
   g.skills = skills0; g.load(keep);
   return out.length ? out.join('\n') : `ok: ${n} percubaan jual, 6 hidangan, ${Object.keys(K.d.suara).length} suara x 4 fasa, ${goals.length * 2} laluan`;
 }

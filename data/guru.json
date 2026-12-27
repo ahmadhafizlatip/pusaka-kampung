@@ -10,6 +10,120 @@
     "Aku Limah. Laman pagar ni tempat aku melatih budak-budak kampung.",
     "Silat bukan tentang kuat. Tentang tahu bila nak melangkah."
    ]
+  },
+  "jali": {
+   "name": "Pak Jali",
+   "sprite": "jali",
+   "map": "kampung",
+   "x": 104,
+   "y": 520,
+   "face": [
+    1,
+    0
+   ],
+   "rupa": [
+    [
+     "lapor",
+     "jali_getah"
+    ]
+   ],
+   "lines": [
+    "Tunjuk dulu arah bekas tapak yang kau nampak. Baru aku jawab."
+   ],
+   "bual": [
+    {
+     "lines": [
+      "Tunjuk dulu arah bekas tapak yang kau nampak. Baru aku jawab.",
+      "Aku Jali. Dulu aku jejak binatang di kebun. Sekarang aku tengok orang muda lalu saja."
+     ]
+    },
+    {
+     "selepas": "lapor",
+     "lines": [
+      "Anjing liar dah turun ke pinggir kebun utara, sebelah barat sungai.",
+      "Kau tengok gigi dia. Sebab tu kau lambat. Tengok bahu.",
+      "Bila bahu turun dan telinga rata, dia nak terjah. Keluar dari garisnya.",
+      "Hujung tongkat ni? Getah pokok. Aku cungkil tadi masa tandakan laluan."
+     ]
+    },
+    {
+     "selepas": "peti",
+     "lines": [
+      "Anjing kebun tu masih berkeliaran. Tengok bahu, bukan gigi."
+     ]
+    },
+    {
+     "selepas": "pulang",
+     "lines": [
+      "Beruang matahari keluar di hutan timur, bawah runtuhan.",
+      "Bila dia berdiri tunjuk dada, dua tapak tu akan jatuh serentak.",
+      "Tunggu tapak depannya turun. Baru sambut. Jangan lawan dari depan kalau belum belajar."
+     ]
+    },
+    {
+     "selepas": "tamat",
+     "lines": [
+      "Air dah jernih. Binatang pun tenang sikit.",
+      "Kalau kau jumpa tapak baru, tunjuk arahnya dulu. Aku tak suka teka."
+     ]
+    }
+   ],
+   "periksa": {
+    "selepas": "peti",
+    "id": "p.tongkat",
+    "lines": [
+     "[Kau minta lihat hujung tongkat Pak Jali, lalu mengetuknya perlahan.]",
+     "[Getah hitam di hujung tongkat sudah keras. Ia retak bila diketuk.]",
+     "[Getah di bawah penutup peti tadi masih melekit.]",
+     "Getah pokok memang kering macam tu kena angin. Aku cungkil masa tandakan laluan kebun."
+    ]
+   }
+  },
+  "seri": {
+   "name": "Cik Seri",
+   "sprite": "seri",
+   "map": "kampung",
+   "x": 280,
+   "y": 632,
+   "face": [
+    -0.7071,
+    -0.7071
+   ],
+   "lines": [
+    "Mata jala kecil pun boleh lepas ikan kalau satu simpul salah."
+   ],
+   "bual": [
+    {
+     "lines": [
+      "Mata jala kecil pun boleh lepas ikan kalau satu simpul salah.",
+      "Aku Seri. Aku anyam bubu, dan aku ajar budak-budak gerak tangan.",
+      "Ulang sekali lagi. Tangan cuai, simpul pun cuai."
+     ]
+    },
+    {
+     "selepas": "nek",
+     "lines": [
+      "Bubu Nek yang di bawah titi timur tu patah sebelah, kan?",
+      "Aku yang anyam bubu tu. Tempatnya? Nek yang pilih tempatnya.",
+      "Ular tedung bersarang di semak bakau paya. Bila leher dia kembang, keluar dari muncungnya."
+     ]
+    },
+    {
+     "selepas": "tamat",
+     "lines": [
+      "Air paya dah jernih. Bubu baru pun aku dah mula anyam.",
+      "Tempatnya nanti, Nek yang pilih tempatnya."
+     ]
+    },
+    {
+     "selepas": "bubu_lapor",
+     "lines": [
+      "Mulut bubu dah berpusing ke hulu? Tengok simpul ni.",
+      "[Cik Seri menunjukkan simpul pembaikan di bibir bakulnya.]",
+      "Aku anyam bubu Nek menghadap hilir, ikut arah dia pasang. Simpul macam ni tak berpusing sendiri."
+     ]
+    }
+   ]
   }
  },
  "guru": {
@@ -38,6 +152,18 @@
       }
      ]
     }
+   ]
+  },
+  "jali": {
+   "ajar": [
+    "serong",
+    "tepis"
+   ]
+  },
+  "seri": {
+   "ajar": [
+    "patuk",
+    "paut"
    ]
   }
  },
@@ -81,5 +207,15 @@
     ]
    }
   ]
- }
+ },
+ "petunjuk": [
+  {
+   "id": "p.tongkat",
+   "misi": "bab1",
+   "jenis": "dilihat",
+   "dari": "Kau sendiri",
+   "tempat": "Hujung barat jalan perigi, Kampung",
+   "teks": "Getah di hujung tongkat Pak Jali keras dan retak bila diketuk. Getah di bawah penutup peti masih melekit."
+  }
+ ]
 }

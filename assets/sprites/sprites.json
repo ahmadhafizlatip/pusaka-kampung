@@ -445,6 +445,147 @@
   "l": 14,
   "h": 13
  },
+ "jali": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1
+ },
+ "jali_getah": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1
+ },
+ "seri": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1
+ },
+ "anjing_liar": {
+  "w": 16,
+  "l": 26,
+  "h": 18,
+  "tona": 1
+ },
+ "beruang_liar": {
+  "w": 26,
+  "l": 30,
+  "h": 30,
+  "tona": 1
+ },
+ "ular": {
+  "w": 18,
+  "l": 26,
+  "h": 20,
+  "tona": 1
+ },
+ "anjing_liar_walk0": {
+  "w": 16,
+  "l": 26,
+  "h": 18,
+  "tona": 1
+ },
+ "beruang_liar_walk0": {
+  "w": 26,
+  "l": 30,
+  "h": 30,
+  "tona": 1
+ },
+ "ular_walk0": {
+  "w": 18,
+  "l": 26,
+  "h": 20,
+  "tona": 1
+ },
+ "anjing_liar_walk1": {
+  "w": 16,
+  "l": 26,
+  "h": 18,
+  "tona": 1
+ },
+ "beruang_liar_walk1": {
+  "w": 26,
+  "l": 30,
+  "h": 30,
+  "tona": 1
+ },
+ "ular_walk1": {
+  "w": 18,
+  "l": 26,
+  "h": 20,
+  "tona": 1
+ },
+ "anjing_liar_warn": {
+  "w": 16,
+  "l": 26,
+  "h": 18,
+  "tona": 1
+ },
+ "beruang_liar_warn": {
+  "w": 26,
+  "l": 30,
+  "h": 30,
+  "tona": 1
+ },
+ "ular_warn": {
+  "w": 18,
+  "l": 26,
+  "h": 20,
+  "tona": 1
+ },
+ "anjing_liar_attack": {
+  "w": 16,
+  "l": 26,
+  "h": 18,
+  "tona": 1
+ },
+ "beruang_liar_attack": {
+  "w": 26,
+  "l": 30,
+  "h": 30,
+  "tona": 1
+ },
+ "ular_attack": {
+  "w": 18,
+  "l": 26,
+  "h": 20,
+  "tona": 1
+ },
+ "anjing_liar_squash": {
+  "w": 16,
+  "l": 26,
+  "h": 18,
+  "tona": 1
+ },
+ "beruang_liar_squash": {
+  "w": 26,
+  "l": 30,
+  "h": 30,
+  "tona": 1
+ },
+ "ular_squash": {
+  "w": 18,
+  "l": 26,
+  "h": 20,
+  "tona": 1
+ },
+ "taring_anjing": {
+  "w": 10,
+  "l": 12,
+  "h": 5
+ },
+ "bulu_beruang": {
+  "w": 12,
+  "l": 12,
+  "h": 7
+ },
+ "kulit_ular": {
+  "w": 14,
+  "l": 10,
+  "h": 5
+ },
  "lumpur": {
   "w": 22,
   "l": 22,

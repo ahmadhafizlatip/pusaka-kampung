@@ -38,13 +38,6 @@
   "pendek": { "taring_anjing": "taring", "kulit_ular": "kulit salin", "bulu_beruang": "gumpal bulu", "kuih": "kuih", "air_kelapa": "air kelapa", "ubat_akar": "ubat akar" },
   "kunci": ["parang_lama", "keris_pusaka", "sundang_buaya", "baju_besi", "baju_sisik", "azimat_angin", "azimat_darah", "azimat_kelip", "teratai",
     "tengkolok_senja", "tanjak_merah", "baju_melayu", "sampin_emas", "capal_kulit", "kain_hanyut", "surat_atuk"],
-  "guruBahan": {
-    "_": "Bahan setiap ilmu guru (reka-guru-raksasa.md). Sementara skills.json belum ada medan bahan; skills.json didahulukan bila ada.",
-    "serong": { "taring_anjing": 3 },
-    "patuk": { "kulit_ular": 2 },
-    "tepis": { "bulu_beruang": 1 },
-    "paut": { "taring_anjing": 1, "kulit_ular": 1, "bulu_beruang": 1 }
-  },
 
   "makan": {
     "ketayap": { "name": "Kuih ketayap pandan", "dari": "yam", "price": 5, "energy": 18, "stat": { "agi": 1 }, "kod": "AGI", "desc": "Gulung hijau berinti kelapa." },

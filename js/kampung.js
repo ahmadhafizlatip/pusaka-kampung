@@ -122,13 +122,11 @@ export class Kampung {
   dipakai(id) { return Object.values(this.g.player.equip).filter((x) => x === id).length; }
   // bahan guru: jumlah keperluan semua ilmu yang belum dipelajari (termasuk yang belum dibuka)
   bahanIlmu() {
-    const out = {}, ilmu = this.g.player.ilmu || [], dariSkill = {};
-    for (const s of this.g.skills) { const b = s.bahan || (s.perlu || []).filter((r) => r.bawa).reduce((o, r) => ({ ...o, [r.bawa]: (o[r.bawa] || 0) + (r.n || 1) }), {}); if (Object.keys(b).length) dariSkill[s.id] = b; }
-    const semua = { ...Object.fromEntries(Object.entries(this.d.guruBahan).filter(([k]) => k !== '_')), ...dariSkill }; // skills.json didahulukan
-    for (const [sid, b] of Object.entries(semua)) if (!ilmu.includes(sid)) for (const [id, n] of Object.entries(b)) out[id] = (out[id] || 0) + n;
+    const out = {};
+    for (const s of this.g.skills) if (!this.g.player.ilmu.includes(s.id)) for (const r of s.perlu || []) if (r.bawa) out[r.bawa] = (out[r.bawa] || 0) + (r.n || 1); // syarat `bawa` dalam skills.json
     return out;
   }
-  simpan(id) { return this.bahanIlmu()[id] || 0; }
+  simpan(id) { return this.g.bahanPerlu(id); }
   dilindungMisi(id) {
     return this.g.misi.current().some(({ step: s }) => (s.target === id && ['bawa', 'beri', 'serah', 'collect'].includes(s.type)) || (s.lindung || []).includes(id));
   }

@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 
 import ad01
+import ad01_liar
 import kampung_hidup
 
 OUT = Path(__file__).resolve().parents[1] / "assets" / "sprites"
@@ -289,6 +290,9 @@ if __name__ == "__main__":
     ad01.pokok(Vol, "tree", ad01.DAUN, ((-6, 5, 25, 9.5, 5.5), (7, -4, 28, 9, 5.5), (0, 1, 35, 7.5, 5)))
     ad01.pokok(Vol, "tree_dark", ad01.SEMAK, ((-5, 4, 26, 10.5, 6), (6, -4, 33, 9, 6)))
     props()
+    ad01_liar.guru(Vol)  # guru Kampung dan anjing liar (reka-guru-raksasa.md)
+    ad01_liar.liar(Vol)
+    ad01_liar.bahan(Vol)
     LATE = True
     swamp()
     (OUT / "sprites.json").write_text(json.dumps(META, indent=1))

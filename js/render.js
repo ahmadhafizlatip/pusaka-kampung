@@ -196,8 +196,8 @@ export class Renderer {
     }
     if (K) { const diam = new Set(this.talk ? [this.talk.id] : []); for (const h of K.hiasan(game.time, diam)) push(h.name, h.o, h.turn, h.z, { noShadow: h.z > 0 }); }
     for (const h of game.herbs) push('teratai', h, 0, Math.round(Math.sin(game.time * 2 + h.x)), { mark: true, markZ: 24 });
-    for (const n of game.npcs) push(K && n.pose ? K.pose(n, game.time, this.talk === n) : n.sprite, n, this.npcTurn(n, a), 0, { npc: true, mark: game.misi.find('talk', n.id).length > 0 });
-    for (const e of game.enemies) if (!e.dead) push(e.type + (game.bal.enemies[e.type].still ? '' : game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
+    for (const n of game.npcs) push(K && n.pose ? K.pose(n, game.time, this.talk === n) : game.npcSprite(n), n, this.npcTurn(n, a), 0, { npc: true, mark: game.misi.find('talk', n.id).length > 0 });
+    for (const e of game.enemies) if (!e.dead) push((game.bal.enemies[e.type].sprite || e.type) + (game.bal.enemies[e.type].still ? '' : game.bal.enemies[e.type].serang ? this.liarPose(e) : game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
     // bayang dodge/tikaman
     if (p.dash) for (const k of [3, 2, 1]) push('hero_walk0', { x: p.x - p.dash.dir[0] * k * 9, y: p.y - p.dash.dir[1] * k * 9 }, turnOf(p.face), 0, { alpha: 0.5 - k * 0.12, noShadow: true });
     for (const c of game.pickups) push(c.type, c, game.time * 3, 2 + Math.abs(Math.sin(game.time * 4 + c.x)) * 3 + Math.max(0, 0.35 - c.t) * 30);
@@ -287,7 +287,7 @@ export class Renderer {
     for (const o of list) if (!o.noShadow) sg.drawImage(o.f.shadow, Math.round(o.x) + o.f.sx, Math.round(o.y) + o.f.sy);
     g.globalAlpha = 0.27; g.drawImage(shade, 0, 0); g.globalAlpha = 1;
     if (this.map.siang) { this.uncover(list, Math.min(0.1, Math.max(0, game.time - (this.seen ?? game.time)))); this.seen = game.time; }
-    for (const e of game.enemies) { if (e.slam && !e.dead) this.telegraph(e.slam, game); if (e.charge && !e.dead) this.lane(e, game); }
+    for (const e of game.enemies) { if (e.slam && !e.dead) this.telegraph(e.slam, game); if (e.charge && !e.dead) this.lane(e, game); if (e.act && !e.dead) this.liarMark(e, game); }
     for (const q of this.rings) this.circle(q.x, q.y, q.r * (0.35 + 0.65 * q.t), q.col, q.t < 0.5 ? 3 : 2);
     this.slash(game);
     for (const w of game.waves) this.wave(w);
@@ -299,7 +299,7 @@ export class Renderer {
     if (hero && !hero.hide && !this.talk) { g.globalAlpha = 0.3; this.blit(hero, game); g.globalAlpha = 1; }
     for (const s of game.shots) for (const [k, col, z] of [[7, '#1e1828', 10], [5, '#9be04a', 9], [2, '#eaffb0', 9]]) { const [x, y] = this.project(s.x, s.y); g.fillStyle = col; g.fillRect(Math.round(x) - (k >> 1), Math.round(y) - z - (k >> 1), k, k); }
     for (const e of game.enemies) if (e.rest > 0 && !e.dead) for (let i = 0; i < 3; i++) { const [x, y] = this.project(e.x + e.face[0] * 14, e.y + e.face[1] * 14), a = game.time * 6 + i * 2.1; g.fillStyle = '#ffd34d'; g.fillRect(Math.round(x + Math.cos(a) * 9), Math.round(y - 20 + Math.sin(a) * 3), 3, 3); }
-    if (this.map.mood) this.mood(game);
+    if (this.map.mood) { this.mood(game); for (const e of game.enemies) if (e.act && !e.dead) this.liarMark(e, game, true); } // bingkai amaran kekal terang bawah senja
     if (this.map.siang) for (const o of list) if (o.o.type === 'pelita') this.halo(o, this.lamps.find((l) => l.o === o).dim);
     for (const p of this.parts) { const [x, y] = this.project(p.x, p.y); g.fillStyle = p.col; g.fillRect(Math.round(x), Math.round(y - p.z), p.s, p.s); }
 
@@ -398,6 +398,44 @@ export class Renderer {
     g.fillStyle = '#e8303c'; g.globalAlpha = 0.24; quad(L); g.fill(); g.globalAlpha = 0.42; quad(L * u); g.fill(); g.globalAlpha = 1;
     g.fillStyle = '#ff5a5f';
     for (let a = 0; a < L; a += 3) for (const b of [-w, w]) { const [X, Y] = this.project(e.x + dx * a - dy * b, e.y + dy * a + dx * b); g.fillRect(Math.round(X), Math.round(Y), 2, 2); }
+  }
+
+  // pose haiwan liar: amaran, serang, pulih (squash), lari dua bingkai, diam
+  liarPose(e) {
+    const f = e.act?.fase;
+    return f === 'amaran' ? '_warn' : f === 'serang' ? '_attack' : f === 'pulih' ? '_squash' : e.moving ? (Math.floor(e.walk) % 2 ? '_walk1' : '_walk0') : '';
+  }
+
+  // Amaran haiwan liar: bentuk berbeza bagi setiap haiwan, isi merah lut sinar dan bingkai cerah bergaris gelap,
+  // supaya masih terbaca tanpa bunyi atau warna. Arah dikunci bila amaran bermula.
+  liarMark(e, game, atas = false) {
+    const { g } = this, b = game.bal.enemies[e.type], s = b.serang, a = e.act, [dx, dy] = a.dir, o = a.from || e;
+    const at = (u, v) => this.project(o.x + dx * u - dy * v, o.y + dy * u + dx * v), u = a.fase === 'amaran' ? Math.min(1, a.t / s.wind) : 1;
+    const poly = (pts) => { if (atas) return void g.beginPath(); g.beginPath(); for (const [p, q] of pts) g.lineTo(...at(p, q)); g.closePath(); };
+    const dots = (pts, col, k = 2) => { for (const [p, q] of pts) { const [X, Y] = at(p, q); g.fillStyle = '#302023'; g.fillRect(Math.round(X), Math.round(Y) + 1, k, k); g.fillStyle = col; g.fillRect(Math.round(X), Math.round(Y), k, k); } };
+    const line = (p0, q0, p1, q1, step = 2.2) => { const n = Math.max(1, Math.ceil(Math.hypot(p1 - p0, q1 - q0) / step)), out = []; for (let i = 0; i <= n; i++) out.push([p0 + ((p1 - p0) * i) / n, q0 + ((q1 - q0) * i) / n]); return out; };
+    const fade = (a.fase === 'amaran' ? 1 : a.fase === 'serang' ? 0.8 : Math.max(0, 1 - a.t / 0.25)) * (atas ? 0.7 : 1);
+    if (fade <= 0) return;
+    g.globalAlpha = fade;
+    if (s.jenis === 'terjah') { // garis berkembar 36×10: dua rel selari, isi maju ke hujung
+      const L = s.length + b.radius, w = s.width / 2;
+      g.fillStyle = '#e8303c'; g.globalAlpha = 0.18 * fade; poly([[0, -w], [L, -w], [L, w], [0, w]]); g.fill();
+      g.globalAlpha = 0.34 * fade; poly([[0, -w], [L * u, -w], [L * u, w], [0, w]]); g.fill(); g.globalAlpha = fade;
+      dots([...line(0, -w, L, -w), ...line(0, w, L, w)], '#fff3d6');
+      dots([...line(L, -w, L, w, 2.5)], '#ffe481');
+    } else if (s.jenis === 'patuk') { // anak panah tunggal sejauh 30
+      const L = s.length + b.radius, w = s.width / 2, h = L - 7;
+      g.fillStyle = '#e8303c'; g.globalAlpha = 0.18 * fade; poly([[0, -w * 0.6], [h, -w * 0.6], [h, -w - 1], [L, 0], [h, w + 1], [h, w * 0.6], [0, w * 0.6]]); g.fill();
+      g.globalAlpha = 0.34 * fade; poly([[0, -w * 0.6], [h * u, -w * 0.6], [h * u, w * 0.6], [0, w * 0.6]]); g.fill(); g.globalAlpha = fade;
+      dots([...line(0, -w * 0.6, h, -w * 0.6), ...line(0, w * 0.6, h, w * 0.6), ...line(h, -w - 1, L, 0), ...line(h, w + 1, L, 0), ...line(h, -w - 1, h, -w * 0.6, 1.5), ...line(h, w + 1, h, w * 0.6, 1.5)], '#fff3d6');
+    } else { // kipas 110° jejari 30; lengkok dalam menyempit ke tapak beruang bila hentaman tiba
+      const R = s.radius, half = (s.arc * Math.PI) / 360, arc = (r) => { const out = []; for (let i = 0; i <= 18; i++) { const t = -half + (2 * half * i) / 18; out.push([Math.cos(t) * r, Math.sin(t) * r]); } return out; };
+      g.fillStyle = '#e8303c'; g.globalAlpha = 0.2 * fade; poly([[0, 0], ...arc(R)]); g.fill();
+      const r = R * (1 - u) + 4 * u; g.globalAlpha = 0.34 * fade; poly([...arc(R), ...arc(r).reverse()]); g.fill(); g.globalAlpha = fade;
+      dots([...arc(R), ...line(0, 0, Math.cos(half) * R, Math.sin(half) * R), ...line(0, 0, Math.cos(half) * R, -Math.sin(half) * R)], '#fff3d6');
+      if (a.fase === 'amaran') dots(arc(r).filter((_, i) => i % 2 === 0), '#ffe481');
+    }
+    g.globalAlpha = 1;
   }
 
   circle(x, y, r, col, size = 2) {

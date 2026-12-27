@@ -7,6 +7,8 @@
   "shop": { "base": 10, "step": 10, "atk": 1 },
   "enemies": {
     "jerami": { "name": "Sasaran Jerami", "still": true, "color": "#e2ac54", "hp": 1, "atk": 0, "speed": 0, "sight": 0, "radius": 6, "xp": 0, "gold": [0, 0], "respawn": 0, "drops": [] },
+    "jerami_tongkat": { "name": "Tongkat Berbalut Bulu", "still": true, "sprite": "jerami", "color": "#e2ac54", "hp": 1, "atk": 3, "speed": 0, "sight": 0, "radius": 6, "xp": 0, "gold": [0, 0], "respawn": 0, "drops": [],
+      "serang": { "jenis": "hempas", "bunyi": "geram", "wind": 0.9, "time": 0.16, "radius": 26, "arc": 110, "rest": 1, "every": 2.6, "reach": 30, "tepis": true } },
     "slime": { "name": "Lendir", "color": "#54c878", "hp": 10, "atk": 4, "speed": 40, "sight": 95, "radius": 7, "xp": 5, "gold": [1, 3], "respawn": 25,
       "drops": [["kuih", 0.2], ["air_kelapa", 0.12], ["azimat_angin", 0.05]] },
     "boss": { "name": "Raja Lendir", "boss": true, "color": "#a860d6", "hp": 170, "atk": 8, "speed": 52, "sight": 130, "radius": 16, "xp": 40, "gold": [20, 20], "respawn": 0,
@@ -16,6 +18,12 @@
       "drops": [["kuih", 0.15], ["air_kelapa", 0.12]] },
     "katak": { "name": "Katak Racun", "color": "#d6683c", "hp": 24, "atk": 7, "speed": 46, "sight": 140, "radius": 7, "xp": 10, "gold": [2, 4], "respawn": 35,
       "drops": [["ubat_akar", 0.2]], "shoot": { "atk": 9, "speed": 92, "every": 2.6, "aim": 0.5, "life": 1.7 } },
+    "anjing_liar": { "name": "Anjing Liar", "liar": true, "color": "#c47d38", "hp": 14, "atk": 5, "speed": 54, "sight": 56, "radius": 5, "xp": 5, "gold": [1, 1], "respawn": 26, "leash": 72, "knock": 170,
+      "drops": [], "bahan": ["taring_anjing", 0.25], "serang": { "jenis": "terjah", "bunyi": "salak", "wind": 0.55, "time": 0.22, "length": 36, "width": 10, "rest": 0.85, "every": 2.6, "reach": 34 } },
+    "beruang_liar": { "name": "Beruang Liar", "liar": true, "color": "#40343a", "hp": 54, "atk": 12, "speed": 28, "sight": 42, "radius": 9, "xp": 13, "gold": [3, 3], "respawn": 45, "leash": 72, "knock": 60,
+      "drops": [], "bahan": ["bulu_beruang", 0.15], "serang": { "jenis": "hempas", "bunyi": "geram", "wind": 1.05, "time": 0.18, "radius": 30, "arc": 110, "rest": 1.35, "every": 4, "reach": 26, "tepis": true } },
+    "ular": { "name": "Ular Tedung", "liar": true, "color": "#858331", "hp": 22, "atk": 8, "speed": 34, "sight": 36, "radius": 5, "xp": 7, "gold": [1, 1], "respawn": 30, "leash": 72, "knock": 150,
+      "drops": [], "bahan": ["kulit_ular", 0.2], "serang": { "jenis": "patuk", "bunyi": "desis", "wind": 0.7, "time": 0.14, "length": 30, "width": 9, "rest": 1, "every": 3, "reach": 28 } },
     "buaya": { "name": "Buaya Putih", "boss": true, "color": "#e2e6de", "hp": 500, "atk": 11, "speed": 38, "sight": 170, "radius": 15, "xp": 70, "gold": [30, 30], "respawn": 0,
       "drops": [["baju_sisik", 1]], "charge": { "atk": 20, "wind": 0.9, "chainWind": 0.5, "speed": 340, "length": 150, "width": 14, "every": 2.8, "rest": 1.3, "weak": 1.5 } }
   }

@@ -10,11 +10,16 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Nak ubah | Fail |
 | --- | --- |
 | Dialog, NPC, quest | `data/story.json` |
+| Guru Kampung (Pak Jali, Cik Seri): kedudukan, dialog ikut langkah, rupa, pemerhatian | `data/guru.json` (`npc`, `guru`, `petunjuk`) |
+| Slot ilmu HUD (butang 1-3): Beg → Ilmu, `player.slot` | `js/game.js` `setSlot`, `js/ui.js` `ilmuku` |
+| Haiwan liar (anjing, beruang, ular): statistik, amaran, bahan | `data/balance.json` (`serang`, `bahan`), titik muncul dalam peta (`selepas`), logik `updateLiar` dalam `js/game.js` |
 | Misi utama/sampingan, submisi, petunjuk jurnal | `data/story.json` (`misi`, `petunjuk`; langkah dalam `quest`), logik dalam `js/misi.js` |
 | Ujian misi dan simpanan lama | `tools/test_misi.js`, `tools/bot.js` (lihat komen dalam fail) |
+| Ujian guru dan haiwan liar | `tools/test_liar.js` |
+| Ujian empat ilmu guru (Serong, Patuk, Tepis, Paut), bayar bila lulus, slot ilmu | `tools/test_ilmu.js` |
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan (6 slot, bonus ATK/DEF/HP dan stat) | `data/items.json` |
-| Ilmu (skill), guru dan syarat | `data/skills.json` (`guru`, `perlu`, `ajar`, `latihan`), `data/guru.json` (NPC guru baharu, tebusan, barang kedai bersyarat) |
+| Ilmu (skill), guru dan syarat | `data/skills.json` (`guru`, `perlu`, `ajar`, `latihan`, `bayar: "lulus"` = bahan dan syiling ditolak hanya bila latihan berjaya), `data/guru.json` (NPC guru baharu, tebusan, barang kedai bersyarat) |
 | Stat dan formula | `data/balance.json` (`stat`), `js/game.js` (`derive`) |
 | Rupa Pewaris ikut kelengkapan | `tools/rupa.py` (jana `assets/rupa/`), `js/pakaian.js` (gabung + cache) |
 | Ujian kelengkapan, stat, guru, simpanan v1-v3 | `tools/test_kelengkapan.js` |
