@@ -1,6 +1,12 @@
 // Peraturan game sahaja: tiada DOM, tiada canvas. Senang diuji atau dipindah ke engine lain.
 import { Misi, SAVE_V } from './misi.js';
 
+export const SAVE = 4; // versi simpanan permainan (format misi kekal SAVE_V)
+export const SLOTS = ['kepala', 'baju', 'pinggang', 'senjata', 'azimat', 'capal'];
+export const STATS = ['str', 'agi', 'dex', 'vit', 'sem', 'tuah'];
+const LAMA = { weapon: 'senjata', armor: 'baju', charm: 'azimat' }; // slot simpanan v1-v3
+const MULA = { kepala: 'tanjak_merah', baju: 'baju_melayu', pinggang: 'sampin_emas', senjata: 'parang_lama', azimat: null, capal: 'capal_kulit' };
+
 const SOLID = {
   house_red: { hw: 24, hl: 19 }, house_blue: { hw: 24, hl: 19 }, fence: { hw: 9, hl: 3 }, anvil: { r: 9 },
   palm: { r: 4 }, tree: { r: 5 }, tree_dark: { r: 5 }, rock: { r: 8 }, bush: { r: 6 }, well: { r: 12 },
@@ -10,20 +16,22 @@ const SOLID = {
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class Game {
-  constructor({ maps, story, balance, items, skills }, emit = () => {}, rand = Math.random) {
-    Object.assign(this, { story, bal: balance, items, skills, emit, rand });
+  constructor({ maps, story, balance, items, skills, guru = {} }, emit = () => {}, rand = Math.random) {
+    Object.assign(this, { story, bal: balance, items, skills, guru, emit, rand });
     this.misi = new Misi(story);
     this.worlds = {};
+    const extra = Object.entries(guru.npc || {}); // NPC baharu (guru) ditambah ikut data, tanpa mengubah peta
     for (const [id, map] of Object.entries(maps)) this.worlds[id] = {
       map,
       objects: map.objects.map((o) => ({ ...o, turn: ((o.turn || 0) * Math.PI) / 180, solid: o.r ? { r: o.r } : SOLID[o.type] })),
-      npcs: map.npcs.map((n) => ({ ...n, ...story.npcs[n.id], face: [0, 1], solid: { r: 6 } })),
+      npcs: [...map.npcs.map((n) => ({ ...n, ...story.npcs[n.id] })), ...extra.filter(([, n]) => n.map === id).map(([k, n]) => ({ id: k, ...n }))]
+        .map((n) => ({ ...n, ...(guru.guru?.[n.id] && { guru: guru.guru[n.id] }), face: [0, 1], solid: { r: 6 } })),
     };
     this.reset();
   }
 
   setWorld(id) {
-    this.mapId = id; Object.assign(this, this.worlds[id]);
+    this.latihan = null; this.mapId = id; Object.assign(this, this.worlds[id]);
     this.enemies = this.map.enemies.map((e) => this.spawn(e));
     this.pickups = []; this.waves = []; this.shots = [];
     this.maybeSpawnBoss();
@@ -48,9 +56,10 @@ export class Game {
     this.misi.reset(); this.taken = []; this.map = this.worlds.kampung.map;
     const p = this.bal.player;
     this.player = { ...this.map.spawn, face: [0, 1], hp: p.hp, maxHp: p.hp, atk: p.atk, level: 1, xp: 0, gold: 0, upgrades: 0,
-      energy: p.energy, bag: { parang_lama: 1, kuih: 2 }, equip: { weapon: 'parang_lama', armor: null, charm: null },
+      energy: p.energy, bag: { parang_lama: 1, tanjak_merah: 1, baju_melayu: 1, sampin_emas: 1, capal_kulit: 1, kuih: 2 }, equip: { ...MULA },
+      stat: Object.fromEntries(STATS.map((k) => [k, this.bal.stat.base])), mata: 0, ilmu: [], latih: null, guruMata: [],
       moving: false, walk: 0, attackT: 0, cool: 0, inv: 0, ghost: 0, dash: null, spinT: 0, cds: {}, kx: 0, ky: 0 };
-    this.time = 0;
+    this.time = 0; this.latihan = null;
     this.syncChests();
     this.setWorld('kampung');
   }
@@ -60,42 +69,113 @@ export class Game {
       if (o.type === 'chest') o.open = this.story.quest.some((q) => q.type === 'open' && q.target === o.id && this.misi.done(q.id));
   }
 
-  static canLoad(s) { return [1, 2, SAVE_V].includes(s?.v) && !!s.player; }
+  static canLoad(s) { return [1, 2, 3, SAVE].includes(s?.v) && !!s.player; }
 
   save() {
-    const { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag, equip } = this.player;
-    return { v: SAVE_V, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip } }, map: this.mapId, taken: [...this.taken], misi: this.misi.save() };
+    const { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag, equip, stat, mata, ilmu, latih, guruMata } = this.player;
+    return { v: SAVE, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip }, stat: { ...stat }, mata, ilmu: [...ilmu], latih, guruMata: [...guruMata] },
+      map: this.mapId, taken: [...this.taken], misi: this.misi.save() };
   }
 
   load(s) {
     if (!Game.canLoad(s)) return false;
     this.reset();
+    const fresh = this.player;
     Object.assign(this.player, s.player);
     this.taken = [...(s.taken || [])];
-    if (s.v === SAVE_V) this.misi.load(s.misi || {});
+    if (s.v >= SAVE_V) this.misi.load(s.misi || {});
     else { // pindah simpanan versi 1-2: satu `stage` linear menjadi keadaan setiap misi
       this.misi.load(this.misi.fromStage(s.stage, s.progress));
-      if (s.v === 1 && this.misi.done('peti')) { this.player.atk -= 2; this.gain('keris_pusaka'); this.use('keris_pusaka'); } // simpanan lama: +2 kini datang dari keris
     }
+    if (s.v < SAVE) this.migrate(fresh);
+    if (s.v === 1 && this.misi.done('peti')) { this.player.atk -= 2; this.gain('keris_pusaka'); this.use('keris_pusaka'); } // simpanan lama: +2 kini datang dari keris
+    this.tidy(fresh);
     this.syncChests();
     this.setWorld(this.worlds[s.map] ? s.map : 'kampung');
     return true;
   }
 
+  // Simpanan v1-v3 -> v4, sekali sahaja. ATK dan HP asas tersimpan (termasuk asahan) dikekalkan, mata tertunggak
+  // diberi ikut tahap, ilmu yang sudah terbuka ikut tahap lama dipindah, slot lama dipeta ke slot badan.
+  migrate(fresh) {
+    const p = this.player, old = p.equip || {}, eq = { ...MULA, azimat: null };
+    for (const [a, b] of Object.entries(LAMA)) if (old[a]) eq[b] = old[a];
+    p.equip = eq;
+    for (const id of ['tanjak_merah', 'baju_melayu', 'sampin_emas', 'capal_kulit']) if (!p.bag[id]) this.gain(id);
+    p.stat = { ...fresh.stat }; p.guruMata = []; p.latih = null;
+    p.mata = (Math.min(p.level, this.bal.stat.untilLevel) - 1) * this.bal.stat.perLevel;
+    p.ilmu = Object.entries(this.bal.stat.oldSkills).filter(([, lv]) => p.level >= lv).map(([id]) => id);
+  }
+
+  // simpanan rosak atau separa: setiap slot wujud, senjata wajib, barang dipakai mesti ada dalam beg
+  tidy(fresh) {
+    const p = this.player;
+    p.equip = Object.fromEntries(SLOTS.map((k) => { const id = p.equip?.[k]; return [k, id && this.items[id]?.slot === k ? id : null]; }));
+    for (const id of Object.values(p.equip)) if (id && !p.bag[id]) this.gain(id);
+    if (!p.equip.senjata) { p.equip.senjata = 'parang_lama'; if (!p.bag.parang_lama) this.gain('parang_lama'); }
+    if (!p.equip.baju && p.bag.baju_melayu) p.equip.baju = 'baju_melayu';
+    p.stat = { ...fresh.stat, ...p.stat }; p.ilmu = [...new Set(p.ilmu || [])]; p.guruMata = [...(p.guruMata || [])];
+    p.mata = Math.max(0, p.mata | 0);
+  }
+
+  // ---- stat ----
   // jumlah satu sifat (atk, def, hp, regen, skill) daripada semua kelengkapan
-  bonus(k) { return Object.values(this.player.equip).reduce((n, id) => n + (this.items[id]?.[k] || 0), 0); }
-  get atk() { return this.player.atk + this.bonus('atk'); }
-  get def() { return this.bonus('def'); }
-  get maxHp() { return this.player.maxHp + this.bonus('hp'); }
+  bonus(k, equip = this.player.equip) { return Object.values(equip).reduce((n, id) => n + (this.items[id]?.[k] || 0), 0); }
+  statBonus(k, equip = this.player.equip) { return Object.values(equip).reduce((n, id) => n + (this.items[id]?.stat?.[k] || 0), 0); }
+  // nilai berkesan = latihan + pakaian, dihadkan; mentah = sebelum had (untuk papar lebihan)
+  statRaw(k, equip, stat = this.player.stat) { return stat[k] + this.statBonus(k, equip); }
+  stat(k, equip, stat) { return Math.min(this.bal.stat.cap, this.statRaw(k, equip, stat)); }
+  // Semua nilai tempur daripada stat + kelengkapan. Formula dalam data/balance.json (stat) dan README.
+  derive(equip = this.player.equip, stat = this.player.stat) {
+    const S = this.bal.stat, d = (k) => this.stat(k, equip, stat) - S.base, p = this.player, b = this.bal.player;
+    return {
+      atk: p.atk + this.bonus('atk', equip) + Math.floor(d('str') / S.strPer),
+      def: this.bonus('def', equip),
+      maxHp: p.maxHp + this.bonus('hp', equip) + S.vitHp * d('vit'),
+      dodge: Math.max(S.dodgeMin, b.dodge.cost - S.agiDodge * d('agi')),
+      crit: Math.min(S.critMax, S.critBase + S.dexCrit * d('dex')),
+      critX: S.critX + S.tuahCritX * d('tuah'),
+      regen: (b.regen + S.semRegen * d('sem')) * (1 + this.bonus('regen', equip)),
+      luck: 1 + S.tuahDrop * d('tuah'),
+      gold: Math.floor(d('tuah') / S.tuahGoldPer),
+      skill: this.bonus('skill', equip),
+    };
+  }
+  get atk() { return this.derive().atk; }
+  get def() { return this.derive().def; }
+  get maxHp() { return this.derive().maxHp; }
+
+  // Agih mata latihan: { str: 1, ... }. Pulangkan false kalau melebihi baki atau had latihan.
+  train(add) {
+    const p = this.player, S = this.bal.stat, n = Object.values(add).reduce((a, b) => a + b, 0);
+    if (n <= 0 || n > p.mata || Object.entries(add).some(([k, v]) => !STATS.includes(k) || v < 0 || p.stat[k] + v > S.train)) return false;
+    for (const [k, v] of Object.entries(add)) p.stat[k] += v;
+    p.mata -= n; p.hp = Math.min(p.hp, this.maxHp);
+    this.emit('train', add);
+    return true;
+  }
+  // susun semula di Pak Besi, di luar tempur: semua mata latihan kembali ke baki, tiada mata tambahan
+  get fighting() { const p = this.player; return this.enemies.some((e) => !e.dead && !this.bal.enemies[e.type].still && Math.hypot(e.x - p.x, e.y - p.y) < 150); }
+  respec() {
+    const p = this.player, S = this.bal.stat, back = STATS.reduce((n, k) => n + p.stat[k] - S.base, 0);
+    if (!back || this.fighting) return false;
+    for (const k of STATS) p.stat[k] = S.base;
+    p.mata += back; p.hp = Math.min(p.hp, this.maxHp);
+    this.emit('train', null);
+    return true;
+  }
 
   gain(id, n = 1) { this.player.bag[id] = (this.player.bag[id] || 0) + n; }
 
   // Pakai kelengkapan atau guna barang. Pulangkan false kalau tak ada kesan.
+  // Tekan barang yang sedang dipakai = tanggal (senjata wajib; baju kembali kepada Baju Melayu).
   use(id) {
     const p = this.player, it = this.items[id];
     if (!it || !p.bag[id]) return false;
     if (it.slot) {
-      p.equip[it.slot] = p.equip[it.slot] === id && it.slot !== 'weapon' ? null : id;
+      const off = p.equip[it.slot] === id, base = it.slot === 'baju' && p.bag.baju_melayu ? 'baju_melayu' : null;
+      if (off && (it.slot === 'senjata' || id === base)) return false;
+      p.equip[it.slot] = off ? base : id;
       p.hp = Math.min(p.hp, this.maxHp); this.emit('equip', id);
       return true;
     }
@@ -106,9 +186,10 @@ export class Game {
     return true;
   }
 
-  buy(id) {
+  buy(id, from = null) {
     const p = this.player, it = this.items[id], cost = id === 'asah' ? this.shopCost : it?.price;
     if (!cost || p.gold < cost || (it?.slot && p.bag[id])) return false;
+    if (id !== 'asah' && from && !this.goods(from).includes(id)) return false;
     p.gold -= cost;
     if (id === 'asah') { p.upgrades++; p.atk += this.bal.shop.atk; } else this.gain(id);
     this.emit('buy', id);
@@ -133,11 +214,11 @@ export class Game {
       this.enemies.push(this.spawn(this.map.boss));
   }
 
-  // beri item quest; pakai terus kalau slot kosong atau senjatanya lebih kuat
+  // beri item quest; pakai terus kalau slot kosong (Baju Melayu dikira kosong) atau senjatanya lebih kuat
   award(id) {
-    const slot = this.items[id].slot, old = this.items[this.player.equip[slot]];
+    const slot = this.items[id].slot, cur = this.player.equip[slot], old = this.items[cur];
     this.gain(id);
-    if (slot && this.player.equip[slot] !== id && (!old || (slot === 'weapon' && (old.atk || 0) < this.items[id].atk))) this.use(id);
+    if (slot && cur !== id && (!old || cur === 'baju_melayu' || (slot === 'senjata' && (old.atk || 0) < this.items[id].atk))) this.use(id);
   }
 
   // Majukan satu langkah. Ganjaran direkod ikut ID langkah, jadi tak boleh dituntut dua kali.
@@ -152,6 +233,81 @@ export class Game {
   }
   // peristiwa dunia dikongsi oleh semua misi yang menunggunya
   notify(type, target) { for (const c of this.misi.find(type, target)) this.advance(c.step.id); }
+
+  // ---- guru dan syarat (data/guru.json, data/skills.json) ----
+  // Satu syarat = satu kunci: { misi }, { stat, min }, { tahap }, { milik }, { bawa, n }, { syiling }.
+  // bawa dan syiling ditolak semasa mula belajar; yang lain disemak sahaja.
+  known(r) { return !r.misi || !!this.misi.steps[r.misi]; } // langkah yang belum wujud dalam cerita: baris disembunyikan
+  check(r) {
+    const p = this.player;
+    if (r.misi) return this.misi.done(r.misi);
+    if (r.stat) return p.stat[r.stat] >= r.min;
+    if (r.tahap) return p.level >= r.tahap;
+    if (r.milik) return !!p.bag[r.milik];
+    if (r.bawa) return (p.bag[r.bawa] || 0) >= (r.n || 1);
+    if (r.syiling) return p.gold >= r.syiling;
+    return false;
+  }
+  have(list = []) { return list.every((r) => this.check(r)); }
+  goods(npc) { return [...(npc.goods || []), ...(this.guru.kedai?.[npc.id] || []).filter((g) => (g.perlu || []).every((r) => this.known(r)) && this.have(g.perlu)).map((g) => g.item)]; }
+  // ilmu dan tebusan yang ditawarkan seorang guru (baris disembunyikan kalau langkah ceritanya belum wujud)
+  lessons(npc) { return (npc.guru?.ajar || []).map((id) => this.skills.find((s) => s.id === id)).filter((s) => s && (s.perlu || []).every((r) => this.known(r))); }
+  gifts(npc) { return (npc.guru?.tebus || []).filter((g) => (g.perlu || []).every((r) => this.known(r)) && !this.player.bag[g.item]); }
+  teach(npc) { return this.lessons(npc).some((s) => !this.player.ilmu.includes(s.id)) || this.gifts(npc).some((g) => this.have(g.perlu)) || !!npc.guru?.susun; }
+
+  // barang percuma sekali daripada guru (contoh Tengkolok Senja)
+  redeem(npc, id) {
+    const g = this.gifts(npc).find((x) => x.item === id);
+    if (!g || !this.have(g.perlu)) return false;
+    this.award(id); this.emit('buy', id);
+    return true;
+  }
+
+  // Belajar: semak syarat, tolak bawaan/syiling sekali, kemudian latihan selamat. Hanya kejayaan latihan menambah ilmu.
+  learn(npc, id) {
+    const s = this.lessons(npc).find((x) => x.id === id), p = this.player;
+    if (!s || p.ilmu.includes(id) || this.latihan) return false;
+    if (this.fighting) { this.emit('busy'); return false; }
+    if (p.latih !== id) { // sudah bayar dahulu: sambung tanpa bayar lagi
+      if (!this.have(s.perlu)) return false;
+      for (const r of s.perlu || []) { if (r.bawa) { p.bag[r.bawa] -= r.n || 1; if (!p.bag[r.bawa]) delete p.bag[r.bawa]; } if (r.syiling) p.gold -= r.syiling; }
+      p.latih = id;
+    }
+    this.startLatihan(npc, s);
+    return true;
+  }
+
+  startLatihan(npc, s) {
+    const p = this.player, L = s.latihan || {}, n = L.sasaran || 1, gap = L.jarak || 22;
+    let dir = p.face, best = -1; // arah yang lapang untuk sasaran
+    for (let k = 0; k < 8; k++) {
+      const a = Math.atan2(p.face[1], p.face[0]) + (k * Math.PI) / 4, d = [Math.cos(a), Math.sin(a)];
+      const free = [1, 2, 3].filter((m) => !this.blocked(p.x + d[0] * gap * m, p.y + d[1] * gap * m, 6)).length;
+      if (free > best) { best = free; dir = d; } if (free === 3) break;
+    }
+    p.face = [...dir]; p.energy = this.bal.player.energy; p.cds[s.id] = 0;
+    const at = (i) => L.susun === 'bulat' ? [Math.cos((i / n) * Math.PI * 2) * gap, Math.sin((i / n) * Math.PI * 2) * gap]
+      : [dir[0] * gap * (i + (L.susun === 'jauh' ? 2 : 1)), dir[1] * gap * (i + (L.susun === 'jauh' ? 2 : 1))];
+    for (let i = 0; i < n; i++) { const [x, y] = at(i); this.enemies.push(Object.assign(this.spawn({ type: 'jerami', x: p.x + x, y: p.y + y }), { temp: true, latih: true })); }
+    this.latihan = { id: s.id, guru: npc.id, tries: 0, t: 0, x: p.x, y: p.y };
+    this.emit('latihan', this.latihan);
+  }
+
+  endLatihan() { if (!this.latihan) return; this.latihan = null; this.enemies = this.enemies.filter((e) => !e.latih); }
+
+  // satu percubaan: semua sasaran mesti tumbang oleh satu ilmu yang sama; kalau tak, sasaran berdiri semula
+  updateLatihan(dt) {
+    const L = this.latihan, p = this.player;
+    if (!L) return;
+    if (Math.hypot(p.x - L.x, p.y - L.y) > 170) { this.endLatihan(); return this.emit('latihanKeluar'); } // boleh sambung kemudian
+    if (L.t <= 0 || (L.t -= dt) > 0) return;
+    const t = this.enemies.filter((e) => e.latih);
+    if (t.every((e) => e.dead && e.by === L.tries)) {
+      const s = this.skills.find((x) => x.id === L.id);
+      p.ilmu.push(L.id); p.latih = null; p.energy = this.bal.player.energy; p.cds[L.id] = 0;
+      this.endLatihan(); this.emit('learn', s);
+    } else { for (const e of t) Object.assign(e, { hp: 1, dead: 0, by: -1 }); this.emit('latihanUlang'); }
+  }
 
   pin(id) { this.misi.pin = id && id !== this.misi.main?.misi.id ? id : null; this.emit('pin'); }
 
@@ -185,7 +341,7 @@ export class Game {
     const p = this.player, b = this.bal.player;
     const len = Math.hypot(input.x, input.y);
     for (const k in p.cds) p.cds[k] = Math.max(0, p.cds[k] - dt);
-    p.energy = Math.min(b.energy, p.energy + b.regen * (1 + this.bonus('regen')) * dt);
+    p.energy = Math.min(b.energy, p.energy + this.derive().regen * dt);
     p.ghost = Math.max(0, p.ghost - dt); p.spinT = Math.max(0, p.spinT - dt);
     if (input.dodge) this.dodge(input);
     if (input.skill) this.cast(input.skill);
@@ -202,8 +358,8 @@ export class Game {
     p.attackT = Math.max(0, p.attackT - dt); p.cool = Math.max(0, p.cool - dt); p.inv = Math.max(0, p.inv - dt);
     if (input.attack && p.cool <= 0 && !p.dash && p.spinT <= 0) this.attack();
     for (const e of this.enemies) this.updateEnemy(e, dt);
-    this.enemies = this.enemies.filter((e) => !(e.dead && (this.bal.enemies[e.type].boss || e.temp)));
-    this.updateWaves(dt); this.updateShots(dt);
+    this.enemies = this.enemies.filter((e) => !(e.dead && (this.bal.enemies[e.type].boss || (e.temp && !e.latih))));
+    this.updateWaves(dt); this.updateShots(dt); this.updateLatihan(dt);
     const home = this.mapId;
     this.checkExits();
     if (this.mapId !== home) return;
@@ -260,7 +416,7 @@ export class Game {
     p.attackT = b.attackTime; p.cool = b.cooldown;
     this.emit('swing');
     for (const e of this.enemies) {
-      if (e.dead) continue;
+      if (e.dead || this.bal.enemies[e.type].still) continue; // sasaran latihan hanya kena ilmu
       const r = this.bal.enemies[e.type].radius, d = dist(e, p);
       if (d > b.reach + r) continue;
       const cos = ((e.x - p.x) * p.face[0] + (e.y - p.y) * p.face[1]) / (d || 1);
@@ -270,9 +426,10 @@ export class Game {
   }
 
   strike(e, power, from = this.player) {
-    const d = dist(e, from) || 1, crit = this.rand() < 0.12;
+    const D = this.derive(), d = dist(e, from) || 1, crit = this.rand() < D.crit;
     const b = this.bal.enemies[e.type], weak = e.rest > 0 ? b.charge.weak : 1; // lebih sakit semasa pening
-    const dmg = Math.round((this.atk + this.rand() * 2) * power * weak * (crit ? 1.8 : 1)), k = b.boss ? 50 : 210;
+    const dmg = Math.round((D.atk + this.rand() * 2) * power * weak * (crit ? D.critX : 1)), k = b.boss ? 50 : b.still ? 0 : 210;
+    if (b.still && this.latihan) e.by = this.latihan.tries;
     e.hp -= dmg; e.hurt = 0.18;
     e.kx = ((e.x - from.x) / d) * k; e.ky = ((e.y - from.y) / d) * k;
     this.emit('hit', { e, dmg, crit });
@@ -280,19 +437,20 @@ export class Game {
   }
 
   dodge(input) {
-    const p = this.player, c = this.bal.player.dodge, l = Math.hypot(input.x, input.y);
+    const p = this.player, c = this.bal.player.dodge, l = Math.hypot(input.x, input.y), cost = this.derive().dodge;
     if (p.dash || p.spinT > 0) return;
-    if (p.energy < c.cost) return this.emit('tired');
-    p.energy -= c.cost; p.ghost = c.safe; p.attackT = 0; p.kx = p.ky = 0;
+    if (p.energy < cost) return this.emit('tired');
+    p.energy -= cost; p.ghost = c.safe; p.attackT = 0; p.kx = p.ky = 0;
     const dir = l > 0.15 ? [input.x / l, input.y / l] : p.face;
     p.face = [...dir]; p.dash = { dir, speed: c.speed, t: c.time };
     this.emit('dodge');
   }
 
-  // 'ok' | 'locked' | 'cooldown' | 'energy'
+  // 'ok' | 'locked' | 'cooldown' | 'energy'. Ilmu mesti dipelajari daripada guru; semasa latihan, satu ilmu itu dibenarkan sementara.
+  knows(id) { return this.player.ilmu.includes(id) || this.latihan?.id === id; }
   skillState(s) {
     const p = this.player;
-    return p.level < s.level ? 'locked' : p.cds[s.id] > 0 ? 'cooldown' : p.energy < s.cost ? 'energy' : 'ok';
+    return !this.knows(s.id) ? 'locked' : p.cds[s.id] > 0 ? 'cooldown' : p.energy < s.cost ? 'energy' : 'ok';
   }
 
   cast(id) {
@@ -301,6 +459,7 @@ export class Game {
     if (st !== 'ok') return this.emit(st === 'energy' ? 'tired' : st, s);
     p.energy -= s.cost; p.cds[id] = s.cooldown; p.attackT = 0;
     const power = s.power * (1 + this.bonus('skill'));
+    if (this.latihan) { this.latihan.tries++; this.latihan.t = 1.1; }
     this.emit('skill', s);
     if (id === 'spin') {
       p.spinT = 0.34;
@@ -342,18 +501,20 @@ export class Game {
   kill(e) {
     const b = this.bal.enemies[e.type], p = this.player;
     e.dead = 0.001; e.kx = e.ky = 0; e.slam = e.charge = null;
-    const n = b.gold[0] + Math.floor(this.rand() * (b.gold[1] - b.gold[0] + 1));
+    const D = this.derive(), n = b.gold[0] + Math.floor(this.rand() * (b.gold[1] - b.gold[0] + 1)) + (b.gold[1] ? D.gold : 0);
     for (let i = 0; i < n; i++) this.drop('coin', e);
     for (const [id, chance] of e.temp ? [] : b.drops) {
       const owned = this.items[id].slot && (p.bag[id] || this.pickups.some((c) => c.type === id));
-      if (!owned && this.rand() < chance) this.drop(id, e);
+      if (!owned && this.rand() < chance * D.luck) this.drop(id, e);
     }
     this.emit('kill', e);
     p.xp += b.xp;
-    while (p.xp >= this.xpNeed) {
+    while (p.xp >= this.xpNeed) { // asas tahap kekal (+HP, +ATK); mata latihan bebas sehingga tahap had
       p.xp -= this.xpNeed; p.level++;
-      p.maxHp += this.bal.level.hp; p.atk += this.bal.level.atk; p.hp = this.maxHp;
-      this.emit('level', this.skills.find((s) => s.level === p.level));
+      p.maxHp += this.bal.level.hp; p.atk += this.bal.level.atk;
+      const pts = p.level <= this.bal.stat.untilLevel ? this.bal.stat.perLevel : 0;
+      p.mata += pts; p.hp = this.maxHp;
+      this.emit('level', { mata: pts });
     }
     this.notify('kill', e.type);
   }
@@ -368,6 +529,7 @@ export class Game {
 
   updateEnemy(e, dt) {
     const b = this.bal.enemies[e.type], p = this.player;
+    if (b.still) { e.hurt = Math.max(0, e.hurt - dt); if (e.dead) e.dead += dt; return; } // sasaran latihan
     if (e.dead) {
       e.dead += dt;
       if (b.respawn && e.dead > b.respawn && dist(e.home, p) > 170) Object.assign(e, this.spawn({ type: e.type, ...e.home }));
@@ -489,6 +651,7 @@ export class Game {
     p.gold -= lost; p.hp = this.maxHp; p.energy = this.bal.player.energy; p.inv = 2; p.dash = null; p.spinT = 0; p.kx = p.ky = 0;
     Object.assign(p, this.map.spawn, { face: [0, 1] });
     const boss = this.enemies.find((e) => this.bal.enemies[e.type].boss);
+    this.endLatihan();
     this.enemies = this.enemies.filter((e) => !e.temp); this.waves = []; this.shots = [];
     if (boss) Object.assign(boss, this.spawn(this.map.boss));
     this.emit('die', { lost });
@@ -519,8 +682,10 @@ export class Game {
     const talk = this.misi.find('talk', n.id)[0]?.step; // misi utama didahulukan
     if (talk) return { name: n.name, lines: talk.lines, after: () => this.advance(talk.id) };
     const reminder = this.misi.current().map((c) => c.step).find((q) => q.reminder && (q.guide || 'tok') === n.id)?.reminder || null;
-    if (n.heal) return { name: n.name, lines: reminder || n.lines, after: () => { p.hp = this.maxHp; p.energy = this.bal.player.energy; this.emit('heal'); } };
+    if (this.latihan?.guru === n.id) return { name: n.name, lines: [this.skills.find((s) => s.id === this.latihan.id).cuba], after: () => this.emit('latihan', this.latihan) };
+    const teach = n.guru && this.teach(n), heal = () => { p.hp = this.maxHp; p.energy = this.bal.player.energy; this.emit('heal'); };
+    if (n.heal) return { name: n.name, lines: reminder || n.lines, after: () => { heal(); if (teach) this.emit('guru', n); } };
     if (n.shop) return { name: n.name, lines: n.lines, after: () => this.emit('shop', n) };
-    return { name: n.name, lines: reminder || n.lines };
+    return { name: n.name, lines: reminder || n.lines, after: teach ? () => this.emit('guru', n) : null };
   }
 }

@@ -1,0 +1,102 @@
+{
+ "w": 24,
+ "l": 34,
+ "h": 32,
+ "tona": 1,
+ "pose": [
+  "idle",
+  "nafas",
+  "walk0",
+  "walk1",
+  "attack"
+ ],
+ "lapis": [
+  "badan",
+  "pinggang",
+  "baju",
+  "senjata",
+  "kepala"
+ ],
+ "bahagian": {
+  "tanjak_merah": "kepala",
+  "songkok_lis": "kepala",
+  "tengkolok_senja": "kepala",
+  "baju_melayu": "baju",
+  "baju_kulit": "baju",
+  "baju_besi": "baju",
+  "baju_sisik": "baju",
+  "sampin_emas": "pinggang",
+  "bengkung_manggis": "pinggang",
+  "sampin_paya": "pinggang",
+  "parang_lama": "senjata",
+  "kelewang": "senjata",
+  "keris_pusaka": "senjata",
+  "sundang_buaya": "senjata"
+ },
+ "ikon": {
+  "tanjak_merah": {
+   "w": 18,
+   "l": 18,
+   "h": 8
+  },
+  "songkok_lis": {
+   "w": 18,
+   "l": 18,
+   "h": 8
+  },
+  "tengkolok_senja": {
+   "w": 18,
+   "l": 18,
+   "h": 9
+  },
+  "baju_melayu": {
+   "w": 20,
+   "l": 18,
+   "h": 5
+  },
+  "sampin_emas": {
+   "w": 20,
+   "l": 14,
+   "h": 4
+  },
+  "bengkung_manggis": {
+   "w": 20,
+   "l": 14,
+   "h": 4
+  },
+  "sampin_paya": {
+   "w": 20,
+   "l": 14,
+   "h": 4
+  },
+  "gelang_rotan": {
+   "w": 16,
+   "l": 16,
+   "h": 4
+  },
+  "capal_kulit": {
+   "w": 18,
+   "l": 18,
+   "h": 4
+  },
+  "capal_titi": {
+   "w": 18,
+   "l": 18,
+   "h": 4
+  }
+ },
+ "sprite": {
+  "limah": {
+   "w": 24,
+   "l": 34,
+   "h": 32,
+   "tona": 1
+  },
+  "jerami": {
+   "w": 14,
+   "l": 14,
+   "h": 22,
+   "tona": 1
+  }
+ }
+}
