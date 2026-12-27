@@ -1,8 +1,9 @@
 // Ujian tekanan: lawan buaya berkali-kali, pastikan ia tak pernah masuk air atau keluar sarang.
 export async function run(n = 12) {
-  const { run: bot } = await import('/tools/bot.js'), R = window.__rpg, g = R.game, draw = R.view.draw, out = [];
+  const { run: bot, sedia } = await import('/tools/bot.js'), R = window.__rpg, g = R.game, draw = R.view.draw, out = [];
   R.view.draw = () => {};
   for (let i = 0; i < n; i++) {
+    sedia(R); // skrin tajuk, dialog atau panel yang tertinggal: bot tak bergerak dan setiap pusingan TAMAT MASA
     g.reset(); const s = g.save(); s.misi = g.misi.fromStage(g.stageOf('buaya'), 0); s.map = 'paya';
     Object.assign(s.player, { level: 5, maxHp: 54, hp: 54, atk: 7, x: 384, y: 480, bag: { ...s.player.bag, keris_pusaka: 1, baju_besi: 1, azimat_kelip: 1 }, equip: { ...s.player.equip, senjata: 'keris_pusaka', baju: 'baju_besi', azimat: 'azimat_kelip' }, ilmu: ['spin', 'dash', 'wave'], mata: 0 });
     g.load(s);

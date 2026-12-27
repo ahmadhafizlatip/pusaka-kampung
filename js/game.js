@@ -196,11 +196,11 @@ export class Game {
     return true;
   }
   // susun semula di Pak Besi, di luar tempur: semua mata latihan kembali ke baki, tiada mata tambahan
-  // dalam pertarungan: musuh hidup dalam 150 unit. Haiwan liar hanya dikira bila memburu atau sedang menyerang;
-  // yang berehat di sarang (contoh ular 112 unit dari Nek) tidak menyekat belajar atau tukar slot.
+  // dalam pertarungan: musuh hidup dalam 150 unit. Haiwan liar hanya dikira bila memburu, memberi amaran atau menghentam;
+  // yang berehat di sarang (contoh ular 112 unit dari Nek) atau sedang pulih jauh daripada pemain tidak menyekat belajar atau tukar slot.
   get fighting() {
     const p = this.player;
-    return this.enemies.some((e) => { const b = this.bal.enemies[e.type]; return !e.dead && !b.still && (!b.liar || e.hunt || e.act) && Math.hypot(e.x - p.x, e.y - p.y) < 150; });
+    return this.enemies.some((e) => { const b = this.bal.enemies[e.type]; return !e.dead && !b.still && (!b.liar || e.hunt || (e.act && e.act.fase !== 'pulih')) && Math.hypot(e.x - p.x, e.y - p.y) < 150; });
   }
   respec() {
     const p = this.player, S = this.bal.stat, back = STATS.reduce((n, k) => n + p.stat[k] - S.base, 0);
@@ -834,7 +834,7 @@ export class Game {
     const s = b.serang, p = this.player, a = e.act;
     e.atkCd -= dt; e.moving = false;
     if (a) {
-      a.t += dt;
+      a.t += dt; e.hunt = !e.pulang && d < b.sight + 24 && p.hp > 0; // masih memburu semasa corak serangan; pemain yang sudah jauh tidak lagi diburu
       if (a.fase === 'amaran') {
         if (a.t >= s.wind) { a.fase = 'serang'; a.t = 0; a.from = { x: e.x, y: e.y }; a.gone = 0; this.emit('liarSerang', e); }
         return;
