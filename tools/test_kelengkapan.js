@@ -22,7 +22,7 @@ export async function run() {
     ok(p.equip.kepala === 'tanjak_merah' && p.equip.pinggang === 'sampin_emas' && p.equip.capal === 'capal_kulit', `${tag}: lalai ${JSON.stringify(p.equip)}`);
     ok(['tanjak_merah', 'baju_melayu', 'sampin_emas', 'capal_kulit'].every((id) => p.bag[id] === 1), `${tag}: beg ${JSON.stringify(p.bag)}`);
     ok(STATS().every((k) => p.stat[k] === S.base), `${tag}: stat ${JSON.stringify(p.stat)}`);
-    const s4 = g.save(); ok(s4.v === 4, `${tag}: versi ${s4.v}`);
+    const s4 = g.save(); ok(s4.v === 5, `${tag}: versi ${s4.v}`);
     g.load(JSON.parse(JSON.stringify(s4)));
     ok(P().mata === p.mata && P().ilmu.join() === want && g.atk === before.atk, `${tag}: muat semula v4 memberi mata/ilmu berganda`);
   }

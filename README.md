@@ -12,6 +12,7 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Dialog, NPC, quest | `data/story.json` |
 | Guru Kampung (Pak Jali, Cik Seri): kedudukan, dialog ikut langkah, rupa, pemerhatian | `data/guru.json` (`npc`, `guru`, `petunjuk`) |
 | Slot ilmu HUD (butang 1-3): Beg → Ilmu, `player.slot` | `js/game.js` `setSlot`, `js/ui.js` `ilmuku` |
+| Tetikus: klik kiri serang ke arah kursor, klik kanan ilmu pilihan (Beg → Ilmu → Pilih slot → Klik kanan), `player.tetikus` | `js/input.js`, `js/game.js` `setTetikus`/`aimAt`, `js/render.js` `unproject`, ujian `tools/test_tetikus.js` |
 | Haiwan liar (anjing, beruang, ular): statistik, amaran, bahan | `data/balance.json` (`serang`, `bahan`), titik muncul dalam peta (`selepas`), logik `updateLiar` dalam `js/game.js` |
 | Misi utama/sampingan, submisi, petunjuk jurnal | `data/story.json` (`misi`, `petunjuk`; langkah dalam `quest`), logik dalam `js/misi.js` |
 | Ujian misi dan simpanan lama | `tools/test_misi.js`, `tools/bot.js` (lihat komen dalam fail) |
@@ -71,6 +72,9 @@ Keris Pusaka). Syarat dalam `perlu`, satu kunci setiap syarat: `{ "misi": id, "t
 `{ "tahap": 5 }`, `{ "milik": item }`, `{ "bawa": item, "n": 5 }` (ditolak semasa mula belajar, contoh barang jatuhan musuh),
 `{ "syiling": 20 }`. Baris yang merujuk langkah cerita yang belum wujud disembunyikan. Selepas Belajar, latihan selamat
 dengan sasaran jerami: semua sasaran mesti tumbang oleh satu ilmu; boleh keluar dan sambung tanpa bayar lagi.
+
+**Simpanan v5.** Menambah `player.tetikus` (ilmu klik kanan). Simpanan v4 dimuat dengan klik kanan kosong; ID yang
+belum dipelajari atau rosak juga dikosongkan.
 
 **Simpanan v4.** Simpanan v1-v3 dipindah sekali: ATK/HP asas dikekalkan, mata tertunggak ikut tahap, ilmu ikut tahap
 lama (2 spin, 3 dash, 4 wave), weapon -> senjata, armor -> baju (kosong: Baju Melayu), charm -> azimat, dan Tanjak Merah,

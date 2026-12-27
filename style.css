@@ -144,3 +144,7 @@ body:has(#tetapan:not([hidden])) #title > * { opacity: .2; }
 .simpul { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23302023' d='M1 0h2v1h1V0h2v1h1v2H6v1h1v2H6v1H4V6H3v1H1V6H0V4h1V3H0V1h1z'/%3E%3Cpath fill='%23fae4b9' d='M1 1h2v2H1zM4 1h2v2H4zM1 4h2v2H1zM4 4h2v2H4z'/%3E%3Cpath fill='%23cbb28c' d='M3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat center / contain; image-rendering: pixelated; }
 .entry.tawaran { background: #31293f; } .entry .head { justify-content: flex-start; } .entry .head button { margin-left: auto; }
 body.sisipan #toast { opacity: 0; }
+/* ilmu klik kanan: butang HUD dengan ikon tetikus 8x11 (2x), disembunyikan pada skrin sentuh supaya kawalan sentuh tidak berubah */
+#skills #tetikus { margin-left: 6px; border-color: var(--gold); } #skills kbd.tikus { padding: 2px 3px 1px; line-height: 0; } #skills kbd.tikus canvas { width: 16px; height: 22px; image-rendering: pixelated; }
+.item canvas.tikus { width: 32px; height: 44px; justify-self: center; image-rendering: pixelated; } .item.klik { outline: 2px solid #ffd34d55; outline-offset: -2px; }
+@media (pointer: coarse) { #skills #tetikus { display: none; } }

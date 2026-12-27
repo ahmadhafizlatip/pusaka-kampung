@@ -28,12 +28,22 @@ function skillIcon(id) {
   return c;
 }
 
+// ikon tetikus kecil (8x11 piksel): badan kertas, butang kanan emas = ilmu klik kanan
+export function ikonTetikus() {
+  const c = el('canvas'); c.width = 8; c.height = 11; const g = c.getContext('2d');
+  const rows = ['.KKKKKK.', 'KPPKGGGK', 'KPPKGGGK', 'KPPKGGGK', 'KKKKKKKK', 'KPPPPPPK', 'KPPPPPPK', 'KPPPPPPK', 'KPPPPPSK', '.KPPPSK.', '..KKKK..'];
+  const col = { K: '#1e1828', P: '#f7ecd2', G: '#ffd34d', S: '#cfc4da' };
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } }));
+  c.className = 'tikus'; return c;
+}
+
 export class UI {
   constructor(game, stacks, pakaian) {
     Object.assign(this, { game, stacks, pakaian, dialog: null, panel: null, toastT: 0, queue: [] });
     $('dialog').onclick = (e) => { if (!e.target.closest('#pilihan')) this.next(); };
     $('close').onclick = () => this.closePanel();
     $('potion').prepend(this.icon('kuih', 14));
+    $('tetikus').querySelector('kbd').append(ikonTetikus());
     this.kedai = new Kedai(this); $('items').tabIndex = -1;
     $('makan').prepend(ikonMangkuk());
   }
@@ -59,12 +69,12 @@ export class UI {
     const m = game.misi.tracked?.misi;
     set('qtitle', m ? `${game.misi.pin ? 'Disemat: ' : ''}${m.tajuk}` : 'Quest');
     set('objective', q ? q.objective + (q.count > 1 ? ` (${game.progress}/${q.count})` : '') : this.endText());
-    for (let i = 0; i < 3; i++) { // butang ikut slot ilmu (Beg → Ilmu); sela tersimpan ikut ID ilmu
-      const b = document.querySelector(`[data-slot="${i}"]`), id = game.slotNow[i], s = game.skills.find((x) => x.id === id), st = s ? game.skillState(s) : 'locked';
-      if (b.dataset.id !== (id || '')) { b.dataset.id = id || ''; b.querySelector('canvas')?.remove(); b.prepend(skillIcon(id)); }
+    for (const i of [0, 1, 2, 'tetikus']) { // butang ikut slot ilmu dan klik kanan (Beg → Ilmu); sela tersimpan ikut ID ilmu
+      const b = document.querySelector(`[data-slot="${i}"]`), id = i === 'tetikus' ? p.tetikus : game.slotNow[i], s = game.skills.find((x) => x.id === id), st = s ? game.skillState(s) : 'locked';
+      if (b.dataset.id !== (id || '')) { b.dataset.id = id || ''; b.querySelector(':scope > canvas')?.remove(); b.prepend(skillIcon(id)); }
       if (b.dataset.state !== st) b.dataset.state = st;
       b.style.setProperty('--cd', `${s ? ((p.cds[s.id] || 0) / s.cooldown) * 100 : 0}%`);
-      const n = b.querySelector('small'), t = !s ? 'Kosong' : st === 'locked' ? `Guru: ${this.guruName(s)}` : s.name; if (n.textContent !== t) n.textContent = t;
+      const n = b.querySelector('small'), t = !s ? (i === 'tetikus' ? 'Beg → Ilmu' : 'Kosong') : st === 'locked' ? `Guru: ${this.guruName(s)}` : s.name; if (n.textContent !== t) n.textContent = t;
     }
     const heals = game.healCount; set('kuihn', `Pulih ${heals}`); $('potion').dataset.state = heals ? 'ok' : 'energy';
     const t = !this.busy && game.nearby();
@@ -298,7 +308,7 @@ export class UI {
   // Beg → Ilmu: pilih ilmu yang dipelajari, kemudian slot 1-3. Ilmu yang diganti masih diketahui.
   ilmuku() {
     const { game } = this, p = game.player, out = [], nama = (id) => game.skills.find((s) => s.id === id)?.name || 'Kosong', busy = game.fighting;
-    out.push(el('p', 'note', `Butang: ${p.slot.map((id, i) => `${i + 1} ${nama(id)}`).join(' · ')}${busy ? '. Tukar di luar tempur sahaja.' : ''}`));
+    out.push(el('p', 'note', `Butang: ${p.slot.map((id, i) => `${i + 1} ${nama(id)}`).join(' · ')} · Klik kanan ${nama(p.tetikus)}${busy ? '. Tukar di luar tempur sahaja.' : ''}`));
     const pilih = this.pilih && p.ilmu.includes(this.pilih) ? game.skills.find((s) => s.id === this.pilih) : null;
     if (pilih) {
       for (let i = 0; i < 3; i++) {
@@ -306,15 +316,21 @@ export class UI {
         const note = same ? 'Sudah di slot ini.' : !cur ? 'Slot kosong.' : j >= 0 ? `Bertukar tempat: ${nama(cur)} ke slot ${j + 1}.` : `Ganti ${nama(cur)}. Ilmu itu masih diketahui.`;
         out.push(this.row(skillIcon(cur), `Slot ${i + 1}: ${nama(cur)}`, note, '', same ? 'Dipasang' : 'Pasang', () => { if (game.setSlot(i, pilih.id)) this.pilih = null; }, same || busy));
       }
+      { // klik kanan: bebas daripada slot 1-3, jadi ilmu yang sama boleh ada di kedua-duanya
+        const cur = p.tetikus, same = cur === pilih.id, r = this.row(ikonTetikus(), `Klik kanan: ${nama(cur)}`, same ? 'Sudah di klik kanan.' : !cur ? 'Klik kanan kosong. Klik kiri kekal serangan biasa.' : `Ganti ${nama(cur)}. Slot 1-3 tidak berubah.`, '', same ? 'Dipasang' : 'Pasang', () => { if (game.setTetikus(pilih.id)) this.pilih = null; }, same || busy);
+        r.classList.add('klik'); out.push(r);
+      }
       out.push(this.btn('Batal', () => { this.pilih = null; }));
     } else {
       for (const s of game.skills.filter((x) => p.ilmu.includes(x.id))) {
         const i = p.slot.indexOf(s.id);
-        out.push(this.row(skillIcon(s.id), s.name, i >= 0 ? `Slot ${i + 1}` : 'Tidak dipasang. Masih diketahui.', `${s.cost} tenaga · sela ${s.cooldown} s`, 'Pilih slot', () => { this.pilih = s.id; }, busy));
+        const di = [i >= 0 && `Slot ${i + 1}`, p.tetikus === s.id && 'Klik kanan'].filter(Boolean).join(' · ');
+        out.push(this.row(skillIcon(s.id), s.name, di || 'Tidak dipasang. Masih diketahui.', `${s.cost} tenaga · sela ${s.cooldown} s`, 'Pilih slot', () => { this.pilih = s.id; }, busy));
       }
       if (!p.ilmu.length) out.push(el('p', 'empty', 'Belum ada ilmu. Berguru dengan orang kampung.'));
     }
     for (const r of out) r.querySelector?.('canvas')?.classList.add('icon');
+    if (p.tetikus && !pilih) out.push(this.btn('Kosongkan klik kanan', () => game.setTetikus(null), 'small', busy));
     $('items').replaceChildren(...out);
   }
 
