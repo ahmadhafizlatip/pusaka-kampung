@@ -59,6 +59,7 @@ export class Renderer {
         const X = x >> 1, Y = y >> 1, a = smooth(X + 40, Y, 13) * 0.75 + smooth(X, Y + 70, 4) * 0.25;
         col = a > (k === 'w' ? 0.68 : 0.62) ? p[1] : a < 0.36 ? p[2] : p[0];
       }
+      if (k === 'p') { const a = smooth((x >> 1) + 11, (y >> 1) + 23, 22); col = a > 0.66 ? p[1] : a < 0.32 ? p[2] : p[0]; } // AD01: tanah sarang tiga satah besar yang tenang, tiada bintik
       if (k === '#' && (x % T === 0 || y % T === 0)) col = p[2];
       if (k === '=') col = x % 8 === 0 || at(tx, Math.floor((y - 2) / T)) !== '=' || at(tx, Math.floor((y + 2) / T)) !== '=' || at(Math.floor((x - 2) / T), ty) !== '=' || at(Math.floor((x + 2) / T), ty) !== '=' ? '#6a4630' : (x >> 3) % 2 ? p[0] : p[1]; // papan + rasuk tepi gelap
       g.fillStyle = col; g.fillRect(x, y, 2, 2);

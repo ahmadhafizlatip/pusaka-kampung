@@ -755,3 +755,131 @@ def makhluk_paya(Vol):
             kubah(v, c + s * 4, c + 4, 2.6, 2.6, 3, DAUN, z0=7 - 2 * q)
             v.put((abs(v.x - c - s * 4) <= 1) & (v.y >= c + 5) & (v.z >= 8 - 2 * q) & (v.z <= 9 - 2 * q) & (v.a[..., 3] > 0), HITAM)
         v.save(name, tona=2)
+
+
+
+# ---------------- AD01 fasa 6: Sarang Buaya dan ganjaran ----------------
+KELULI, KELULI_D = (140, 156, 176), (86, 100, 122)  # keluli: ramp kelengkapan dalam TONA (sama seperti tools/rupa.py)
+PAYA, PAYA_D = (40, 140, 132), (22, 84, 86)  # kain/logam paya
+ANGIN = (58, 150, 146)  # batu azimat angin: ramp hijau air guru
+GIGI = (255, 243, 214)  # gigi krim, satu tona di atas sisik
+MULUT = (178, 74, 70)  # merah pudar
+
+
+def buaya(Vol):
+    """Buaya Putih: sisik krim dengan rabung dan kaki kelabu batu (sama dengan Baju Sisik Putih).
+
+    Bentuk, rahang, kaki dan arah muka sama seperti jalur lama; hanya warna bahan.
+    """
+    for name, step, jaw in (("buaya", 0, 0), ("buaya_walk", 3, 0), ("buaya_open", 0, 4)):
+        v = Vol(34, 72, 20)
+        c = 16.5
+        for i, y in enumerate((22, 42)):
+            for s in (-1, 1):
+                k = step * s * (1 if i else -1)
+                v.box(c + s * 9 - 2, c + s * 9 + 2, y - 2 + k, y + 3 + k, 0, 4, BATU)
+                v.box(c + s * 10 - 2, c + s * 10 + 2, y + 2 + k, y + 5 + k, 0, 1, BATU)
+        for y in range(2, 22):  # ekor
+            r = 1.6 + (y - 2) * 0.3
+            v.put((v.y == y) & (abs(v.x - c - np.sin(y * 0.3 + step) * (22 - y) * 0.16) <= r) & (v.z >= 1) & (v.z <= 3 + r), GADING)
+        v.ell(c, 32, 5, 9, 17, 6.4, GADING)
+        v.put((v.a[..., 3] > 0) & (v.z <= 2) & (v.y > 18) & (v.y < 48), BATU)  # perut gelap di tanah
+        for y in range(6, 46, 4):  # rabung sisik belakang
+            col = v.a[:, y, 16, 3]
+            top = int(np.nonzero(col)[0].max()) if col.any() else 3
+            for s in (-1, 1):
+                v.box(c + s * 2.5 - 1, c + s * 2.5 + 1, y, y + 1, top - 1, top + 1, BATU)
+        v.ell(c, 49, 6, 7.5, 6, 5, GADING)
+        v.box(12, 21, 50, 67, 2, 4, GADING)  # rahang bawah
+        v.box(12, 21, 50, 67, 5 + jaw, 7 + jaw, GADING)
+        if jaw:
+            v.box(13, 20, 49, 65, 5, 5, MULUT)
+            for y in range(53, 67, 4):
+                for x in (12, 20):
+                    v.box(x, x + 1, y, y + 1, 3 + jaw, 4 + jaw, GIGI)
+        for s in (-1, 1):
+            v.ell(c + s * 4.5, 50, 10 + jaw / 2, 2.4, 2.8, 2.6, GADING)
+            v.box(c + s * 5.5 - 1, c + s * 5.5 + 1, 51, 53, 9 + jaw // 2, 11 + jaw // 2, TANJAK)  # mata merah sumpahan
+            v.box(c + s * 2.5 - .5, c + s * 2.5 + .5, 65, 66, 8 + jaw, 8 + jaw, HITAM)
+        v.save(name, tona=2)
+
+
+def ganjaran(Vol):
+    """Ganjaran dan barang beg: bentuk lama, bahan AD01 tiga tona (logam, kain, kayu).
+
+    Barang dibaring atas tanah; frame(0) yang sama jadi ikon dalam beg. tona=1 untuk barang leper (butiran halus kekal), tona=2 untuk barang bulat.
+    """
+    v = Vol(10, 10, 9)
+    v.put((np.hypot(v.x - 4.5, v.z - 4) <= 4) & (abs(v.y - 4.5) <= 1), EMAS)
+    v.put((np.hypot(v.x - 4.5, v.z - 4) <= 1.6) & (abs(v.y - 4.5) <= 1), EMAS_D)
+    v.save("coin", tona=1)
+
+    v = Vol(10, 10, 8)
+    v.ell(4.5, 4.5, 2.5, 4.5, 4.5, 3, DAUN)  # bungkus daun
+    v.ell(4.5, 4.5, 5, 3, 3, 2, GADING)
+    v.save("kuih", tona=2)  # bulat: buang bintik tunggal
+
+    def blade(name, metal, hilt, guard, wavy=False, wide=1.5, length=15):
+        v = Vol(20, 20, 4)
+        t = (v.x - v.y) / 2 ** 0.5  # sepanjang bilah
+        side = (v.x + v.y - 19) / 2 ** 0.5
+        if wavy:
+            side = side + np.sin(t * 1.1) * 1.3
+        v.put((abs(side) <= wide) & (t > -4) & (t < length - 4) & (v.z >= 1) & (v.z <= 2), metal)
+        v.put((abs(side) <= 1.5) & (t <= -4) & (t > -11) & (v.z <= 3), hilt)
+        v.put((abs(side) <= 3.4) & (abs(t + 4) <= 1) & (v.z <= 3), guard)
+        v.save(name, tona=1)
+
+    blade("parang_lama", BATU, KAYU_D, KAYU, wide=2.2, length=13)  # besi lama kusam
+    blade("kelewang", KELULI, KAYU, EMAS)
+    blade("keris_pusaka", EMAS, MANGGIS, EMAS_D, wavy=True)
+    for name, c, d in (("baju_kulit", KAYU, KAYU_D), ("baju_besi", KELULI, KELULI_D)):
+        v = Vol(20, 18, 5)
+        v.box(5, 14, 2, 15, 0, 4, c)
+        v.box(1, 18, 2, 7, 0, 3, c)
+        v.box(8, 11, 2, 4, 2, 4, HITAM)
+        v.box(9, 10, 5, 15, 4, 4, d)
+        v.box(5, 14, 11, 12, 3, 4, d)
+        v.save(name, tona=1)
+    for name, c in (("azimat_angin", ANGIN), ("azimat_darah", TANJAK)):
+        v = Vol(16, 18, 5)
+        r = np.hypot(v.x - 7.5, v.y - 6)
+        v.put((r <= 6.4) & (r >= 4.4) & (v.z <= 1), KAYU)  # tali
+        r = np.hypot(v.x - 7.5, v.y - 12)
+        v.put((r <= 4.6) & (v.z <= 3), EMAS)
+        v.put((r <= 2.8) & (v.z <= 4), c)
+        v.save(name, tona=1)
+    v = Vol(14, 14, 13)
+    v.ell(6.5, 6.5, 5, 6, 6, 5.8, DAUN)  # kelapa muda
+    v.box(4, 9, 4, 9, 10, 11, GADING)
+    v.box(7, 8, 6, 7, 11, 12, TANJAK)  # straw
+    v.save("air_kelapa", tona=2)  # bulat: buang bintik tunggal
+
+
+def ganjaran_paya(Vol):
+    v = Vol(20, 20, 4)  # sundang
+    t, side = (v.x - v.y) / 2 ** 0.5, (v.x + v.y - 19) / 2 ** 0.5
+    v.put((abs(side) <= 1.8 + (t + 4) * 0.13) & (t > -4) & (t < 11) & (v.z >= 1) & (v.z <= 2), KELULI)
+    v.put((side > 0.8 + (t + 4) * 0.13) & (abs(side) <= 1.8 + (t + 4) * 0.13) & (t > -4) & (t < 11) & (v.z == 2), PAYA)  # mata hijau air
+    v.put((abs(side) <= 1.5) & (t <= -4) & (t > -11), PAYA_D)
+    v.put((abs(side) <= 3.6) & (abs(t + 4) <= 1), EMAS)
+    v.save("sundang_buaya", tona=1)
+    v = Vol(20, 18, 5)  # sisik buaya putih: krim dengan petak batu, sama seperti rupa dipakai
+    v.box(5, 14, 2, 15, 0, 4, GADING)
+    v.box(1, 18, 2, 7, 0, 3, GADING)
+    v.box(8, 11, 2, 4, 2, 4, HITAM)
+    v.put((v.a[..., 3] > 0) & (v.y > 4) & ((v.x // 2 + v.y // 2) % 2 == 0) & (v.z >= 3), BATU)
+    v.save("baju_sisik", tona=1)
+    v = Vol(16, 18, 5)
+    r = np.hypot(v.x - 7.5, v.y - 6)
+    v.put((r <= 6.4) & (r >= 4.4) & (v.z <= 1), SEMAK)
+    r = np.hypot(v.x - 7.5, v.y - 12)
+    v.put((r <= 4.6) & (v.z <= 3), KAYU_L)
+    v.put((r <= 2.8) & (v.z <= 4), (226, 255, 120))  # cahaya kelip kekal terang
+    v.save("azimat_kelip", tona=1)
+    v = Vol(12, 12, 13)
+    v.cyl(5.5, 5.5, 5, 0, 6, GENTING)  # tempayan tanah liat
+    v.cyl(5.5, 5.5, 3, 7, 9, GENTING)
+    v.cyl(5.5, 5.5, 3.6, 10, 11, DAUN)
+    v.put((np.hypot(v.x - 5.5, v.y - 5.5) <= 5) & (v.z == 3), EMAS)
+    v.save("ubat_akar", tona=2)  # bulat: buang bintik tunggal

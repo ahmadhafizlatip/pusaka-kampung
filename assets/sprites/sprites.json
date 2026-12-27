@@ -398,52 +398,62 @@
  "coin": {
   "w": 10,
   "l": 10,
-  "h": 9
+  "h": 9,
+  "tona": 1
  },
  "kuih": {
   "w": 10,
   "l": 10,
-  "h": 8
+  "h": 8,
+  "tona": 2
  },
  "parang_lama": {
   "w": 20,
   "l": 20,
-  "h": 4
+  "h": 4,
+  "tona": 1
  },
  "kelewang": {
   "w": 20,
   "l": 20,
-  "h": 4
+  "h": 4,
+  "tona": 1
  },
  "keris_pusaka": {
   "w": 20,
   "l": 20,
-  "h": 4
+  "h": 4,
+  "tona": 1
  },
  "baju_kulit": {
   "w": 20,
   "l": 18,
-  "h": 5
+  "h": 5,
+  "tona": 1
  },
  "baju_besi": {
   "w": 20,
   "l": 18,
-  "h": 5
+  "h": 5,
+  "tona": 1
  },
  "azimat_angin": {
   "w": 16,
   "l": 18,
-  "h": 5
+  "h": 5,
+  "tona": 1
  },
  "azimat_darah": {
   "w": 16,
   "l": 18,
-  "h": 5
+  "h": 5,
+  "tona": 1
  },
  "air_kelapa": {
   "w": 14,
   "l": 14,
-  "h": 13
+  "h": 13,
+  "tona": 2
  },
  "jali": {
   "w": 24,
@@ -639,18 +649,21 @@
   "w": 34,
   "l": 72,
   "h": 20,
+  "tona": 2,
   "late": 1
  },
  "buaya_walk": {
   "w": 34,
   "l": 72,
   "h": 20,
+  "tona": 2,
   "late": 1
  },
  "buaya_open": {
   "w": 34,
   "l": 72,
   "h": 20,
+  "tona": 2,
   "late": 1
  },
  "bakau": {
@@ -706,24 +719,28 @@
   "w": 20,
   "l": 20,
   "h": 4,
+  "tona": 1,
   "late": 1
  },
  "baju_sisik": {
   "w": 20,
   "l": 18,
   "h": 5,
+  "tona": 1,
   "late": 1
  },
  "azimat_kelip": {
   "w": 16,
   "l": 18,
   "h": 5,
+  "tona": 1,
   "late": 1
  },
  "ubat_akar": {
   "w": 12,
   "l": 12,
   "h": 13,
+  "tona": 2,
   "late": 1
  }
 }

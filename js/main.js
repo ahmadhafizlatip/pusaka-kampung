@@ -49,7 +49,7 @@ async function boot() {
     if (ev === 'bahan') { play('pickup'); view.burst(d.x, d.y, '#fff3d6', 8); ui.toast(`Dapat ${items[d.id].name}${d.n > 1 ? ` ×${d.n}` : ''} (Beg → Bahan)`); }
     if (ev === 'petunjuk') { play('quest'); ui.toast('Petunjuk baharu'); persist(); }
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
-    if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#faa8cc', 14); ui.toast('Dapat teratai'); }
+    if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#fae4b9', 14); ui.toast('Dapat teratai'); }
     if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');
     if (ev === 'map') { pakaian.forget(); scene(); play('talk'); ui.toast(game.map.name); song(lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
