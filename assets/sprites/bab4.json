@@ -1,0 +1,310 @@
+{
+ "inah": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1,
+  "late": 1
+ },
+ "inah_tunjuk": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1,
+  "late": 1
+ },
+ "pekerja_a": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1,
+  "late": 1
+ },
+ "pekerja_a_jalan": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1,
+  "late": 1
+ },
+ "pekerja_b": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1,
+  "late": 1
+ },
+ "pekerja_b_jalan": {
+  "w": 24,
+  "l": 34,
+  "h": 32,
+  "tona": 1,
+  "late": 1
+ },
+ "bertopeng": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "bertopeng_walk0": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "bertopeng_walk1": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "bertopeng_warn": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "bertopeng_attack": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "bara_ukir": {
+  "w": 16,
+  "l": 16,
+  "h": 18,
+  "tona": 1,
+  "late": 1
+ },
+ "bara_ukir_walk0": {
+  "w": 16,
+  "l": 16,
+  "h": 18,
+  "tona": 1,
+  "late": 1
+ },
+ "bara_ukir_walk1": {
+  "w": 16,
+  "l": 16,
+  "h": 18,
+  "tona": 1,
+  "late": 1
+ },
+ "bara_ukir_warn": {
+  "w": 16,
+  "l": 16,
+  "h": 18,
+  "tona": 1,
+  "late": 1
+ },
+ "bara_ukir_attack": {
+  "w": 16,
+  "l": 16,
+  "h": 18,
+  "tona": 1,
+  "late": 1
+ },
+ "bara_ukir_squash": {
+  "w": 16,
+  "l": 16,
+  "h": 18,
+  "tona": 1,
+  "late": 1
+ },
+ "pintu_selak": {
+  "w": 48,
+  "l": 6,
+  "h": 26,
+  "tona": 2,
+  "late": 1
+ },
+ "rak_topeng": {
+  "w": 40,
+  "l": 8,
+  "h": 24,
+  "tona": 2,
+  "late": 1
+ },
+ "rak_topeng1": {
+  "w": 40,
+  "l": 8,
+  "h": 24,
+  "tona": 2,
+  "late": 1
+ },
+ "rak_topeng2": {
+  "w": 40,
+  "l": 8,
+  "h": 24,
+  "tona": 2,
+  "late": 1
+ },
+ "rak_topeng3": {
+  "w": 40,
+  "l": 8,
+  "h": 24,
+  "tona": 2,
+  "late": 1
+ },
+ "topeng_longgok": {
+  "w": 16,
+  "l": 14,
+  "h": 8,
+  "tona": 2,
+  "late": 1
+ },
+ "peti_cap": {
+  "w": 18,
+  "l": 14,
+  "h": 14,
+  "tona": 2,
+  "late": 1
+ },
+ "meja_ukir": {
+  "w": 30,
+  "l": 16,
+  "h": 12,
+  "tona": 2,
+  "late": 1
+ },
+ "kayu_ukir": {
+  "w": 12,
+  "l": 12,
+  "h": 8,
+  "tona": 2,
+  "late": 1
+ },
+ "pam": {
+  "w": 14,
+  "l": 14,
+  "h": 24,
+  "tona": 2,
+  "late": 1
+ },
+ "acuan": {
+  "w": 16,
+  "l": 16,
+  "h": 14,
+  "tona": 2,
+  "late": 1
+ },
+ "pelan_dinding": {
+  "w": 22,
+  "l": 3,
+  "h": 16,
+  "tona": 2,
+  "late": 1
+ },
+ "tikar_balai": {
+  "w": 26,
+  "l": 18,
+  "h": 1,
+  "tona": 2,
+  "late": 1
+ },
+ "tikar_hangus": {
+  "w": 26,
+  "l": 18,
+  "h": 1,
+  "tona": 2,
+  "late": 1
+ },
+ "api": {
+  "w": 22,
+  "l": 16,
+  "h": 14,
+  "tona": 2,
+  "late": 1
+ },
+ "api1": {
+  "w": 22,
+  "l": 16,
+  "h": 14,
+  "tona": 2,
+  "late": 1
+ },
+ "api2": {
+  "w": 22,
+  "l": 16,
+  "h": 14,
+  "tona": 2,
+  "late": 1
+ },
+ "rak_acuan": {
+  "w": 36,
+  "l": 8,
+  "h": 20,
+  "tona": 2,
+  "late": 1
+ },
+ "pintu_pentas": {
+  "w": 80,
+  "l": 6,
+  "h": 28,
+  "tona": 2,
+  "late": 1
+ },
+ "palang": {
+  "w": 48,
+  "l": 10,
+  "h": 10,
+  "tona": 2,
+  "late": 1
+ },
+ "pintu_air": {
+  "w": 40,
+  "l": 6,
+  "h": 26,
+  "tona": 2,
+  "late": 1
+ },
+ "pintu_air_tutup": {
+  "w": 40,
+  "l": 6,
+  "h": 26,
+  "tona": 2,
+  "late": 1
+ },
+ "tirai": {
+  "w": 18,
+  "l": 6,
+  "h": 32,
+  "tona": 2,
+  "late": 1
+ },
+ "papan_hangus": {
+  "w": 18,
+  "l": 8,
+  "h": 3,
+  "tona": 2,
+  "late": 1
+ },
+ "cebisan_pelan": {
+  "w": 16,
+  "l": 12,
+  "h": 2,
+  "tona": 2,
+  "late": 1
+ },
+ "dinding_papan": {
+  "w": 32,
+  "l": 4,
+  "h": 16,
+  "tona": 2,
+  "late": 1
+ },
+ "dinding_bata": {
+  "w": 32,
+  "l": 4,
+  "h": 16,
+  "tona": 2,
+  "late": 1
+ }
+}

@@ -1,5 +1,7 @@
 // Adegan titi (bekas_hanyut + ketuk_titi): satu langkah titi_bekas. Salinan visual papan, sampan dan pendayung
 // berasingan daripada geometri peta. "Langkau" dan tamat biasa berkongsi finish(): pulihkan keadaan, advance sekali.
+// Adegan ringkas (Bab 4, palang): mula(key, { focus, onDone }) baris story.adegan[key], kamera pada `focus`,
+// finish() memanggil onDone sekali (contoh memulakan kitaran Si Bertopeng), bukan advance.
 const DEG = Math.PI / 180;
 const SPOT = { x: 386, y: 441 }; // papan selamat dalam zon titi
 const FOCUS = { bekas: { x: 395, y: 442 }, sampan: { x: 408, y: 456 }, jongket: { x: 400, y: 450 }, rata: { x: 396, y: 447 } };
@@ -20,6 +22,16 @@ export class Adegan {
     ui.open({ name: '', lines: game.story.adegan.titi, after: () => this.finish() });
   }
 
+  mula(key, { focus = null, onDone = null } = {}) {
+    if (this.on) return;
+    const { game, view, ui } = this;
+    Object.assign(this, { on: true, step: null, key, onDone, fasa: null, t: 0, hidden: [] });
+    Object.assign(game.player, { moving: false, kx: 0, ky: 0, dash: null, attackT: 0, spinT: 0 });
+    view.focus = focus ? { x: (focus.x + game.player.x) / 2, y: (focus.y + game.player.y) / 2 } : null;
+    document.getElementById('langkauadegan').hidden = false;
+    ui.open({ name: '', lines: game.story.adegan[key], after: () => this.finish() });
+  }
+
   // dipanggil oleh UI setiap kali baris berubah
   line(l) {
     if (!this.on || !l?.fasa) return;
@@ -34,7 +46,7 @@ export class Adegan {
 
   // salinan visual untuk renderer (tiada perlanggaran)
   props() {
-    if (!this.on) return [];
+    if (!this.on || !this.step) return [];
     const out = [{ name: this.tilt ? 'titi_jongket' : 'titi_papan', x: 384, y: 441, turn: 0 }];
     if (this.fasa !== 'bekas') {
       const bob = Math.round(Math.sin(this.t * 2.2) * 0.6);
@@ -52,7 +64,8 @@ export class Adegan {
     for (const o of this.hidden || []) delete o.hide;
     game.player.pose = null; view.focus = null; view.scene = null;
     document.getElementById('langkauadegan').hidden = true;
-    game.advance(this.step.id); // rekod titi_bekas dan dua bukti, simpan sekali melalui peristiwa 'quest'
+    if (this.step) game.advance(this.step.id); // rekod titi_bekas dan dua bukti, simpan sekali melalui peristiwa 'quest'
+    else { const f = this.onDone; this.onDone = null; f?.(); }
     this.onEnd?.();
   }
 }

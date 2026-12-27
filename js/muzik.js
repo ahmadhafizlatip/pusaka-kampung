@@ -47,6 +47,22 @@ LAGU.jelapang = { bpm: 70, parts: [
   { i: 'dengung', oct: -2, v: 0.09, r: 16, p: '1 - - - 2 - - -' },
   { i: 'bilah', oct: -1, v: 0.2, r: 4, p: '1 . . . | . . 2 . | . . . . | ,7 . . . | 1 . . . | . . . . | 2 . . 1 | . . . .' },
 ] };
+// Balai Lama (Bab 4): serunai persembahan di atas gambus rendah dan rebana dua pendek satu panjang; serunai senyap
+// bila palang jatuh (acuan_lihat). Pentas: dengung dan bilah jarang. Kait: rentak titi pada rebana semasa Si Bertopeng.
+LAGU.balai = { bpm: 76, parts: [
+  { i: 'serunai', oct: 1, v: 0.13, r: 2, p: '1 - 2 3 4 - 3 2 | 3 - - - . . . . | 4 - 5 6 5 - 4 3 | 2 - 1 - - - . . | 5 - 4 3 4 - 5 6 | 5 - - - . . . . | 4 3 2 - 3 2 1 - | ,7 - 1 - - - . .' },
+  { i: 'gambus', oct: -1, v: 0.3, r: 4, p: '1 . ,5 . | 1 . ,5 . | ,6 . ,5 . | 1 . ,5 . | 4 . 1 . | 4 . 1 . | ,6 . ,5 . | 1 . . .' },
+  { i: 'rebana', v: 0.26, r: 1, p: 't . t . D - - - . . . . . . . . | t . t . D - - - . . . . . . p .' },
+] };
+LAGU.pentas = { bpm: 60, parts: [
+  { i: 'dengung', oct: -2, v: 0.09, r: 16, p: '1 - - - 2 - - -' },
+  { i: 'bilah', oct: -1, v: 0.18, r: 4, p: '1 . . . | . . . . | 2 . . . | . . . . | ,7 . . . | . . . . | 1 . . . | . . . .' },
+] };
+LAGU.kait = { bpm: 72, parts: [
+  { i: 'rebana', v: 0.46, r: 1, p: 't . t . D - - - . . . . . . . . | t . t . D - - - . . . . D . . .' },
+  { i: 'dengung', oct: -2, v: 0.1, r: 16, p: '1 - - - 2 - - -' },
+  { i: 'bilah', oct: -1, v: 0.16, r: 4, p: '1 . . 2 | . . . . | 1 . . ,7 | . . . . | 1 . . 2 | . . 3 . | 2 . . 1 | . . . .' },
+] };
 // Lapisan tempur: rebana berat dan serunai, ikut tempo lagu yang sedang dimainkan.
 export const TEMPUR = { parts: [
   { i: 'rebana', v: 0.62, r: 1, p: 'D . t D . t p . D . t . D D t . | D . t D . t p . D t D t p p t t' },

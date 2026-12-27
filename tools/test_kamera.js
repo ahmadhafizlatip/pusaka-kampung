@@ -43,6 +43,7 @@ export function run() {
 
   // adegan titi: fokus berskrip, kemudian sudut pemain kekal
   prep({ done: upto('titi_bekas'), map: 'paya', x: 384, y: 440 });
+  g.enemies = g.enemies.filter((e) => Math.hypot(e.x - 384, e.y - 440) > 200); // katak dan ular berdekatan boleh menolak hero selepas adegan
   turnTo(3); const a1 = view.cam.a;
   if (ui.dialog) through('Kembali'); if (ui.panel) ui.closePanel(); Object.assign(g.player, { x: 384, y: 440, moving: false }); // tiada dialog/panel tertinggal sebelum E
   const pra = JSON.stringify([g.nearby()?.kind, g.player.x, g.player.y, !!ui.dialog, ui.panel, view.cam.a, document.querySelector('#peta:not([hidden])')?.id]);

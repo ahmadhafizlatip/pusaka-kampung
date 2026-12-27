@@ -25,7 +25,7 @@ export function run() {
   // 1. struktur cerita dan peta
   const utama = new Set(m.list.filter((q) => q.jenis === 'utama').flatMap((q) => q.sub.flatMap((x) => x.langkah)));
   ok(m.mainLine.join() === S.quest.filter((q) => utama.has(q.id)).map((q) => q.id).join(), 'mainLine ikut story.quest');
-  ok(m.mainLine.slice(m.mainLine.indexOf('tamat') + 1).join() === B3.join(), `urutan Bab 3 ${m.mainLine}`);
+  ok(m.mainLine.slice(m.mainLine.indexOf('tamat') + 1, m.mainLine.indexOf('bab3.surat') + 1).join() === B3.join(), `urutan Bab 3 ${m.mainLine}`);
   ok(m.subs['bab3.petak']?.langkah.join() === 'buka_kering,bab3.surat' && m.quests.bab3.sub.length === 5 && m.quests.bab3.perlu.join() === 'bab2' && m.quests.bab3.pemberi === 'salmah', 'sub Bab 3');
   ok(m.quests.bab3.sub.every((s) => s.id.startsWith('bab3.') && s.tajuk === m.steps[s.langkah[0]].objective), 'tajuk sub ikut objektif pertama');
   ok(m.quests.s_kira.perluLangkah === 'tanda_air' && m.quests.s_bidan.perluLangkah === 'arus_roda' && ['s_kira', 's_bidan'].every((id) => m.quests[id].sub.length === 1 && m.quests[id].sub[0].id === `${id}.jejak`), 'sampingan Bab 3');
@@ -183,7 +183,7 @@ export function run() {
   prep({ done: upto('bab3.surat'), bag: bahan, gold: 8 }); g.player.stat.sem = 5;
   ok(g.lessons(seri).some((s) => s.id === 'paut') && !g.have(paut.perlu) && !g.learn(seri, 'paut'), 'Paut kelihatan tetapi terkunci sebelum surat');
   stand(npc('tok')); press('KeyE'); ok(ui.dialog?.lines === m.steps['bab3.surat'].lines, 'Tok: surat'); through();
-  ok(m.done('bab3.surat') && m.petunjuk.has('p.lakar') && m.petunjuk.has('p.hulu') && !m.main, 'bab3.surat selesai');
+  ok(m.done('bab3.surat') && m.petunjuk.has('p.lakar') && m.petunjuk.has('p.hulu') && m.main?.step.id === 'acuan_mula', 'bab3.surat selesai, Bab 4 bermula');
   ok(g.have(paut.perlu) && g.learn(seri, 'paut') && g.latihan?.id === 'paut', 'Paut boleh dipelajari selepas surat');
   ok(g.player.bag.taring_anjing === 1 && g.player.gold === 8, 'Paut bayar hanya bila lulus');
   g.latihan = null; ok(g.bual(seri)?.lines?.[0] === 'Kalau nak belajar Paut Akar, bawa bahan latihan.', 'bual Cik Seri selepas surat');

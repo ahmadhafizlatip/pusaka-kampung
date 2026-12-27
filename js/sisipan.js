@@ -235,7 +235,56 @@ Object.assign(ART, {
     });
   },
 });
-const SIZE = { serpih: [11, 8] };
+// ---- Bab 4 ----
+// nombor dagu 3x5 (1-7), dibaca dari atas ke bawah
+const DIGIT = { 1: ['.x.', 'xx.', '.x.', '.x.', 'xxx'], 2: ['xx.', '..x', '.x.', 'x..', 'xxx'], 3: ['xx.', '..x', '.x.', '..x', 'xx.'], 4: ['x.x', 'x.x', 'xxx', '..x', '..x'],
+  5: ['xxx', 'x..', 'xx.', '..x', 'xx.'], 6: ['.xx', 'x..', 'xx.', 'x.x', '.x.'], 7: ['xxx', '..x', '.x.', '.x.', '.x.'] };
+// topeng persembahan ikut nombor dagu: warna dan satu ciri (sama dengan label pilihan di rak)
+const TOPENG = { 1: ['emas', 'senyum'], 2: ['getah', 'kening'], 3: ['gading', 'misai'], 4: ['air', 'bulat'], 5: ['manggis', 'taring'], 6: ['daun', 'tanduk'] };
+function topeng(L, x, y, n) {
+  const [c, ciri] = TOPENG[n], k = C[c];
+  grid(L, x, y, ['.bbb.', 'bBbbb', 'bebeb', 'bbbbb', 'bdddb', '.ddd.'], { b: k[1], B: k[2], d: k[0], e: OUT });
+  if (ciri === 'senyum') { L.p(x + 1, y + 4, OUT); L.p(x + 3, y + 4, OUT); L.p(x + 2, y + 5, OUT); }
+  if (ciri === 'kening') L.r(x, y + 1, 5, 1, C.getah[0]);
+  if (ciri === 'misai') { L.r(x, y + 4, 2, 1, C.getah[1]); L.r(x + 3, y + 4, 2, 1, C.getah[1]); }
+  if (ciri === 'bulat') { L.r(x, y + 1, 2, 2, C.gading[2]); L.r(x + 3, y + 1, 2, 2, C.gading[2]); L.p(x + 1, y + 2, OUT); L.p(x + 4, y + 2, OUT); }
+  if (ciri === 'taring') { L.p(x + 1, y + 5, C.gading[2]); L.p(x + 3, y + 5, C.gading[2]); }
+  if (ciri === 'tanduk') { L.p(x, y - 1, C.buluh[2]); L.p(x + 4, y - 1, C.buluh[2]); }
+}
+// keping pelan 10x10: garis biru masuk dari tepi kiri (baris 4) dan berakhir di perigi; diputar 0/90/180/270
+const KEPING_A = ['gggggggggg', 'gggggggggg', 'jjgggggggg', 'jjBBBBBBBB', 'jjgggggggB', 'gggggggggB', 'gggggggggB', 'gggggggggg', 'gggggggggg', 'gggggggggg'];
+const KEPING_B = ['gggggggggg', 'gggggggggg', 'gggggggggg', 'BBBBBBgggg', 'gggggBgggg', 'gggggBBBgg', 'gggggggBgg', 'ggggggpppg', 'ggggggpBpg', 'ggggggpppg'];
+const putar = (rows, q) => { let r = rows; for (let i = 0; i < q; i++) r = r[0].split('').map((_, x) => r.map((row) => row[x]).reverse().join('')); return r; };
+const pelan = (q) => (P, t) => {
+  P.r(0, 0, 24, 16, C.kayu[0]); for (let y = 2; y < 16; y += 4) P.r(0, y, 24, 1, C.kayu[1]); // dinding papan bilik acuan
+  const map = { g: C.gading[1], B: C.baju[2], j: C.kayu[2], p: C.batu[1] };
+  layer(P, 24, 16, (L) => { grid(L, 1, 3, KEPING_A, map); for (let y = 3; y < 13; y += 2) L.p(10, y, C.gading[0]); }); // tepi koyak kanan
+  const dx = q ? 1 : 0, ok = q === 0 && t > 0.4;
+  layer(P, 24, 16, (L) => { grid(L, 11 + dx, 3, putar(KEPING_B, q), map); for (let y = 4; y < 13; y += 2) L.p(11 + dx, y, C.gading[0]); });
+  if (ok && Math.floor(t * 3) % 2) { P.p(11, 6, C.emas[2]); P.p(10, 6, C.emas[2]); } // garis bersambung berkilau
+};
+Object.assign(ART, {
+  // cincin sisik terbelah dua: separuh di atas papan pentas, separuh lagi hanyut di air pintu
+  cincin(P, t) {
+    P.r(0, 0, 14, 16, C.kayu[1]); for (let y = 0; y < 16; y += 5) { P.r(0, y, 14, 1, C.kayu[0]); P.r(0, y + 1, 14, 1, C.kayu[2]); }
+    P.r(14, 0, 10, 16, C.air[1]); for (let y = 3; y < 16; y += 4) P.r(15 + (y % 3), y, 4, 1, C.air[2]);
+    layer(P, 24, 16, (L) => grid(L, 2, 4, ['..eee...', '.eEsEe..', 'eE....e.', 'es......', 'eE....e.', '.eEsEe..', '..eee...'], { e: C.emas[1], E: C.emas[2], s: C.emas[0] }));
+    const bob = Math.round(Math.sin(t * 2.4)), drift = Math.min(3, Math.floor(t * 1.5));
+    layer(P, 24, 16, (L) => grid(L, 16 + drift, 5 + bob, ['ee..', '.Ee.', '..e.', '.se.', 'ee..'], { e: C.emas[1], E: C.emas[2], s: C.emas[0] }));
+  },
+  pelan_180: pelan(2), pelan_270: pelan(3), pelan_cantum: pelan(0),
+  // rak enam ruang (atas) dan longgok topeng berangka di dagu (bawah). Argumen = bilangan yang sudah tersusun.
+  rak(P, t, arg) {
+    const n = Math.max(0, Math.min(6, arg | 0));
+    planks(P, 40, 24, false); P.r(0, 11, 40, 13, C.kayu[0]); P.r(0, 11, 40, 1, C.kayu[1]);
+    layer(P, 40, 24, (L) => { L.r(1, 1, 38, 9, C.kayu[2]); for (let i = 0; i < 6; i++) L.r(3 + i * 6, 2, 5, 7, C.kayu[0]); });
+    layer(P, 40, 24, (L) => { for (let i = 0; i < n; i++) topeng(L, 3 + i * 6, 2, i + 1); });
+    const sisa = [3, 5, 1, 6, 4, 2].filter((k) => k > n); // longgok ikut susunan pilihan
+    layer(P, 40, 24, (L) => sisa.forEach((k, i) => { const x = 2 + i * 6; topeng(L, x, 13, k); grid(L, x + 1, 19, DIGIT[k], { x: C.gading[2] }); }));
+    if (n === 6 && Math.floor(t * 2) % 2) P.r(37, 3, 1, 5, C.emas[2]); // ruang ketujuh kosong
+  },
+});
+const SIZE = { serpih: [11, 8], rak: [40, 24] };
 // sisipan berpasangan dengan label tetap
 const SET = {
   dua_simpul: [['simpul_rawat', 'Rawatan'], ['simpul', 'Sumpah']],
@@ -255,7 +304,7 @@ export class Sisipan {
     document.body.classList.toggle('sisipan', !!this.name);
     if (!this.name) return;
     const o = view.out, W = view.canvas.width, H = view.canvas.height, dpr = window.devicePixelRatio || 1;
-    const parts = SET[this.name] || [[this.name]], sizes = parts.map(([n]) => SIZE[n] || [24, 16]);
+    const parts = SET[this.name] || [[this.name]], sizes = parts.map(([n]) => SIZE[n.split(':')[0]] || [24, 16]); // nama:arg (contoh rak:3)
     const box = document.getElementById('dialog'), skip = document.getElementById('langkauadegan');
     const dtop = (box && !box.hidden ? (skip && !skip.hidden ? skip : box).getBoundingClientRect().top * dpr : H * 0.75);
     const blocks = [...document.querySelectorAll('.stats, .quest, .corner, #boss:not([hidden])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left * dpr, r.right * dpr, r.bottom * dpr]);
@@ -291,7 +340,7 @@ export class Sisipan {
     this.box = [x - b * 2, y - b * 2, wide * k + gap * (parts.length - 1) + b * 4, tall * k + b * 4 + label]; // untuk ujian
     for (let i = 0; i < parts.length; i++) {
       const [n, cap, sides] = parts[i], [w, h] = sizes[i], P = painter(w, h);
-      ART[n](P, this.t);
+      const [base, arg] = n.split(':'); ART[base](P, this.t, arg);
       const X = x, Y = y + (tall - h) * k, e = Math.ceil(dpr);
       o.fillStyle = '#1e1828'; o.fillRect(X - b * 2, Y - b * 2, w * k + b * 4, h * k + b * 4);
       o.fillStyle = '#f7ecd2'; o.fillRect(X - b, Y - b, w * k + b * 2, h * k + b * 2);

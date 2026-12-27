@@ -1,4 +1,4 @@
-// Bot ujian: main quest dari mula sampai bab3.surat (Bab 1-3) melalui input sebenar.
+// Bot ujian: main quest dari mula sampai pelan_cantum (Bab 1-4) melalui input sebenar.
 // Guna: buka http://127.0.0.1:8123, mula game baru, kemudian: (await import('/tools/bot.js')).run()
 // run({ dodge: false }) main tanpa elak dan skill, untuk ukur kesukaran.
 // Masih di skrin tajuk (contoh selepas muat semula, bila pelayar automatik menolak confirm() "Mula semula?"): sedia() mula
@@ -97,11 +97,12 @@ export function run({ dodge = true, only = null } = {}) {
   };
   // adegan titi: masuk zon papan utara sarang, tekan E, ikut semua baris
   const titi = () => { const z = G.story.titik.titi_longgar, v = go(() => (G.misi.done('titi_bekas') ? null : { x: z.x, y: z.y }), 5); talk(); rec('titi_bekas', G.misi.done('titi_bekas') && !R.adegan.on ? v : 'GAGAL'); };
-  if (only) { rec(only, only === 'penjaga_sekam' ? sekam() : hunt(only)); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); }
-  visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); learn('spin', 'pakbesi');
-  if (P.mata) G.train({ str: P.mata }); visit('makkiah', 'Rawatan'); rec('raja', hunt('boss'));
   const chest = (n) => { const v = go(() => G.objects.find((o) => o.type === 'chest'), 26); talk(); rec(n, v); };
   const travel = (to) => { const x = G.map.exits.find((q) => q.to === to), from = G.mapId; if (!x) throw new Error(`Bot di ${from}, bukan di peta sebelum ${to}\n${log.join('\n')}`); const v = go(() => (G.mapId === from ? x : null), 8); for (let i = 0; i < 90 && G.mapId === from; i++) step(x.x - P.x, x.y - P.y, false); rec(`ke ${to}`, G.mapId === to ? v : 'GAGAL'); };
+  if (only === 'bab4') { bab4(); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); } // mula dari keadaan semasa (contoh prep acuan_mula)
+  if (only && only !== 'bab4') { rec(only, only === 'penjaga_sekam' ? sekam() : hunt(only)); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); }
+  visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); learn('spin', 'pakbesi');
+  if (P.mata) G.train({ str: P.mata }); visit('makkiah', 'Rawatan'); rec('raja', hunt('boss'));
   chest('peti'); visit('tok'); if (G.player.equip.baju !== 'baju_besi') G.use('baju_besi'); G.use('azimat_darah'); visit('tok'); learn('dash', 'limah');
   if (P.mata) G.train({ vit: P.mata });
   travel('paya'); visit('nek'); rec('akar menutup', routeWith(G.map.boss, 3.9) ? 'BOCOR' : 'ok');
@@ -119,8 +120,45 @@ export function run({ dodge = true, only = null } = {}) {
   periksa('petak', obj((o) => o.id === 'petak'), 26);
   travel('kampung');
   visit('tok');
+  // Bab 4: Pak Besi, jalan timur ke Balai Lama, selak, pam, acuan, Si Bertopeng (dua elakan di pentas), pelan, pulang
+  bab4();
   R.input.stick = [0, 0]; R.input.held = false; G.emit = emit;
   return log.join('\n');
+  function bab4() {
+    const titik = (id) => () => { const k = G.story.titik[id]; return G.mapId === k.peta ? k : null; };
+    const buat = (n, id, done, near = 14) => { let v = 'ok'; for (let i = 0; i < 4 && !G.misi.done(done); i++) { v = go(titik(id), near); talk(); for (let t = 0; t < 20 && !G.misi.done(done); t++) step(0, 0, false); } rec(n, G.misi.done(done) ? v : `GAGAL (${v})`); };
+    if (!G.misi.done('acuan_mula')) visit('pakbesi');
+    if (G.mapId !== 'balai') travel('balai');
+    buat('selak', 'selak', 'selak_buka'); buat('pam', 'pam', 'pam_air'); buat('acuan', 'acuan', 'acuan_lihat');
+    rec('bertopeng', topeng()); for (let i = 0; i < 60 && !R.ui.dialog; i++) step(0, 0, false); if (R.ui.dialog) talk();
+    buat('pelan', 'pelan', 'pelan_cantum');
+    travel('kampung');
+  }
+  // Si Bertopeng: masuk pentas (adegan palang dilangkau dengan E), berdiri di sisi palang; bila lorong dikunci,
+  // melangkah keluar lorong (tegak lurus) atau elak dengan K bila hampir tiba
+  function topeng() {
+    const st = G.stage, spot = { x: 330, y: 232 }; let path = null;
+    for (let t = 0; t < 9000 && !G.misi.done('kait_elak'); t++) {
+      if (R.adegan.on || R.ui.dialog) { talk(); if (R.adegan.on) R.adegan.finish(); continue; }
+      const e = G.topeng;
+      if (P.hp <= 0 || G.mapId !== 'balai') return `GAGAL pengsan/peta ${G.mapId}`;
+      if (!G.pentas(P) || !e?.fasa) { // jalan selangkah demi selangkah: adegan boleh bermula sebaik masuk pentas
+        if (Math.hypot(spot.x - P.x, spot.y - P.y) < 8) { step(0, 0, false); continue; }
+        if (t % 40 === 0 || !path?.length) path = route(spot);
+        if (!path) return `TIADA LALUAN ke pentas dari ${P.x | 0},${P.y | 0}`;
+        const i = path.findIndex((q) => Math.hypot(q[0] * 8 + 4 - P.x, q[1] * 8 + 4 - P.y) < 5); if (i >= 0) path = path.slice(i + 1);
+        const n = path[0] ? { x: path[0][0] * 8 + 4, y: path[0][1] * 8 + 4 } : spot; step(n.x - P.x, n.y - P.y, false); continue;
+      }
+      const a = e.act;
+      if (e.fasa === 'kunci' && a) {
+        const dx = P.x - a.from.x, dy = P.y - a.from.y, side = -dx * a.dir[1] + dy * a.dir[0], sd = side < 0 ? -1 : 1;
+        if (dodge && e.t > G.bal.enemies.bertopeng.kait.bidik + G.bal.enemies.bertopeng.kait.tiba - 0.15 && Math.abs(side) < 18 && !P.dash) R.input.pressed.add('KeyK');
+        const nx = -a.dir[1] * sd, ny = a.dir[0] * sd, ok = G.pentas({ x: P.x + nx * 20, y: P.y + ny * 20 });
+        step(ok ? nx : -nx, ok ? ny : -ny, false);
+      } else step(0, 0, false);
+    }
+    return G.misi.done('kait_elak') && G.stage > st ? 'ok' : 'TAMAT MASA';
+  }
   // Penjaga Sekam: pukul semasa sapuan dan ikatan, elak sapuan, berlindung di belakang tiang terdekat semasa lingkar
   function sekam() {
     const st = G.stage, b = G.bal.enemies.penjaga_sekam;

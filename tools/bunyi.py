@@ -298,6 +298,32 @@ bunyi('denyut', 'Penjaga Sekam: denyut cincin sekam',
 bunyi('sekam', 'Penjaga Sekam mengamuk / tumpas (kayu berkeriut, sekam bertabur)',
       lambda: cut(reverb(mix((lp(F(402465, 0.7, 3.0), 6000), 0, 0), (hp(F(609774, 0, 1.2), 500), 0.1, -8), (lp(rate(trim(F(734900, 0.5, 2.75)), 0.7), 1200), 0.05, -8)), 1.8, -12), 2.6, 0.8),
       v=0.85, p=0.3, gap=0.5, kumpulan=BAB3)
+# --- Bab 4: Balai Lama ---
+BAB4 = 'Bab 4: Balai Lama'
+bunyi('selak', 'Selak kayu pintu pekerja diangkat',
+      lambda: cut(mix((trim(F(757194)), 0, 0), (lp(K('impact-sounds/impactPlank_medium_000'), 3000), 0.05, -6)), 0.8, 0.25),
+      v=0.65, p=0.5, kumpulan=BAB4, lama=False)
+bunyi('pam', 'Pam tangan bilik acuan ditarik (dua tarikan, air menyembur)',
+      lambda: cut(hp(F(361771, 0.05, 1.5), 80), 1.4, 0.3), v=0.7, p=0.4, kumpulan=BAB4)
+bunyi('padam', 'Air mendesis di atas tikar terbakar',
+      lambda: cut(fade(hp(F(879957, 0.3, 2.6), 200), 0.02, 0.8), 2.2, 0.8), v=0.6, p=0.4, kumpulan=BAB4, lama=False)
+bunyi('retak', 'Amaran bara ukir (bara meretak sebelum meletup)',
+      lambda: cut(fade(hp(F(422851, 0.45, 1.25), 300), 0.005, 0.15), 0.8, 0.15),
+      lambda: cut(mix((hp(F(422851, 0.6, 1.1), 300), 0, 0), (hp(F(422851, 0.7, 1.0), 300), 0.35, -3)), 0.8, 0.15),
+      v=0.6, p=1.0, kumpulan=BAB4)
+bunyi('letup', 'Bara ukir meletup (api menyembur, kayu berderak)',
+      lambda: cut(mix((trim(F(530355)), 0, 0), (lp(K('impact-sounds/impactSoft_heavy_001'), 1500), 0, -6), (hp(F(422851, 0.65, 0.95), 500), 0.08, -8)), 0.8, 0.3),
+      lambda: cut(mix((rate(trim(F(530355)), 0.85), 0, 0), (lp(K('impact-sounds/impactSoft_heavy_003'), 1500), 0, -6)), 0.85, 0.3),
+      v=0.75, p=0.6, kumpulan=BAB4)
+bunyi('siul', 'Si Bertopeng mengunci kait (siulan pendek)',
+      lambda: cut(trim(F(617012)), 0.45, 0.15), lambda: cut(trim(F(498167)), 0.5, 0.15), v=0.55, p=0.5, gap=0.3, kumpulan=BAB4)
+bunyi('percik', 'Galah menepis parang (logam pada kayu keras, tiada kerosakan)',
+      *[(lambda i=i: cut(mix((hp(K(f'impact-sounds/impactMetal_light_00{i}'), 400), 0, 0), (lp(K(f'impact-sounds/impactPlank_medium_00{i + 1}'), 4000), 0, -6)), 0.35)) for i in range(3)],
+      v=0.6, p=1.0, kumpulan=BAB4)
+bunyi('patah', 'Kait tersangkut pada palang, cincin sisik terbelah',
+      lambda: cut(reverb(mix((lp(K('impact-sounds/impactWood_heavy_002'), 3000), 0, -2), (hp(K('impact-sounds/impactMetal_light_003'), 600), 0.04, 0),
+                             (hp(K('impact-sounds/impactBell_heavy_002'), 900), 0.05, -12), (hp(K('impact-sounds/impactGlass_light_001'), 1500), 0.06, -10)), 1.0, -16), 1.4, 0.6),
+      v=0.75, p=0.3, kumpulan=BAB4)
 
 # Naik tahap: frasa demung gamelan yang naik (rakaman demung sebenar, nota ~318, 351, 398 Hz, kemudian oktaf 636 Hz).
 # Calon lain hanya untuk halaman semakan (assets/audio/calon/), tidak dimuat game.
@@ -424,12 +450,26 @@ def amb_jelapang():
     return loop(norm(hp(a, 80) + lp(d, 900) * db(-10), -26, -6), 4)
 
 
+def amb_balai():
+    a = src('f:577498', 0, 48, ch=2)                         # balai kayu lama: angin melalui papan, keriut
+    b = hp(src('f:451945', 50, 98, ch=2), 600, 3)            # unggas jauh di luar dinding
+    return loop(norm(hp(a, 80) + b * db(-18), -27, -6), 4)
+
+
+def amb_balai_api():
+    a = src('f:577498', 0, 48, ch=2)
+    f = hp(src('f:182369', 0, 34.2, ch=2), 120, 2); f = np.vstack([f, f[: len(a) - len(f)]])  # tikar terbakar di bilik acuan
+    return loop(norm(hp(a, 80) * db(-4) + f, -25, -6), 4)
+
+
 SUASANA_DEF = {
     'amb_kampung': (amb_kampung, 'Suasana Kampung siang (unggas, tekukur, cengkerik, hutan jauh)', None, 0.55),
     'amb_paya': (amb_paya, 'Suasana Paya senja (katak dan serangga)', 'paya', 0.6),
     'amb_sarang': (amb_sarang, 'Suasana Sarang Buaya (gelap, lumpur menggelegak, titis air)', 'paya', 0.7),
     'amb_bendang': (amb_bendang, 'Suasana Bendang siang (unggas sawah, air parit)', None, 0.55),
     'amb_jelapang': (amb_jelapang, 'Suasana Jelapang (angin dalam bangsal, papan berkeriut, dengung)', None, 0.65),
+    'amb_balai': (amb_balai, 'Suasana Balai Lama (balai kayu, angin dan keriut, unggas jauh)', None, 0.55),
+    'amb_balai_api': (amb_balai_api, 'Suasana Balai Lama semasa api (tikar terbakar di bilik acuan)', None, 0.6),
 }
 
 

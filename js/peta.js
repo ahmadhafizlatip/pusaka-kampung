@@ -9,10 +9,11 @@ const JUBIN = {
   '.': '#b7b86e', ',': '#cb8450', s: '#e8c98c', '#': '#9a8a80', '~': '#7ba3b4', '=': '#91512d',
   g: '#a2a86c', d: '#c09a68', w: '#7b9ca4', p: '#8f7d6e',
   h: '#a9b95c', b: '#dcae6c', q: '#7ba3b4', j: '#e2ac54', x: '#7f8c54', X: '#512d25',
+  u: '#d0a066', l: '#e2ac54', k: '#b98a72', W: '#584046', B: '#7a3029', t: '#91512d', c: '#8a6c6c', // Balai Lama (Bab 4)
 };
-const POKOK = /^(tree|palm|bakau|pisang|rumpun)/, RUMAH = /^house/, DINDING = /^(dinding|pillar|fence)/;
-// susun atur dunia (piksel peta): Bendang di barat laut, Kampung di tengah, Paya di selatan
-export const SUSUN = { bendang: [6, 10], kampung: [64, 30], paya: [64, 90] };
+const POKOK = /^(tree|palm|bakau|pisang|rumpun)/, RUMAH = /^house/, DINDING = /^(dinding_jelapang|pillar|fence)/;
+// susun atur dunia (piksel peta): Bendang di barat laut, Kampung di tengah, Paya di selatan, Balai Lama di timur laut
+export const SUSUN = { bendang: [6, 10], kampung: [64, 30], paya: [64, 90], balai: [122, 10] };
 const LEBAR = 176, TINGGI = 144, N = 48;
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 
@@ -71,7 +72,7 @@ export class Peta {
       const out = (pp, peta) => { const [ox, oy] = SUSUN[peta], dx = pp[0] - ox, dy = pp[1] - oy, e = Math.min(dx, N - dx, dy, N - dy);
         return e === dx ? [-1, 0] : e === N - dx ? [1, 0] : e === dy ? [0, -1] : [0, 1]; };
       const da = out(p, a), db = out(q, b), p2 = [p[0] + da[0] * 4, p[1] + da[1] * 4], q2 = [q[0] + db[0] * 4, q[1] + db[1] * 4];
-      const sudut = da[0] === 0 ? [p2[0], q2[1]] : [q2[0], p2[1]], titik = [p, p2, sudut, q2, q];
+      const sudut = [p2[0], q2[1]], titik = [p, p2, sudut, q2, q];
       g.fillStyle = DAKWAT; let n = 0;
       for (let i = 1; i < titik.length; i++) {
         const [x0, y0] = titik[i - 1], [x1, y1] = titik[i], len = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));

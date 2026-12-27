@@ -31,11 +31,18 @@ const SFX = {
   desir: [[3400, 2200, 0.5, 'sawtooth', 0.016], [2200, 1600, 0.3, 'sawtooth', 0.01]],
   beras: [[2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012], [2300, 1900, 0.035, 'square', 0.028], [80, 80, 0.13, 'sine', 0.0012]],
   pintu: [[150, 110, 0.18, 'sawtooth', 0.06], [90, 70, 0.22, 'square', 0.08]],
+  // Bab 4: siulan bila kait dikunci, percikan galah menepis parang, retak bara sebelum meletup, pam tangan, cincin terbelah
+  siul: [[1500, 2400, 0.16, 'sine', 0.07], [2400, 1900, 0.22, 'sine', 0.05]],
+  percik: [[3200, 1800, 0.05, 'square', 0.04], [2600, 1400, 0.07, 'triangle', 0.04]],
+  retak: [[1800, 1500, 0.03, 'square', 0.03], [60, 60, 0.12, 'sine', 0.001], [2100, 1700, 0.03, 'square', 0.03], [60, 60, 0.2, 'sine', 0.001], [1900, 1600, 0.03, 'square', 0.03]],
+  letup: [[160, 40, 0.28, 'sawtooth', 0.14], [900, 300, 0.12, 'square', 0.04]],
+  pam: [[90, 140, 0.16, 'square', 0.07], [140, 80, 0.2, 'square', 0.06], [600, 300, 0.25, 'triangle', 0.03]],
+  patah: [[2400, 2200, 0.05, 'triangle', 0.08], [1700, 900, 0.18, 'square', 0.05], [3000, 2600, 0.3, 'sine', 0.03]],
 };
 // bunyi baharu yang tiada versi prosedur sendiri: pinjam yang paling hampir (langkah kaki: senyap)
 const GANTI = { hitkuat: 'hit', syiling: 'pickup', bahan: 'pickup', teratai: 'pickup', peti: 'quest', kunci: 'no', pagar: 'talk', klik: 'talk',
   petunjuk: 'quest', ilmu: 'quest', beli: 'quest', makan: 'heal', pengsan: 'hurt', raung: 'geram', buaya: 'geram', tangkis: 'slam', hentak: 'slam', pening: 'slam',
-  rebah: 'kill', jerami: 'kill', tikus: 'cicit', sekam: 'geram', denyut: 'slam' };
+  rebah: 'kill', jerami: 'kill', tikus: 'cicit', sekam: 'geram', denyut: 'slam', selak: 'pintu', padam: 'desis' };
 
 // Main bunyi prosedur pada mana-mana konteks (game, atau halaman semakan tools/dengar.html)
 export function prosedur(c, out, name, t = c.currentTime) {
@@ -170,7 +177,7 @@ export function play(name) {
   prosedur(ctx, sfxBus, name, t); catat(name, 'prosedur');
 }
 // langkah kaki ikut jubin tanah di bawah hero
-const TANAH = { '.': 'rumput', g: 'rumput', x: 'rumput', ',': 'tanah', s: 'tanah', b: 'tanah', '#': 'batu', '=': 'kayu', j: 'kayu', X: 'kayu', d: 'lumpur', p: 'lumpur', h: 'lumpur' }; // h sawah, b batas, j/X lantai jelapang
+const TANAH = { '.': 'rumput', g: 'rumput', x: 'rumput', ',': 'tanah', s: 'tanah', b: 'tanah', '#': 'batu', '=': 'kayu', j: 'kayu', X: 'kayu', d: 'lumpur', p: 'lumpur', h: 'lumpur', u: 'kayu', l: 'kayu', c: 'kayu', t: 'kayu', k: 'batu' }; // u/l papan serambi, c pentas, t tangga, k lantai bata (Bab 4) // h sawah, b batas, j/X lantai jelapang
 export const langkah = (jubin) => play(`langkah_${TANAH[jubin] || 'tanah'}`);
 
 // ---- suasana berulang setiap kawasan (pudar silang 2.5 s). Fail gagal: paya/sarang guna suasana prosedur lama ----

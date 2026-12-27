@@ -86,11 +86,17 @@ for y in (31, 32):
     for x in range(0, 8): g[y][x] = ","
 objs[:] = [o for o in objs if not (o["x"] / T < 8 and 30.2 < o["y"] / T < 33.8 and o["type"] in ("tree", "tree_dark", "palm", "bush", "rock"))]
 add("papan", 2.4, 30.1)
+# jalan timur ke Balai Lama (Bab 4): dari hujung jalan seberang jambatan (baris 30-31) terus ke tepi timur, lalu hutan lendir
+for y in (30, 31):
+    for x in range(33, 48): g[y][x] = ","
+objs[:] = [o for o in objs if not (o["x"] / T > 33 and 29.2 < o["y"] / T < 32.8 and o["type"] in ("tree", "tree_dark", "palm", "bush", "rock"))]
+add("papan", 45.6, 29.1)
 
 data = {
     "siang": True,
     "name": "Kampung", "exits": [{"x": 15 * T, "y": 47 * T, "r": 18, "to": "paya", "tx": 24 * T, "ty": 5 * T, "needs": "nek", "kunci": "Jalan ke paya. Tok Penghulu belum bagi kau ke sana."},
-              {"x": 6, "y": 32 * T, "r": 18, "to": "bendang", "tx": 24 * T + 8, "ty": 42 * T + 8, "needs": "tanda_air", "kunci": "Jalan ke Bendang Tiga Parit. Selesaikan urusan di paya dahulu."}],
+              {"x": 6, "y": 32 * T, "r": 18, "to": "bendang", "tx": 24 * T + 8, "ty": 42 * T + 8, "needs": "tanda_air", "kunci": "Jalan ke Bendang Tiga Parit. Selesaikan urusan di paya dahulu."},
+              {"x": 48 * T - 6, "y": 31 * T, "r": 18, "to": "balai", "tx": 24 * T + 8, "ty": 42 * T + 8, "needs": "selak_buka", "kunci": "Jalan ke Balai Lama. Belum ada urusan di sana."}],
     "tile": T, "ground": ["".join(r) for r in g], "spawn": {"x": 14 * T, "y": 33.5 * T}, "objects": objs,
     "npcs": [{"id": "tok", "x": 13 * T, "y": 28.6 * T}, {"id": "makkiah", "x": 10.2 * T, "y": 30 * T}, {"id": "pakbesi", "x": 18.4 * T, "y": 31.6 * T}],
     "enemies": [{"type": "slime", "x": round(x * T), "y": round(y * T)} for x, y in ((32, 27), (35, 31), (39, 28), (41, 24), (35, 21), (40, 19), (36, 17), (33, 35), (39, 36), (8, 12), (14, 9), (18, 16))],

@@ -30,6 +30,11 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Penjaga Sekam (sapuan, lingkar sekam, denyut, perlindungan tiang, ikatan) dan tikus padi | `data/balance.json` (`penjaga_sekam.sekam`, `tikus_padi`), `js/game.js` `updateSekam`/`berlindung`, lukisan `js/render.js` `lingkar` |
 | Seni Bab 3 (Salmah, tikus, Penjaga, roda, pintu limpah, jelapang, padi) | `tools/make_bab3.py` (menulis `assets/sprites/bab3.json`) |
 | Ujian penerimaan Bab 3 dan kit tanpa latihan lawan Penjaga | `tools/test_bab3.js` (`run`, `sekam`) |
+| Bab 4 Topeng di Balai Lama: peta (serambi, bilik acuan, pentas), jalan timur Kampung, pekerja keluar selepas selak, keadaan api sehingga pam | `tools/make_map_balai.py` (menulis `data/map_balai.json`), `js/game.js` (`pekerja`, `active` dengan `hilang`) |
+| Si Bertopeng: langkah `bertahan` (kira elakan, pengsan kosongkan percubaan), kait bidik/kunci/tiba, tarik, percikan, sangkut pada palang, lari ikut pintu air, tiada bar HP | `data/balance.json` (`bertopeng.kait`), `js/game.js` (`updateKait`, `mulaPentas`), `js/render.js` (`kaitMark`, `kaitTali`) |
+| Langkah `padan` berurutan (`urut`: rak topeng) dan berputar (`kiraanLines`: cantuman pelan); sisipan `rak:n`, `pelan_*`, `cincin` | `js/game.js` (`susun`), `js/misi.js` (`hit`, `load`), `js/sisipan.js` |
+| Seni Bab 4 (Inah, pekerja, Si Bertopeng, bara_ukir, rak, pam, acuan, api, palang, pintu air, dinding) | `tools/make_bab4.py` (menulis `assets/sprites/bab4.json`) |
+| Ujian penerimaan Bab 4 dan kit tanpa latihan selak hingga pelan | `tools/test_bab4.js` (`run`, `kait`) |
 | Ujian skrin peta, jelajah dan laluan pintu | `tools/test_peta.js` |
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan (6 slot, bonus ATK/DEF/HP dan stat) | `data/items.json` |

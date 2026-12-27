@@ -43,7 +43,7 @@ export function run() {
   const side = m.list.filter((q) => q.jenis === 'sampingan' && /^Bab [12] /.test(q.bab)), sideSteps = side.flatMap((q) => q.sub.flatMap((s) => s.langkah));
 
   // Bab 1-2 sahaja: langkah utama hingga tamat, petunjuk yang dibuka oleh langkah Bab 1-2 (Bab 3: test_bab3.js)
-  const L12 = m.mainLine.slice(0, m.mainLine.indexOf('tamat') + 1), B3 = new Set(m.list.filter((q) => /^Bab 3 /.test(q.bab)).flatMap((q) => q.sub.flatMap((s) => s.langkah)));
+  const L12 = m.mainLine.slice(0, m.mainLine.indexOf('tamat') + 1), B3 = new Set(m.list.filter((q) => /^Bab [3-9] /.test(q.bab)).flatMap((q) => q.sub.flatMap((s) => s.langkah)));
   const C12 = S.petunjuk.filter((c) => ![c.bila, ...(c.bilaSemua || [])].some((id) => B3.has(id)));
   // 1. struktur
   ok(S.quest.filter((q) => !B3.has(q.id)).length === 26 && L12.length === 14 && sideSteps.length === 12, `bilangan langkah ${S.quest.length}/${L12.length}/${sideSteps.length}`);
@@ -124,6 +124,7 @@ export function run() {
   prep({ done: upto('pulang').concat(['pahat_mula', 'pahat_ambil']) });
   Object.assign(g.player, { x: 294, y: 514 });
   ok(g.nearby()?.kind === 'titik' && g.nearby().o.id === 'anvil', `andas dekat Pak Besi ${g.nearby()?.kind}`);
+  prep({ done: m.mainLine.slice() }); // pintu yang dibuka ikut cerita (contoh Balai Lama) sudah terbuka
   for (const [id, k] of Object.entries(S.titik)) if (k.peta) {
     g.setWorld(k.peta); const spots = [];
     const T = g.map.tile, N = g.map.ground.length;
