@@ -272,9 +272,33 @@ bunyi('kunci', 'Terkunci (peti atau jalan belum dibuka)',
       lambda: cut(mix((K('rpg-audio/metalLatch'), 0, 0), (K('rpg-audio/metalLatch'), 0.11, -3)), 0.4),
       lambda: cut(mix((K('rpg-audio/metalClick'), 0, 0), (K('rpg-audio/metalLatch'), 0.08, -4)), 0.5),
       v=0.6, p=0.6, kumpulan=DUNIA)
-bunyi('pintu', 'Masuk kawasan lain (pagar kayu berkeriut)',
+bunyi('pagar', 'Masuk kawasan lain (pagar kayu berkeriut)',
       lambda: cut(mix((trim(K('rpg-audio/doorOpen_1')), 0, 0), (trim(K('rpg-audio/creak3')), 0.05, -6)), 1.0, 0.3),
       lambda: cut(trim(K('rpg-audio/doorOpen_2')), 1.3, 0.4), v=0.6, p=0.6, kumpulan=DUNIA)
+# --- Bab 3: Bendang dan Jelapang ---
+BAB3 = 'Bab 3: Bendang dan Jelapang'
+bunyi('pintu', 'Pintu limpah ditutup (papan berat jatuh, air tersekat)',
+      lambda: cut(reverb(mix((lp(F(402465, 2.95, 3.9), 5000), 0, 0), (lp(F(443870, 5, 7.5), 2500), 0, -10), (lp(rate(K('impact-sounds/impactWood_heavy_004'), 0.7), 1500), 0.02, -4)), 1.2, -14), 1.8, 0.8),
+      v=0.75, p=0.4, kumpulan=BAB3)
+bunyi('cicit', 'Amaran tikus padi (cicit)',
+      lambda: cut(hp(trim(F(536753)), 600), 0.6, 0.15), lambda: cut(hp(trim(F(288941, 0, 0.5)), 600), 0.45, 0.12),
+      lambda: cut(hp(trim(F(288941, 0.74, 1.45)), 600), 0.6, 0.15), v=0.6, p=1.2, kumpulan=BAB3)
+bunyi('tikus', 'Tikus padi tumpas',
+      lambda: cut(mix((hp(trim(F(288941, 0.5, 0.7)), 600), 0, -4), (lp(K('impact-sounds/impactSoft_medium_004'), 2500), 0.04, 0)), 0.5),
+      v=0.6, p=1.0, kumpulan=BAB3)
+bunyi('desir', 'Penjaga Sekam: desir guni sebelum sapuan galah',
+      lambda: cut(mix((hp(F(542690, 2.3, 3.4), 400), 0, 0), (hp(trim(K('rpg-audio/cloth1')), 200), 0.25, -4), (hp(rate(trim(F(877976)), 0.75), 250), 0.45, -4)), 1.0, 0.25),
+      v=0.65, p=0.6, kumpulan=BAB3)
+bunyi('beras', 'Penjaga Sekam: lingkar sekam (beras digoncang 1.6 s)',
+      lambda: cut(fade(hp(F(609774, 0, 1.75), 300), 0.01, 0.3), 1.7, 0.3), v=0.6, p=0.5, kumpulan=BAB3)
+bunyi('denyut', 'Penjaga Sekam: denyut cincin sekam',
+      lambda: cut(reverb(mix((lp(rate(K('impact-sounds/impactPunch_heavy_001'), 0.5), 700), 0, 0), (lp(rate(trim(F(504626, 0.34)), 0.6), 900), 0, -4),
+                             (hp(F(609774, 0.95, 1.4), 1500), 0.03, -10), (hp(trim(F(856169), -24), 300), 0.0, -12)), 1.8, -10), 2.2, 1.0),
+      v=0.85, p=0.3, kumpulan=BAB3)
+bunyi('sekam', 'Penjaga Sekam mengamuk / tumpas (kayu berkeriut, sekam bertabur)',
+      lambda: cut(reverb(mix((lp(F(402465, 0.7, 3.0), 6000), 0, 0), (hp(F(609774, 0, 1.2), 500), 0.1, -8), (lp(rate(trim(F(734900, 0.5, 2.75)), 0.7), 1200), 0.05, -8)), 1.8, -12), 2.6, 0.8),
+      v=0.85, p=0.3, gap=0.5, kumpulan=BAB3)
+
 # Naik tahap: frasa demung gamelan yang naik (rakaman demung sebenar, nota ~318, 351, 398 Hz, kemudian oktaf 636 Hz).
 # Calon lain hanya untuk halaman semakan (assets/audio/calon/), tidak dimuat game.
 DEMUNG = (487737, 487739, 487740)  # Demung 2, 3, 4
@@ -387,10 +411,25 @@ def amb_sarang():
     return loop(norm(lp(a, 6000) + lp(d, 900) * db(-8) + lp(m, 3000) * db(-14) + w * db(-12), -26, -6), 4)
 
 
+def amb_bendang():
+    a = hp(src('f:451945', 0, 48, ch=2), 150, 3)             # unggas di sawah terbuka
+    w = lp(hp(src('f:443870', 0, 45, ch=2), 200, 2), 3000)   # air parit mengalir perlahan
+    w = np.vstack([w, w[: len(a) - len(w)]])
+    return loop(norm(a + w * db(-16), -26, -6), 4)
+
+
+def amb_jelapang():
+    a = src('f:577498', 40, 88, ch=2)                        # angin dalam bangsal kayu, keriut dan gegar papan
+    d = src('f:874894', 0, 48.4, ch=2); d = np.vstack([d, d])[: len(a)]
+    return loop(norm(hp(a, 80) + lp(d, 900) * db(-10), -26, -6), 4)
+
+
 SUASANA_DEF = {
     'amb_kampung': (amb_kampung, 'Suasana Kampung siang (unggas, tekukur, cengkerik, hutan jauh)', None, 0.55),
     'amb_paya': (amb_paya, 'Suasana Paya senja (katak dan serangga)', 'paya', 0.6),
     'amb_sarang': (amb_sarang, 'Suasana Sarang Buaya (gelap, lumpur menggelegak, titis air)', 'paya', 0.7),
+    'amb_bendang': (amb_bendang, 'Suasana Bendang siang (unggas sawah, air parit)', None, 0.55),
+    'amb_jelapang': (amb_jelapang, 'Suasana Jelapang (angin dalam bangsal, papan berkeriut, dengung)', None, 0.65),
 }
 
 

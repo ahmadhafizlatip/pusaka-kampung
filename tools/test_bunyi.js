@@ -20,8 +20,9 @@ export async function run() {
   Object.values(bal.enemies).forEach((e) => e.serang?.bunyi && names.add(e.serang.bunyi));
   JSON.stringify(kh).replace(/"bunyi":\s*"([a-z_]+)"/g, (_, n) => names.add(n));
   sk.forEach((s) => names.add(s.id));
-  ['tali', 'titis', 'riak', 'ketuk', 'langkah_rumput', 'langkah_tanah', 'langkah_batu', 'langkah_kayu', 'langkah_lumpur'].forEach((n) => names.add(n)); // pembukaan, adegan titi, langkah
-  for (const n of ['coin', 'bunyi', 'ev', 'chest']) names.delete(n);
+  JSON.stringify(await (await fetch('/data/story.json')).json()).replace(/"bunyi":\s*"([a-z_]+)"/g, (_, n) => names.add(n)); // bunyi ikut baris dialog
+  ['raung', 'buaya', 'sekam', 'tali', 'titis', 'riak', 'ketuk', 'langkah_rumput', 'langkah_tanah', 'langkah_batu', 'langkah_kayu', 'langkah_lumpur'].forEach((n) => names.add(n)); // pembukaan, adegan titi, langkah
+  for (const n of ['coin', 'bunyi', 'ev', 'chest', 'tikus_padi']) names.delete(n); // jenis peristiwa atau musuh, bukan nama bunyi
   const tiada = [...names].filter((n) => !BANK[n]);
   ok(!tiada.length, `bunyi dipanggil tanpa fail: ${tiada}`);
   ok(names.size >= 50, `hanya ${names.size} bunyi dijumpai dalam main.js/data`);
@@ -40,7 +41,7 @@ export async function run() {
   }
 
   // 3. langkah kaki ikut jubin
-  const T = { '.': 'langkah_rumput', ',': 'langkah_tanah', s: 'langkah_tanah', '#': 'langkah_batu', '=': 'langkah_kayu', g: 'langkah_rumput', d: 'langkah_lumpur', p: 'langkah_lumpur' };
+  const T = { '.': 'langkah_rumput', ',': 'langkah_tanah', s: 'langkah_tanah', '#': 'langkah_batu', '=': 'langkah_kayu', g: 'langkah_rumput', d: 'langkah_lumpur', p: 'langkah_lumpur', h: 'langkah_lumpur', b: 'langkah_tanah', x: 'langkah_rumput', j: 'langkah_kayu', X: 'langkah_kayu' };
   for (const [k, n] of Object.entries(T)) { await wait(130); A.langkah(k); const a = R.audio().akhir.at(-1); ok(a?.name === n && a.dari === 'fail', `jubin ${k}: ${JSON.stringify(a)} bukan ${n}`); }
   // langkah sebenar semasa berjalan di rumput Kampung
   g.reset(); g.enter('kampung', 224, 536); R.game.enemies = [];
@@ -56,6 +57,8 @@ export async function run() {
   ok(await kaw('paya', 384, 80) === 'paya', `paya: ${R.audio().suasana}`);
   ok(await kaw('paya', 384, 600) === 'sarang', `sarang: ${R.audio().suasana}`);
   ok(await kaw('paya', 384, 120) === 'paya', `keluar sarang: ${R.audio().suasana}`);
+  ok(await kaw('bendang', 392, 680) === 'bendang', `bendang: ${R.audio().suasana}`);
+  ok(await kaw('bendang', 384, 200) === 'jelapang', `jelapang: ${R.audio().suasana}`);
   ok(await kaw('kampung', 240, 696) === 'kampung', `pulang: ${R.audio().suasana}`);
 
   // 5. sandaran: fail gagal dimuat -> bunyi prosedur lama; suasana gagal -> suasana prosedur
@@ -74,5 +77,5 @@ export async function run() {
   A.setVolume('suasana', v0.suasana); A.setVolume('sfx', v0.sfx);
 
   st = R.audio();
-  return out.length ? out.join('\n') : `ok: ${Object.keys(BANK).length} bunyi dimuat, ${names.size} nama dipanggil game semua ada fail, varian/nada, ${Object.keys(T).length} jubin + ${n0} langkah berjalan, suasana kampung/paya/sarang, sandaran prosedur, 3 tetapan disimpan`;
+  return out.length ? out.join('\n') : `ok: ${Object.keys(BANK).length} bunyi dimuat, ${names.size} nama dipanggil game semua ada fail, varian/nada, ${Object.keys(T).length} jubin + ${n0} langkah berjalan, suasana kampung/paya/sarang/bendang/jelapang, sandaran prosedur, 3 tetapan disimpan`;
 }

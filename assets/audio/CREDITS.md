@@ -16,15 +16,18 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | Freesound #178615 "The Rustle of a Bush" | https://freesound.org/people/Montacue/sounds/178615/ | Montacue | CC0 1.0 |
 | Freesound #241562 "hiss.wav" | https://freesound.org/people/Reitanna/sounds/241562/ | Reitanna | CC0 1.0 |
 | Freesound #277058 "Single Dog Bark" | https://freesound.org/people/kwahmah_02/sounds/277058/ | kwahmah_02 | CC0 1.0 |
+| Freesound #288941 "rat-squeak.wav" | https://freesound.org/people/toefur/sounds/288941/ | toefur | CC0 1.0 |
 | Freesound #29664 "sp6.aif" | https://freesound.org/people/tedthetrumpet/sounds/29664/ | tedthetrumpet | CC0 1.0 |
 | Freesound #346695 "Body fall_01.wav" | https://freesound.org/people/deleted_user_2104797/sounds/346695/ | deleted_user_2104797 | CC0 1.0 |
 | Freesound #389590 "Swing Woosh" | https://freesound.org/people/Jofae/sounds/389590/ | Jofae | CC0 1.0 |
 | Freesound #398039 "water splash 2" | https://freesound.org/people/swordofkings128/sounds/398039/ | swordofkings128 | CC0 1.0 |
+| Freesound #402465 "Door Open Close Heavy Wooden Hard Loud Creak Seal Theatre" | https://freesound.org/people/LampEight/sounds/402465/ | LampEight | CC0 1.0 |
 | Freesound #411122 "Sword hits the body.wav" | https://freesound.org/people/vdovitsky/sounds/411122/ | vdovitsky | CC0 1.0 |
 | Freesound #413186 "male_hurt9.ogg" | https://freesound.org/people/micahlg/sounds/413186/ | micahlg | CC0 1.0 |
 | Freesound #422513 "Swinging staff whoosh (strong) 04.wav" | https://freesound.org/people/Nightflame/sounds/422513/ | Nightflame | CC0 1.0 |
 | Freesound #424076 "chicken sound - clucking.wav" | https://freesound.org/people/chanyatenn/sounds/424076/ | chanyatenn | CC0 1.0 |
 | Freesound #433839 "Slime 28.wav" | https://freesound.org/people/Archos/sounds/433839/ | Archos | CC0 1.0 |
+| Freesound #443870 "water_flow_dam_close_loop.wav" | https://freesound.org/people/eardeer/sounds/443870/ | eardeer | CC0 1.0 |
 | Freesound #447930 "Step on a slug (Splat!) 2" | https://freesound.org/people/Breviceps/sounds/447930/ | Breviceps | CC0 1.0 |
 | Freesound #451945 "crickets and tropical birds village or backyard day like after rain India.flac" | https://freesound.org/people/kyles/sounds/451945/ | kyles | CC0 1.0 |
 | Freesound #464486 "Male Grunting In Pain" | https://freesound.org/people/elynch0901/sounds/464486/ | elynch0901 | CC0 1.0 |
@@ -40,14 +43,18 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | Freesound #504626 "BODY FALL - V HVY - DIRT" | https://freesound.org/people/leonelmail/sounds/504626/ | leonelmail | CC0 1.0 |
 | Freesound #515621 "Splat/Squish 4" | https://freesound.org/people/mrickey13/sounds/515621/ | mrickey13 | CC0 1.0 |
 | Freesound #516927 "swamp at night with crickets and cicadas.mp3" | https://freesound.org/people/mariethompson/sounds/516927/ | mariethompson | CC0 1.0 |
+| Freesound #536753 "Rat.ogg" | https://freesound.org/people/egomassive/sounds/536753/ | egomassive | CC0 1.0 |
 | Freesound #538152 "Game Rustle Leaves" | https://freesound.org/people/Fupicat/sounds/538152/ | Fupicat | CC0 1.0 |
+| Freesound #542690 "Straw bush rustling.wav" | https://freesound.org/people/BonginkosiMakhubu190225/sounds/542690/ | BonginkosiMakhubu190225 | CC0 1.0 |
 | Freesound #547209 "Voice_AdultMale_PainGrunts_09.wav" | https://freesound.org/people/MrFossy/sounds/547209/ | MrFossy | CC0 1.0 |
 | Freesound #553374 "Snake Hiss" | https://freesound.org/people/xoiziox/sounds/553374/ | xoiziox | CC0 1.0 |
+| Freesound #577498 "120621 Wind, barn interior, stong, creaks, rattles BLYTH.flac" | https://freesound.org/people/TRP/sounds/577498/ | TRP | CC0 1.0 |
 | Freesound #577790 "Jungle night dark atmo" | https://freesound.org/people/szegvari/sounds/577790/ | szegvari | CC0 1.0 |
 | Freesound #589835 "SFX_SQUELCH_slayer_214.wav" | https://freesound.org/people/MrFossy/sounds/589835/ | MrFossy | CC0 1.0 |
 | Freesound #59988 "SWOSH-01 44.1kHz" | https://freesound.org/people/qubodup/sounds/59988/ | qubodup | CC0 1.0 |
 | Freesound #60013 "Whoosh" | https://freesound.org/people/qubodup/sounds/60013/ | qubodup | CC0 1.0 |
 | Freesound #607071 "Water droplets falling in a cave.wav" | https://freesound.org/people/radioscoopfi/sounds/607071/ | radioscoopfi | CC0 1.0 |
+| Freesound #609774 "Ganzá de arroz.wav" | https://freesound.org/people/Ilson_Junior/sounds/609774/ | Ilson_Junior | CC0 1.0 |
 | Freesound #615001 "Frog Forest" | https://freesound.org/people/absent1010/sounds/615001/ | absent1010 | CC0 1.0 |
 | Freesound #620648 "RipplesWavelets" | https://freesound.org/people/SiriusParsec/sounds/620648/ | SiriusParsec | CC0 1.0 |
 | Freesound #625501 "Animal Dog Bark And Growl 01.wav" | https://freesound.org/people/abhisheky948/sounds/625501/ | abhisheky948 | CC0 1.0 |
@@ -113,10 +120,12 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | Kenney, *impact-sounds* `impactSoft_medium_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactSoft_medium_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactSoft_medium_003.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactSoft_medium_004.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_heavy_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_heavy_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_heavy_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_heavy_003.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactWood_heavy_004.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_light_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_light_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_medium_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
@@ -220,8 +229,17 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | `sfx/peti_1.ogg`, `sfx/peti_1.mp3` | Kenney, *impact-sounds* `impactWood_medium_000.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `creak2.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `metalLatch.ogg` (Kenney Vleugels (Kenney.nl)) |
 | `sfx/kunci_1.ogg`, `sfx/kunci_1.mp3` | Kenney, *rpg-audio* `metalLatch.ogg` (Kenney Vleugels (Kenney.nl)) |
 | `sfx/kunci_2.ogg`, `sfx/kunci_2.mp3` | Kenney, *rpg-audio* `metalClick.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `metalLatch.ogg` (Kenney Vleugels (Kenney.nl)) |
-| `sfx/pintu_1.ogg`, `sfx/pintu_1.mp3` | Kenney, *rpg-audio* `creak3.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `doorOpen_1.ogg` (Kenney Vleugels (Kenney.nl)) |
-| `sfx/pintu_2.ogg`, `sfx/pintu_2.mp3` | Kenney, *rpg-audio* `doorOpen_2.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/pagar_1.ogg`, `sfx/pagar_1.mp3` | Kenney, *rpg-audio* `creak3.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `doorOpen_1.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/pagar_2.ogg`, `sfx/pagar_2.mp3` | Kenney, *rpg-audio* `doorOpen_2.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/pintu_1.ogg`, `sfx/pintu_1.mp3` | Freesound #402465 "Door Open Close Heavy Wooden Hard Loud Creak Seal Theatre" (LampEight); Freesound #443870 "water_flow_dam_close_loop.wav" (eardeer); Kenney, *impact-sounds* `impactWood_heavy_004.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/cicit_1.ogg`, `sfx/cicit_1.mp3` | Freesound #536753 "Rat.ogg" (egomassive) |
+| `sfx/cicit_2.ogg`, `sfx/cicit_2.mp3` | Freesound #288941 "rat-squeak.wav" (toefur) |
+| `sfx/cicit_3.ogg`, `sfx/cicit_3.mp3` | Freesound #288941 "rat-squeak.wav" (toefur) |
+| `sfx/tikus_1.ogg`, `sfx/tikus_1.mp3` | Freesound #288941 "rat-squeak.wav" (toefur); Kenney, *impact-sounds* `impactSoft_medium_004.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/desir_1.ogg`, `sfx/desir_1.mp3` | Freesound #542690 "Straw bush rustling.wav" (BonginkosiMakhubu190225); Freesound #877976 "Swish Swipe Short" (Qvantor); Kenney, *rpg-audio* `cloth1.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/beras_1.ogg`, `sfx/beras_1.mp3` | Freesound #609774 "Ganzá de arroz.wav" (Ilson_Junior) |
+| `sfx/denyut_1.ogg`, `sfx/denyut_1.mp3` | Freesound #504626 "BODY FALL - V HVY - DIRT" (leonelmail); Freesound #609774 "Ganzá de arroz.wav" (Ilson_Junior); Freesound #856169 "Spectral Ghost Whisper Breeze Whoosh" (brktkrgll); Kenney, *impact-sounds* `impactPunch_heavy_001.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/sekam_1.ogg`, `sfx/sekam_1.mp3` | Freesound #402465 "Door Open Close Heavy Wooden Hard Loud Creak Seal Theatre" (LampEight); Freesound #609774 "Ganzá de arroz.wav" (Ilson_Junior); Freesound #734900 "Monster Guttural Growl, Dry" (DeqstersLab) |
 | `sfx/level_1.ogg`, `sfx/level_1.mp3` | Freesound #487737 "Demung 2.wav" (duniapanggung); Freesound #487739 "DEMUNG 3.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung) |
 | `sfx/ilmu_1.ogg`, `sfx/ilmu_1.mp3` | Freesound #466768 "MACHADO_JOANNA_2018_2019_GONG.wav.wav" (iut_Paris8); Freesound #735855 "French gong 2" (Logicogonist) |
 | `sfx/talk_1.ogg`, `sfx/talk_1.mp3` | Kenney, *rpg-audio* `bookFlip3.ogg` (Kenney Vleugels (Kenney.nl)) |
@@ -276,5 +294,7 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | `suasana/amb_kampung_1.ogg`, `suasana/amb_kampung_1.mp3` | Freesound #451945 "crickets and tropical birds village or backyard day like after rain India.flac" (kyles); Freesound #724054 "Jungle Sounds Background Ambience 1" (paulprit); Freesound #737614 "Day Morning Bird Ambiance Ghughu akb" (AshruKumarsEye) |
 | `suasana/amb_paya_1.ogg`, `suasana/amb_paya_1.mp3` | Freesound #516927 "swamp at night with crickets and cicadas.mp3" (mariethompson); Freesound #615001 "Frog Forest" (absent1010) |
 | `suasana/amb_sarang_1.ogg`, `suasana/amb_sarang_1.mp3` | Freesound #577790 "Jungle night dark atmo" (szegvari); Freesound #607071 "Water droplets falling in a cave.wav" (radioscoopfi); Freesound #783118 "Mudpool Loop with Background Sounds" (qubodup); Freesound #874894 "Textured Low Drone 03 - Loop" (kkenny101) |
+| `suasana/amb_bendang_1.ogg`, `suasana/amb_bendang_1.mp3` | Freesound #443870 "water_flow_dam_close_loop.wav" (eardeer); Freesound #451945 "crickets and tropical birds village or backyard day like after rain India.flac" (kyles) |
+| `suasana/amb_jelapang_1.ogg`, `suasana/amb_jelapang_1.mp3` | Freesound #577498 "120621 Wind, barn interior, stong, creaks, rattles BLYTH.flac" (TRP); Freesound #874894 "Textured Low Drone 03 - Loop" (kkenny101) |
 | `calon/level_b_1.ogg`, `calon/level_b_1.mp3` | Freesound #466768 "MACHADO_JOANNA_2018_2019_GONG.wav.wav" (iut_Paris8); Freesound #487737 "Demung 2.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung); Freesound #735855 "French gong 2" (Logicogonist) |
 | `calon/level_c_1.ogg`, `calon/level_c_1.mp3` | Freesound #148787 "GamMd1.wav" (thezephyr); Freesound #29664 "sp6.aif" (tedthetrumpet); Freesound #487739 "DEMUNG 3.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung) |

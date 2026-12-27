@@ -31,22 +31,23 @@ async function boot() {
   const lagu = () => (game.mapId === 'paya' ? 'paya' : game.mapId === 'bendang' ? (game.pelantar(game.player) && !game.misi.done('sekam_jatuh') ? 'jelapang' : 'bendang') : 'kampung');
   const persist = () => store.set(game.save());
 
+  const raung = (type) => ({ buaya: 'buaya', penjaga_sekam: 'sekam' })[type] || 'raung'; // bos mengamuk atau tumpas
   function on(ev, d) {
     const p = game.player;
     if (['swing', 'hurt', 'heal', 'level', 'dodge', 'charge', 'slam'].includes(ev)) play(ev);
-    if (ev === 'kill') play(d.type.startsWith('jerami') ? 'jerami' : balance.enemies[d.type].serang ? 'rebah' : 'kill'); // sasaran latihan, haiwan liar rebah, lendir dan katak pecah
+    if (ev === 'kill' && !balance.enemies[d.type].boss) play(d.type.startsWith('jerami') ? 'jerami' : d.type === 'tikus_padi' ? 'tikus' : balance.enemies[d.type].serang ? 'rebah' : 'kill'); // sasaran latihan, tikus, haiwan liar rebah, lendir dan katak pecah
     if (ev === 'hit') play(d.crit ? 'hitkuat' : 'hit');
     if (ev === 'pickup') play(d.type === 'coin' ? 'syiling' : 'pickup');
     if (ev === 'hit') { view.text(d.e.x, d.e.y, `${d.dmg}${d.crit ? '!' : ''}`, d.crit ? '#ffd34d' : '#ffffff'); view.shake = Math.max(view.shake, d.crit ? 3 : 1.5); }
     if (ev === 'hurt') { view.text(p.x, p.y, `-${d.dmg}`, '#ff6b74', 32); view.shake = 4; }
-    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); if (b.boss) { play(d.type === 'buaya' ? 'buaya' : 'raung'); combat(false); sting('menang'); } }
+    if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); if (b.boss) { play(raung(d.type)); combat(false); sting('menang'); } }
     if (ev === 'charge') duck(0.25, 0.8); // senyap seketika sebelum terkam/hentak: amaran jelas
     if (ev === 'level') { view.text(p.x, p.y, 'NAIK TAHAP!', '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 20); ui.toast(d.mata ? `Mata latihan +${d.mata}. Tekan I, tab Stat` : 'Naik tahap'); persist(); }
     if (ev === 'heal') { view.text(p.x, p.y, 'HP penuh', '#8ff0a0', 32); persist(); }
     if (ev === 'dodge') view.burst(p.x, p.y, '#e0cb8e', 5, 1);
     if (ev === 'skill') { play(d.id); if (d.id === 'spin') { view.ring(p.x, p.y, d.radius, '#cfe6f2'); view.ring(p.x, p.y, d.radius - 7, '#ffffff', 0.28); } }
     if (ev === 'slam') { view.shake = 7; view.ring(d.x, d.y, balance.enemies.boss.slam.radius, '#e0c4f4', 0.4); view.burst(d.x, d.y, '#8d909c', 26, 2); }
-    if (ev === 'rage') play(d.type === 'buaya' ? 'buaya' : 'raung');
+    if (ev === 'rage') play(raung(d.type));
     if (ev === 'rage') ui.toast(`${balance.enemies[d.type].name} mengamuk!`);
     if (ev === 'dizzy') { play('pening'); view.shake = 5; view.burst(d.x, d.y, '#857a72', 16, 2); view.text(d.x, d.y, 'Pening!', '#ffd34d', 30); }
     if (ev === 'spit') play('spit');
@@ -58,7 +59,7 @@ async function boot() {
     if (ev === 'collect') { play('teratai'); view.burst(d.x, d.y, '#fae4b9', 14); ui.toast('Dapat teratai'); }
     if (ev === 'exitLocked') play('kunci');
     if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');
-    if (ev === 'map') { pakaian.forget(); scene(); play('pintu'); ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(lagu()); persist(); }
+    if (ev === 'map') { pakaian.forget(); scene(); play('pagar'); ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
     if (ev === 'locked') { play('no'); ui.toast(`${d.name}: belajar daripada ${ui.guruName(d)}`); }
     if (ev === 'guru') ui.openPanel('guru', d);
@@ -99,7 +100,7 @@ async function boot() {
     if (ev === 'pin') persist();
     if (ev === 'salin') { play('quest'); ui.toast('Salinan bukti disimpan'); persist(); }
     if (ev === 'lingkar') play('beras');
-    if (ev === 'denyut') { view.shake = 6; view.ring(d.e.x, d.e.y, 120, '#ffe481', 0.45); view.burst(d.e.x, d.e.y, '#ebaf2c', 24, 3); if (!d.kena) view.text(p.x, p.y, 'Terlindung', '#fff3d6', 32); view.text(d.e.x, d.e.y, 'Lemah!', '#ffd34d', 40); }
+    if (ev === 'denyut') { play('denyut'); view.shake = 6; view.ring(d.e.x, d.e.y, 120, '#ffe481', 0.45); view.burst(d.e.x, d.e.y, '#ebaf2c', 24, 3); if (!d.kena) view.text(p.x, p.y, 'Terlindung', '#fff3d6', 32); view.text(d.e.x, d.e.y, 'Lemah!', '#ffd34d', 40); }
     if (ev === 'die') { play('pengsan'); ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
   }
   function scene() { // tukar peta: kamera terus ke hero, skrin pudar masuk
@@ -117,8 +118,8 @@ async function boot() {
     if (n !== jejak && p.moving) { const T = game.map.tile; langkah(game.map.ground[Math.floor(p.y / T)]?.[Math.floor(p.x / T)]); }
     jejak = n;
   }
-  // suasana: Kampung siang, Paya senja, Sarang Buaya (tanah sarang di selatan paya)
-  const kawasan = () => (game.mapId !== 'paya' ? 'kampung' : game.player.x > 256 && game.player.x < 512 && game.player.y > 464 && game.player.y < 720 ? 'sarang' : 'paya');
+  // suasana: Kampung siang, Paya senja, Sarang Buaya (tanah sarang di selatan paya), Bendang dan Jelapang (Bab 3)
+  const kawasan = () => (game.mapId === 'bendang' ? (game.pelantar(game.player) ? 'jelapang' : 'bendang') : game.mapId !== 'paya' ? 'kampung' : game.player.x > 256 && game.player.x < 512 && game.player.y > 464 && game.player.y < 720 ? 'sarang' : 'paya');
 
   let hudT = 0, back = false, musikT = 0; // kamera sedang kembali: kawalan terus ikut sudut asal, bukan sudut pertengahan
   function tick(dt) {

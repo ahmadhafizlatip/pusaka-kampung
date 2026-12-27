@@ -100,7 +100,9 @@ Kenney dan pratonton Freesound dalam satu folder (susunan dalam komen `tools/bun
 **Main.** `play(nama)` memilih varian rawak (tidak sama dengan yang terakhir) dengan beza nada dan kekuatan kecil,
 mengehadkan suara serentak dan bunyi berganda dalam satu bingkai. Langkah kaki ikut jubin di bawah hero (rumput,
 tanah/pasir, batu, papan kayu, lumpur paya). Suasana ikut kawasan: Kampung siang, Paya senja, Sarang Buaya (tanah
-sarang di selatan paya), dengan pudar silang 2.5 s; tiada suasana semasa pembukaan.
+sarang di selatan paya), Bendang siang dan Jelapang (zon `jelapang`), dengan pudar silang 2.5 s; tiada suasana semasa
+pembukaan. Naik tahap ialah frasa demung gamelan yang naik; calon lain (`assets/audio/calon/`) hanya untuk
+`tools/dengar.html` dan tidak dimuat game.
 
 **Sandaran.** Fail yang gagal dimuat (atau belum siap dimuat) memainkan bunyi prosedur lama (`prosedur()` dalam
 `js/audio.js`); suasana paya dan sarang kembali kepada suasana prosedur `SUASANA.paya` (`js/muzik.js`).
