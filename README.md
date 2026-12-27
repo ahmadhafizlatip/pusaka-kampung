@@ -8,6 +8,8 @@ Main secara tempatan: `python -m http.server 8123`, kemudian buka http://localho
 | Nak ubah | Fail |
 | --- | --- |
 | Dialog, NPC, quest | `data/story.json` |
+| Misi utama/sampingan, submisi, petunjuk jurnal | `data/story.json` (`misi`, `petunjuk`; langkah dalam `quest`), logik dalam `js/misi.js` |
+| Ujian misi dan simpanan lama | `tools/test_misi.js`, `tools/bot.js` (lihat komen dalam fail) |
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan | `data/items.json` |
 | Skill | `data/skills.json` |

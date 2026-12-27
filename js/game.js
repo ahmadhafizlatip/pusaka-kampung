@@ -1,4 +1,6 @@
 // Peraturan game sahaja: tiada DOM, tiada canvas. Senang diuji atau dipindah ke engine lain.
+import { Misi, SAVE_V } from './misi.js';
+
 const SOLID = {
   house_red: { hw: 24, hl: 19 }, house_blue: { hw: 24, hl: 19 }, fence: { hw: 9, hl: 3 }, anvil: { r: 9 },
   palm: { r: 4 }, tree: { r: 5 }, tree_dark: { r: 5 }, rock: { r: 8 }, bush: { r: 6 }, well: { r: 12 },
@@ -10,6 +12,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export class Game {
   constructor({ maps, story, balance, items, skills }, emit = () => {}, rand = Math.random) {
     Object.assign(this, { story, bal: balance, items, skills, emit, rand });
+    this.misi = new Misi(story);
     this.worlds = {};
     for (const [id, map] of Object.entries(maps)) this.worlds[id] = {
       map,
@@ -31,13 +34,18 @@ export class Game {
     this.setWorld(id); this.emit('map');
   }
 
-  stageOf(id) { return this.story.quest.findIndex((q) => q.id === id); }
-  // halangan dengan `until` hilang bila quest itu bermula
-  active(o) { return !o.until || this.stage < this.stageOf(o.until); }
-  get herbs() { return this.quest?.type === 'collect' ? (this.map.collect || []).filter((c) => c.type === this.quest.target && !this.taken.includes(c.id)) : []; }
+  // Untuk alat ujian: kedudukan dalam urutan misi utama (sama dengan `stage` simpanan versi 2).
+  stageOf(id) { return this.misi.mainLine.indexOf(id); }
+  get stage() { return this.misi.mainLine.filter((id) => this.misi.done(id)).length; }
+  // halangan dengan `until` hilang bila langkah itu bermula
+  active(o) { return !o.until || !this.misi.reached(o.until); }
+  get herbs() {
+    const want = new Set(this.misi.current().filter((c) => c.step.type === 'collect').map((c) => c.step.target));
+    return want.size ? (this.map.collect || []).filter((c) => want.has(c.type) && !this.taken.includes(c.id)) : [];
+  }
 
   reset() {
-    this.stage = 0; this.progress = 0; this.taken = []; this.map = this.worlds.kampung.map;
+    this.misi.reset(); this.taken = []; this.map = this.worlds.kampung.map;
     const p = this.bal.player;
     this.player = { ...this.map.spawn, face: [0, 1], hp: p.hp, maxHp: p.hp, atk: p.atk, level: 1, xp: 0, gold: 0, upgrades: 0,
       energy: p.energy, bag: { parang_lama: 1, kuih: 2 }, equip: { weapon: 'parang_lama', armor: null, charm: null },
@@ -49,21 +57,26 @@ export class Game {
 
   syncChests() {
     for (const w of Object.values(this.worlds)) for (const o of w.objects)
-      if (o.type === 'chest') o.open = this.stage > this.story.quest.findIndex((q) => q.type === 'open' && q.target === o.id);
+      if (o.type === 'chest') o.open = this.story.quest.some((q) => q.type === 'open' && q.target === o.id && this.misi.done(q.id));
   }
+
+  static canLoad(s) { return [1, 2, SAVE_V].includes(s?.v) && !!s.player; }
 
   save() {
     const { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag, equip } = this.player;
-    return { v: 2, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip } }, stage: this.stage, progress: this.progress, map: this.mapId, taken: [...this.taken] };
+    return { v: SAVE_V, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip } }, map: this.mapId, taken: [...this.taken], misi: this.misi.save() };
   }
 
   load(s) {
-    if (s?.v !== 1 && s?.v !== 2) return false;
+    if (!Game.canLoad(s)) return false;
     this.reset();
     Object.assign(this.player, s.player);
-    this.stage = s.stage; this.progress = s.progress; this.taken = s.taken || [];
-    const q = this.story.quest;
-    if (s.v === 1 && this.stage > q.findIndex((x) => x.type === 'open')) { this.player.atk -= 2; this.gain('keris_pusaka'); this.use('keris_pusaka'); } // simpanan lama: +2 kini datang dari keris
+    this.taken = [...(s.taken || [])];
+    if (s.v === SAVE_V) this.misi.load(s.misi || {});
+    else { // pindah simpanan versi 1-2: satu `stage` linear menjadi keadaan setiap misi
+      this.misi.load(this.misi.fromStage(s.stage, s.progress));
+      if (s.v === 1 && this.misi.done('peti')) { this.player.atk -= 2; this.gain('keris_pusaka'); this.use('keris_pusaka'); } // simpanan lama: +2 kini datang dari keris
+    }
     this.syncChests();
     this.setWorld(this.worlds[s.map] ? s.map : 'kampung');
     return true;
@@ -102,7 +115,9 @@ export class Game {
     return true;
   }
 
-  get quest() { return this.story.quest[this.stage] || null; }
+  // langkah misi yang dipapar pada HUD (disemat, atau misi utama)
+  get quest() { return this.misi.tracked?.step || null; }
+  get progress() { const q = this.quest; return q ? this.misi.count(q.id) : 0; }
   get xpNeed() { return this.bal.level.xpBase + (this.player.level - 1) * this.bal.level.xpStep; }
   get shopCost() { return this.bal.shop.base + this.player.upgrades * this.bal.shop.step; }
 
@@ -114,7 +129,7 @@ export class Game {
 
   maybeSpawnBoss() {
     const type = this.map.boss?.type;
-    if (type && this.quest?.type === 'kill' && this.quest.target === type && !this.enemies.some((e) => e.type === type))
+    if (type && this.misi.find('kill', type).length && !this.enemies.some((e) => e.type === type))
       this.enemies.push(this.spawn(this.map.boss));
   }
 
@@ -125,17 +140,20 @@ export class Game {
     if (slot && this.player.equip[slot] !== id && (!old || (slot === 'weapon' && (old.atk || 0) < this.items[id].atk))) this.use(id);
   }
 
-  advance(n = 1) {
-    const q = this.quest;
-    if (!q) return;
-    this.progress += n;
-    if (this.progress < (q.count || 1)) return this.emit('quest');
-    if (q.gold) this.player.gold += q.gold;
-    if (q.item) this.award(q.item);
-    this.stage++; this.progress = 0;
-    this.maybeSpawnBoss();
-    this.emit('quest', { done: true });
+  // Majukan satu langkah. Ganjaran direkod ikut ID langkah, jadi tak boleh dituntut dua kali.
+  advance(id = this.quest?.id, n = 1) {
+    const r = this.misi.hit(id, n);
+    if (!r) return;
+    if (!r.done) return this.emit('quest', r);
+    if (r.reward?.gold) this.player.gold += r.reward.gold;
+    if (r.reward?.item) this.award(r.reward.item);
+    this.syncChests(); this.maybeSpawnBoss();
+    this.emit('quest', r);
   }
+  // peristiwa dunia dikongsi oleh semua misi yang menunggunya
+  notify(type, target) { for (const c of this.misi.find(type, target)) this.advance(c.step.id); }
+
+  pin(id) { this.misi.pin = id && id !== this.misi.main?.misi.id ? id : null; this.emit('pin'); }
 
   blocked(x, y, r, air = false) { // air: peluru boleh lalu atas air
     const t = this.map.tile, g = this.map.ground;
@@ -206,7 +224,7 @@ export class Game {
     let inside = false;
     for (const x of this.map.exits || []) if (dist(x, this.player) < x.r) {
       inside = true;
-      if (!x.needs || this.stage >= this.stageOf(x.needs)) return this.enter(x.to, x.tx, x.ty);
+      if (!x.needs || this.misi.reached(x.needs)) return this.enter(x.to, x.tx, x.ty);
       if (!this.warned) this.emit('exitLocked');
     }
     this.warned = inside;
@@ -337,7 +355,7 @@ export class Game {
       p.maxHp += this.bal.level.hp; p.atk += this.bal.level.atk; p.hp = this.maxHp;
       this.emit('level', this.skills.find((s) => s.level === p.level));
     }
-    if (this.quest?.type === 'kill' && this.quest.target === e.type) this.advance();
+    this.notify('kill', e.type);
   }
 
   drop(type, e) {
@@ -488,17 +506,19 @@ export class Game {
 
   // Pulangkan dialog { name, lines, after?, choice? } untuk dipaparkan UI
   interact() {
-    const t = this.nearby(), q = this.quest;
+    const t = this.nearby();
     if (!t) return null;
-    if (t.kind === 'collect') { this.taken.push(t.o.id); this.emit('collect', t.o); this.advance(); return null; }
+    if (t.kind === 'collect') { this.taken.push(t.o.id); this.emit('collect', t.o); this.notify('collect', t.o.type); return null; }
     if (t.kind === 'chest') {
-      if (q?.type !== 'open' || q.target !== t.o.id) return { name: 'Peti', lines: ['Peti ni terkunci oleh satu kuasa ganjil.'] };
-      return { name: 'Peti Lama', lines: q.lines, before: () => { t.o.open = true; }, after: () => this.advance() };
+      const q = this.misi.find('open', t.o.id)[0]?.step;
+      if (!q) return { name: 'Peti', lines: ['Peti ni terkunci oleh satu kuasa ganjil.'] };
+      return { name: 'Peti Lama', lines: q.lines, before: () => { t.o.open = true; }, after: () => this.advance(q.id) };
     }
     const n = t.o, p = this.player, d = dist(n, p) || 1;
     n.face = [(p.x - n.x) / d, (p.y - n.y) / d]; p.face = [-n.face[0], -n.face[1]];
-    if (q?.type === 'talk' && q.target === n.id) return { name: n.name, lines: q.lines, after: () => this.advance() };
-    const reminder = q?.reminder && (q.guide || 'tok') === n.id ? q.reminder : null;
+    const talk = this.misi.find('talk', n.id)[0]?.step; // misi utama didahulukan
+    if (talk) return { name: n.name, lines: talk.lines, after: () => this.advance(talk.id) };
+    const reminder = this.misi.current().map((c) => c.step).find((q) => q.reminder && (q.guide || 'tok') === n.id)?.reminder || null;
     if (n.heal) return { name: n.name, lines: reminder || n.lines, after: () => { p.hp = this.maxHp; p.energy = this.bal.player.energy; this.emit('heal'); } };
     if (n.shop) return { name: n.name, lines: n.lines, after: () => this.emit('shop', n) };
     return { name: n.name, lines: reminder || n.lines };

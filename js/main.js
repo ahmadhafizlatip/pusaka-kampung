@@ -40,7 +40,8 @@ async function boot() {
     if (ev === 'equip') { play('talk'); persist(); }
     if (ev === 'buy') { play('quest'); persist(); }
     if (ev === 'shop') ui.openPanel('shop', d);
-    if (ev === 'quest') { if (d?.done) { play('quest'); ui.toast(game.quest ? 'Quest dikemas kini' : 'Kau pahlawan kampung!'); } persist(); }
+    if (ev === 'quest') { if (d?.done) { play('quest'); ui.toast(!game.quest ? 'Kau pahlawan kampung!' : d.finished ? `Misi selesai: ${d.finished.tajuk}` : 'Quest dikemas kini'); } persist(); }
+    if (ev === 'pin') persist();
     if (ev === 'die') { ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
   }
   function scene() { // tukar peta: kamera terus ke hero, skrin pudar masuk
@@ -60,11 +61,15 @@ async function boot() {
       if (ui.dialog) {
         if (input.hit('KeyE', 'Space', 'Enter')) ui.next();
       } else if (ui.panel) {
-        if (input.hit('KeyI', 'Escape')) ui.closePanel();
+        if (input.hit('KeyI', 'Escape') || (ui.panel === 'jurnal' && input.hit('KeyL'))) ui.closePanel();
+        else if (ui.panel === 'jurnal' && input.hit('KeyA', 'ArrowLeft')) ui.tabMove(-1);
+        else if (ui.panel === 'jurnal' && input.hit('KeyD', 'ArrowRight')) ui.tabMove(1);
         else if (input.hit('KeyS', 'ArrowDown')) ui.focusMove(1);
         else if (input.hit('KeyW', 'ArrowUp')) ui.focusMove(-1);
       } else if (input.hit('KeyI')) {
         game.player.moving = false; ui.openPanel('bag');
+      } else if (input.hit('KeyL')) {
+        game.player.moving = false; ui.openPanel('jurnal');
       } else {
         if (input.hit('Digit4') && !game.quickHeal()) { play('no'); ui.toast(game.healCount ? 'Darah dah penuh' : 'Kuih dan ubat dah habis'); }
         const near = game.nearby(), d = input.hit('KeyE', 'Enter') && game.interact();
@@ -85,13 +90,13 @@ async function boot() {
   function mute() { const m = toggleMute(); $('mute').textContent = m ? 'Bunyi: tutup' : 'Bunyi: buka'; }
   $('mute').textContent = isMuted() ? 'Bunyi: tutup' : 'Bunyi: buka'; $('mute').onclick = (e) => { mute(); e.target.blur(); };
   function start(saved) {
-    unlock(); if (!saved || !game.load(saved)) { game.reset(); persist(); }
+    unlock(); if (!saved || !game.load(saved)) game.reset(); persist(); // simpanan lama terus ditulis semula dalam versi baharu
     target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; // permainan baharu bermula serong
     home = null; view.talk = null; scene();
     playing = true; $('title').hidden = true; $('hud').hidden = false; document.activeElement?.blur();
   }
   view.cam.x = game.player.x; view.cam.y = game.player.y;
-  const old = store.get(), saved = old?.v === 1 || old?.v === 2 ? old : null;
+  const old = store.get(), saved = Game.canLoad(old) ? old : null;
   $('loading').hidden = true; $('menu').hidden = false; $('continue').hidden = !saved;
   $('continue').onclick = () => start(store.get());
   $('new').onclick = () => { if (!saved || confirm('Mula semula? Simpanan lama akan dipadam.')) start(null); };
