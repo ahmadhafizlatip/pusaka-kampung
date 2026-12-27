@@ -1,5 +1,6 @@
 import { Game } from './game.js';
-import { loadStacks } from './stacks.js';
+import { loadStacks, lightOf, LEGACY } from './stacks.js';
+import { loadRupa } from './pakaian.js';
 import { Renderer } from './render.js';
 import { Input } from './input.js';
 import { UI } from './ui.js';
@@ -11,8 +12,13 @@ const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) 
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storan disekat */ } } };
 
 async function boot() {
-  const [kampung, paya, story, balance, items, skills, guru, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; })]);
-  const game = new Game({ maps: { kampung, paya }, story, balance, items, skills, guru }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks);
+  const [kampung, paya, story, balance, items, skills, guru, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('story'), json('balance'), json('items'), json('skills'), json('guru'),
+    loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; }, (n) => n.startsWith('hero_'))]);
+  const pakaian = await loadRupa(stacks);
+  const game = new Game({ maps: { kampung, paya }, story, balance, items, skills, guru }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
+  const light = () => (view.map.siang ? lightOf(view.cam.a) : LEGACY);
+  const dress = () => pakaian.wear(game.player.equip, light()); // rupa hero ikut kelengkapan semasa
+  dress();
   let playing = false, target = 0, saveT = 0, home = null; // home: sudut asal semasa kamera dialog
   let intro = null, talking = false;
   const lagu = () => (game.mapId === 'paya' ? 'paya' : 'kampung');
@@ -25,7 +31,7 @@ async function boot() {
     if (ev === 'hurt') { view.text(p.x, p.y, `-${d.dmg}`, '#ff6b74', 32); view.shake = 4; }
     if (ev === 'kill') { const b = balance.enemies[d.type]; view.burst(d.x, d.y, b.color, b.boss ? 50 : 14); if (b.boss) { combat(false); sting('menang'); } }
     if (ev === 'charge') duck(0.25, 0.8); // senyap seketika sebelum terkam/hentak: amaran jelas
-    if (ev === 'level') { view.text(p.x, p.y, 'NAIK TAHAP!', '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 20); if (d) ui.toast(`Skill baru: ${d.name} (kekunci ${skills.indexOf(d) + 1})`); }
+    if (ev === 'level') { view.text(p.x, p.y, 'NAIK TAHAP!', '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 20); ui.toast(d.mata ? `Mata latihan +${d.mata}. Tekan I, tab Stat` : 'Naik tahap'); persist(); }
     if (ev === 'heal') { view.text(p.x, p.y, 'HP penuh', '#8ff0a0', 32); persist(); }
     if (ev === 'dodge') view.burst(p.x, p.y, '#e0cb8e', 5, 1);
     if (ev === 'skill') { play(d.id); if (d.id === 'spin') { view.ring(p.x, p.y, d.radius, '#cfe6f2'); view.ring(p.x, p.y, d.radius - 7, '#ffffff', 0.28); } }
@@ -41,12 +47,19 @@ async function boot() {
     if (ev === 'splat') view.burst(d.x, d.y, '#9be04a', 5, 8);
     if (ev === 'collect') { play('pickup'); view.burst(d.x, d.y, '#faa8cc', 14); ui.toast('Dapat teratai'); }
     if (ev === 'exitLocked') ui.toast('Jalan ke paya. Tok Penghulu belum bagi kau ke sana.');
-    if (ev === 'map') { scene(); play('talk'); ui.toast(game.map.name); song(lagu()); persist(); }
+    if (ev === 'map') { pakaian.forget(); scene(); play('talk'); ui.toast(game.map.name); song(lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
-    if (ev === 'locked') { play('no'); ui.toast(`${d.name} dibuka pada tahap ${d.level}`); }
+    if (ev === 'locked') { play('no'); ui.toast(`${d.name}: belajar daripada ${ui.guruName(d)}`); }
+    if (ev === 'guru') ui.openPanel('guru', d);
+    if (ev === 'busy') { play('no'); ui.toast('Selesaikan pertarungan dahulu'); }
+    if (ev === 'latihan') { ui.closePanel(); ui.toast(skills.find((s) => s.id === d.id).cuba); persist(); }
+    if (ev === 'latihanUlang') ui.toast('Belum kena semua. Cuba lagi.');
+    if (ev === 'latihanKeluar') ui.toast('Latihan ditangguh. Cakap dengan guru untuk sambung.');
+    if (ev === 'learn') { play('quest'); view.text(p.x, p.y, d.name, '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 24); ui.toast(`Ilmu baru: ${d.name} (kekunci ${skills.indexOf(d) + 1})`); persist(); }
+    if (ev === 'train') { play('quest'); persist(); }
     if (ev === 'pickup' && d.type !== 'coin') ui.toast(`Dapat ${items[d.type].name}${items[d.type].slot ? '. Tekan I untuk pakai' : ''}`);
     if (ev === 'use') { play('heal'); view.text(p.x, p.y, d.heal ? `+${d.heal}` : 'Segar!', '#8ff0a0', 32); }
-    if (ev === 'equip') { play('talk'); persist(); }
+    if (ev === 'equip') { play('talk'); dress(); persist(); }
     if (ev === 'buy') { play('quest'); persist(); }
     if (ev === 'shop') ui.openPanel('shop', d);
     if (ev === 'quest') { if (d?.done) { play('quest'); ui.toast(!game.quest ? 'Kau pahlawan kampung!' : d.finished ? `Misi selesai: ${d.finished.tajuk}` : 'Quest dikemas kini'); } persist(); }
@@ -71,7 +84,7 @@ async function boot() {
     } else if (playing) {
       if (input.hit('KeyO')) openSettings();
       if (home !== null && !ui.dialog) { target = home; home = null; view.talk = null; back = true; } // dialog tamat: pulihkan sudut
-      const locked = !!ui.dialog && !!game.map.siang;
+      const locked = (!!ui.dialog && !!game.map.siang) || !!ui.panel; // beg dibuka: kamera dunia tidak berpusing
       if (!locked && input.hit('KeyQ')) target -= Math.PI / 4;
       if (!locked && input.hit('KeyR')) target += Math.PI / 4;
       if (input.hit('KeyM')) mute();
@@ -82,8 +95,11 @@ async function boot() {
         if (input.hit('KeyE', 'Space', 'Enter')) ui.next();
       } else if (ui.panel) {
         if (input.hit('KeyI', 'Escape') || (ui.panel === 'jurnal' && input.hit('KeyL'))) ui.closePanel();
-        else if (ui.panel === 'jurnal' && input.hit('KeyA', 'ArrowLeft')) ui.tabMove(-1);
-        else if (ui.panel === 'jurnal' && input.hit('KeyD', 'ArrowRight')) ui.tabMove(1);
+        else if (input.hit('KeyA', 'ArrowLeft')) ui.tabMove(-1);
+        else if (input.hit('KeyD', 'ArrowRight')) ui.tabMove(1);
+        else if (input.hit('KeyQ')) ui.rotate(-1);
+        else if (input.hit('KeyR')) ui.rotate(1);
+        else if (input.hit('KeyE') && document.activeElement?.closest('#panel')) document.activeElement.click();
         else if (input.hit('KeyS', 'ArrowDown')) ui.focusMove(1);
         else if (input.hit('KeyW', 'ArrowUp')) ui.focusMove(-1);
       } else if (input.hit('KeyI')) {
@@ -136,7 +152,7 @@ async function boot() {
   $('langkau').onpointerdown = (e) => { e.preventDefault(); intro?.skip(); };
 
   function start(saved) {
-    unlock(); if (!saved || !game.load(saved)) game.reset(); persist(); // simpanan lama terus ditulis semula dalam versi baharu
+    unlock(); if (!saved || !game.load(saved)) game.reset(); dress(); persist(); // simpanan lama terus ditulis semula dalam versi baharu
     target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; // permainan baharu bermula serong
     home = null; view.talk = null; scene(); $('title').hidden = true; document.activeElement?.blur();
     if (!saved) { // main baharu: pembukaan dahulu, kamera sudah pada sudut serong Simpang Perigi
@@ -158,6 +174,6 @@ async function boot() {
 
   let last = performance.now();
   requestAnimationFrame(function loop(now) { tick(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); });
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, get intro() { return intro; }, audio: state }; // untuk ujian tempatan
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, get intro() { return intro; }, audio: state }; // untuk ujian tempatan
 }
 boot().catch((e) => { console.error(e); $('loading').textContent = `Gagal muat game: ${e.message}`; });

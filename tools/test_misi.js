@@ -21,9 +21,9 @@ export function run() {
     ok(m.questDone(m.quests.bab1) === st >= idx('khabar') && m.questDone(m.quests.bab2) === st >= N, `${tag}: misi induk`);
     ok(m.petunjuk.size === g.story.petunjuk.filter((c) => st > idx(c.bila)).length, `${tag}: petunjuk ${m.petunjuk.size}`);
     if (v === 1) ok((g.player.bag.keris_pusaka > 0) === st > idx('peti'), `${tag}: keris v1`);
-    const s3 = g.save(); ok(s3.v === 3, `${tag}: versi simpanan ${s3.v}`);
+    const s3 = g.save(); ok(s3.v === 4, `${tag}: versi simpanan ${s3.v}`);
     g.load(JSON.parse(JSON.stringify(s3)));
-    ok(g.stage === st && g.progress === prog && (g.quest?.id || null) === (q?.id || null), `${tag}: muat semula v3`);
+    ok(g.stage === st && g.progress === prog && (g.quest?.id || null) === (q?.id || null), `${tag}: muat semula v4`);
   }
 
   // 2. ganjaran sekali sahaja: simpan sebelum ganjaran, tuntut, muat semula selepas ganjaran
