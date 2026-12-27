@@ -1,5 +1,6 @@
 // Peraturan game sahaja: tiada DOM, tiada canvas. Senang diuji atau dipindah ke engine lain.
 import { Misi, SAVE_V } from './misi.js';
+import { Kampung } from './kampung.js';
 
 export const SAVE = 4; // versi simpanan permainan (format misi kekal SAVE_V)
 export const SLOTS = ['kepala', 'baju', 'pinggang', 'senjata', 'azimat', 'capal'];
@@ -16,7 +17,7 @@ const SOLID = {
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export class Game {
-  constructor({ maps, story, balance, items, skills, guru = {} }, emit = () => {}, rand = Math.random) {
+  constructor({ maps, story, balance, items, skills, guru = {}, kampung = null }, emit = () => {}, rand = Math.random) {
     Object.assign(this, { story, bal: balance, items, skills, guru, emit, rand });
     this.misi = new Misi(story);
     this.worlds = {};
@@ -27,6 +28,7 @@ export class Game {
       npcs: [...map.npcs.map((n) => ({ ...n, ...story.npcs[n.id] })), ...extra.filter(([, n]) => n.map === id).map(([k, n]) => ({ id: k, ...n }))]
         .map((n) => ({ ...n, ...(guru.guru?.[n.id] && { guru: guru.guru[n.id] }), face: [0, 1], solid: { r: 6 } })),
     };
+    this.kampung = kampung ? new Kampung(this, kampung) : null; // gerai, jual beli, penduduk (data/kampung.json)
     this.reset();
   }
 
@@ -58,8 +60,8 @@ export class Game {
     this.player = { ...this.map.spawn, face: [0, 1], hp: p.hp, maxHp: p.hp, atk: p.atk, level: 1, xp: 0, gold: 0, upgrades: 0,
       energy: p.energy, bag: { parang_lama: 1, tanjak_merah: 1, baju_melayu: 1, sampin_emas: 1, capal_kulit: 1, kuih: 2 }, equip: { ...MULA },
       stat: Object.fromEntries(STATS.map((k) => [k, this.bal.stat.base])), mata: 0, ilmu: [], latih: null, guruMata: [],
-      moving: false, walk: 0, attackT: 0, cool: 0, inv: 0, ghost: 0, dash: null, spinT: 0, cds: {}, kx: 0, ky: 0 };
-    this.time = 0; this.latihan = null;
+      moving: false, walk: 0, attackT: 0, cool: 0, inv: 0, ghost: 0, dash: null, spinT: 0, cds: {}, kx: 0, ky: 0, makan: null };
+    this.time = 0; this.latihan = null; this.kampung?.reset();
     this.syncChests();
     this.setWorld('kampung');
   }
@@ -74,7 +76,7 @@ export class Game {
   save() {
     const { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag, equip, stat, mata, ilmu, latih, guruMata } = this.player;
     return { v: SAVE, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip }, stat: { ...stat }, mata, ilmu: [...ilmu], latih, guruMata: [...guruMata] },
-      map: this.mapId, taken: [...this.taken], misi: this.misi.save() };
+      map: this.mapId, taken: [...this.taken], misi: this.misi.save(), ...(this.kampung && { kampung: this.kampung.save() }) };
   }
 
   load(s) {
@@ -90,6 +92,7 @@ export class Game {
     if (s.v < SAVE) this.migrate(fresh);
     if (s.v === 1 && this.misi.done('peti')) { this.player.atk -= 2; this.gain('keris_pusaka'); this.use('keris_pusaka'); } // simpanan lama: +2 kini datang dari keris
     this.tidy(fresh);
+    this.kampung?.load(s.kampung); // kesan makanan dan sebutan Mak Kiah; simpanan lama bermula kosong
     this.syncChests();
     this.setWorld(this.worlds[s.map] ? s.map : 'kampung');
     return true;
@@ -126,7 +129,8 @@ export class Game {
   statRaw(k, equip, stat = this.player.stat) { return stat[k] + this.statBonus(k, equip); }
   stat(k, equip, stat) { return Math.min(this.bal.stat.cap, this.statRaw(k, equip, stat)); }
   // Semua nilai tempur daripada stat + kelengkapan. Formula dalam data/balance.json (stat) dan README.
-  derive(equip = this.player.equip, stat = this.player.stat) {
+  // Lalai: stat latihan + kesan makanan gerai (kampung.js), kemudian pakaian dan had. Syarat guru membaca player.stat sahaja.
+  derive(equip = this.player.equip, stat = this.statMakan()) {
     const S = this.bal.stat, d = (k) => this.stat(k, equip, stat) - S.base, p = this.player, b = this.bal.player;
     return {
       atk: p.atk + this.bonus('atk', equip) + Math.floor(d('str') / S.strPer),
@@ -141,6 +145,7 @@ export class Game {
       skill: this.bonus('skill', equip),
     };
   }
+  statMakan() { const p = this.player, f = this.kampung?.statMakan(); return f && Object.keys(f).length ? this.kampung.tambah(p.stat, f) : p.stat; }
   get atk() { return this.derive().atk; }
   get def() { return this.derive().def; }
   get maxHp() { return this.derive().maxHp; }
@@ -342,6 +347,7 @@ export class Game {
     const len = Math.hypot(input.x, input.y);
     for (const k in p.cds) p.cds[k] = Math.max(0, p.cds[k] - dt);
     p.energy = Math.min(b.energy, p.energy + this.derive().regen * dt);
+    this.kampung?.update(dt);
     p.ghost = Math.max(0, p.ghost - dt); p.spinT = Math.max(0, p.spinT - dt);
     if (input.dodge) this.dodge(input);
     if (input.skill) this.cast(input.skill);
@@ -648,6 +654,7 @@ export class Game {
 
   die() {
     const p = this.player, lost = Math.floor(p.gold / 2);
+    this.kampung?.pengsan(); // pengsan memadam kesan makanan
     p.gold -= lost; p.hp = this.maxHp; p.energy = this.bal.player.energy; p.inv = 2; p.dash = null; p.spinT = 0; p.kx = p.ky = 0;
     Object.assign(p, this.map.spawn, { face: [0, 1] });
     const boss = this.enemies.find((e) => this.bal.enemies[e.type].boss);
@@ -658,13 +665,15 @@ export class Game {
   }
 
   nearby() {
-    const p = this.player;
+    const p = this.player, all = [];
     let best = null, bd = 28;
-    const see = (o, kind) => { const d = dist(o, p); if (d < bd) { bd = d; best = { kind, o }; } };
+    const see = (o, kind, r = 28, as = o) => { const d = dist(o, p); if (d < r) all.push({ kind, o: as, d }); if (d < bd && as === o) { bd = d; best = { kind, o }; } };
     this.npcs.forEach((n) => see(n, 'npc'));
     this.objects.forEach((o) => { if (o.type === 'chest' && !o.open) see(o, 'chest'); });
     this.herbs.forEach((o) => see(o, 'collect'));
-    return best;
+    if (!this.kampung) return best;
+    this.kampung.near(see); // meja gerai membuka kedai penjualnya
+    return this.kampung.pick(all); // misi utama dan servis dahulu, kemudian penduduk dan haiwan
   }
 
   // Pulangkan dialog { name, lines, after?, choice? } untuk dipaparkan UI
@@ -678,13 +687,16 @@ export class Game {
       return { name: 'Peti Lama', lines: q.lines, before: () => { t.o.open = true; }, after: () => this.advance(q.id) };
     }
     const n = t.o, p = this.player, d = dist(n, p) || 1;
-    n.face = [(p.x - n.x) / d, (p.y - n.y) / d]; p.face = [-n.face[0], -n.face[1]];
+    const toward = [(p.x - n.x) / d, (p.y - n.y) / d]; p.face = [-toward[0], -toward[1]];
+    if (!n.tetap) n.face = toward; // Pak Man kekal duduk menghadap selatan
     const talk = this.misi.find('talk', n.id)[0]?.step; // misi utama didahulukan
     if (talk) return { name: n.name, lines: talk.lines, after: () => this.advance(talk.id) };
+    const kd = this.kampung?.dialog(n);
+    if (kd) return kd;
     const reminder = this.misi.current().map((c) => c.step).find((q) => q.reminder && (q.guide || 'tok') === n.id)?.reminder || null;
     if (this.latihan?.guru === n.id) return { name: n.name, lines: [this.skills.find((s) => s.id === this.latihan.id).cuba], after: () => this.emit('latihan', this.latihan) };
     const teach = n.guru && this.teach(n), heal = () => { p.hp = this.maxHp; p.energy = this.bal.player.energy; this.emit('heal'); };
-    if (n.heal) return { name: n.name, lines: reminder || n.lines, after: () => { heal(); if (teach) this.emit('guru', n); } };
+    if (n.heal) return { name: n.name, lines: [...(reminder || n.lines), ...(this.kampung?.sebutan(n) || [])], after: () => { heal(); if (teach) this.emit('guru', n); } };
     if (n.shop) return { name: n.name, lines: n.lines, after: () => this.emit('shop', n) };
     return { name: n.name, lines: reminder || n.lines, after: teach ? () => this.emit('guru', n) : null };
   }

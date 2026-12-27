@@ -4,6 +4,7 @@ export class Input {
     this.keys = new Set(); this.pressed = new Set(); this.stick = [0, 0]; this.held = false;
     addEventListener('keydown', (e) => {
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && !e.target.closest?.('button, input')) e.preventDefault();
+      if (e.code === 'Tab' && !document.querySelector('#panel:not([hidden]), #tetapan:not([hidden])')) e.preventDefault(); // Tab: sasaran lain berdekatan
       if (!e.repeat) this.pressed.add(e.code);
       this.keys.add(e.code);
     });

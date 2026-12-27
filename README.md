@@ -18,6 +18,8 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Stat dan formula | `data/balance.json` (`stat`), `js/game.js` (`derive`) |
 | Rupa Pewaris ikut kelengkapan | `tools/rupa.py` (jana `assets/rupa/`), `js/pakaian.js` (gabung + cache) |
 | Ujian kelengkapan, stat, guru, simpanan v1-v3 | `tools/test_kelengkapan.js` |
+| Gerai, jual di kedai, makan di gerai, penduduk dan haiwan jinak (kedudukan, menu, harga jual, suara A-D) | `data/kampung.json`, logik dalam `js/kampung.js`, panel Beli/Jual dalam `js/kedai.js`, seni dalam `tools/kampung_hidup.py` |
+| Ujian Kampung hidup (jual, perlindungan, makanan, fasa, laluan) | `tools/test_kampung.js` |
 | Peta | `data/map.json`, `data/map_paya.json` (dijana oleh `tools/make_map.py`, `tools/make_map_paya.py`) |
 | Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy) |
 | Peraturan game | `js/game.js` |
@@ -48,6 +50,8 @@ Warna bahan baharu mesti ada tiga tona dalam `TONA` (`js/stacks.js`).
 | VIT Ketahanan | HP maksimum = 30 + 6 x (tahap - 1) + 3 x d + HP azimat |
 | SEM Semangat | Pulih tenaga sesaat = (24 + d) x (1 + bonus pulih azimat) |
 | TUAH Tuah | Gandaan kritikal = 1.8 + 0.05 x d; peluang barang jatuh x (1 + 0.1 x d); syiling +lantai(d / 2) setiap musuh yang memberi syiling |
+
+Kesan makanan gerai (90 s masa kawalan aktif) ditambah pada stat latihan sebelum pakaian dan had 12, melalui `derive()`. Ia tidak dikira untuk syarat guru, mata, harga jual atau ganjaran.
 
 Naik tahap kekal memberi +6 HP dan +1 ATK asas, ditambah **1 mata latihan setiap tahap sehingga tahap 12** (jumlah 11)
 untuk diagih dalam Beg (I), tab Stat. Pak Besi boleh susun semula semua mata di luar tempur (tiada mata tambahan).

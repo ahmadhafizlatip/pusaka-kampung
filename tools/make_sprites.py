@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 
 import ad01
+import kampung_hidup
 
 OUT = Path(__file__).resolve().parents[1] / "assets" / "sprites"
 META = {}
@@ -282,6 +283,7 @@ if __name__ == "__main__":
     ad01.lendir(Vol, "boss", 18, 21, (168, 96, 214), crown=True)
     ad01.lendir(Vol, "boss_squash", 18, 21, (168, 96, 214), crown=True, squash=1)
     ad01.semua(Vol)
+    kampung_hidup.semua(Vol)  # Kampung hidup: gerai, wakaf, penduduk dan haiwan
     ad01.kelapa(Vol)  # AD01 fasa 2
     # AD01 fasa 1: dua atau tiga gumpalan daun bertingkat di atas batang bercabang
     ad01.pokok(Vol, "tree", ad01.DAUN, ((-6, 5, 25, 9.5, 5.5), (7, -4, 28, 9, 5.5), (0, 1, 35, 7.5, 5)))
