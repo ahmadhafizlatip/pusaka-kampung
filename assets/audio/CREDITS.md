@@ -11,10 +11,12 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 
 | Sumber | URL | Pengarang | Lesen |
 | --- | --- | --- | --- |
+| Freesound #148787 "GamMd1.wav" | https://freesound.org/people/thezephyr/sounds/148787/ | thezephyr | CC0 1.0 |
 | Freesound #168563 "railing scrape 1.wav" | https://freesound.org/people/luckydigs/sounds/168563/ | luckydigs | CC0 1.0 |
 | Freesound #178615 "The Rustle of a Bush" | https://freesound.org/people/Montacue/sounds/178615/ | Montacue | CC0 1.0 |
 | Freesound #241562 "hiss.wav" | https://freesound.org/people/Reitanna/sounds/241562/ | Reitanna | CC0 1.0 |
 | Freesound #277058 "Single Dog Bark" | https://freesound.org/people/kwahmah_02/sounds/277058/ | kwahmah_02 | CC0 1.0 |
+| Freesound #29664 "sp6.aif" | https://freesound.org/people/tedthetrumpet/sounds/29664/ | tedthetrumpet | CC0 1.0 |
 | Freesound #346695 "Body fall_01.wav" | https://freesound.org/people/deleted_user_2104797/sounds/346695/ | deleted_user_2104797 | CC0 1.0 |
 | Freesound #389590 "Swing Woosh" | https://freesound.org/people/Jofae/sounds/389590/ | Jofae | CC0 1.0 |
 | Freesound #398039 "water splash 2" | https://freesound.org/people/swordofkings128/sounds/398039/ | swordofkings128 | CC0 1.0 |
@@ -28,6 +30,9 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | Freesound #464486 "Male Grunting In Pain" | https://freesound.org/people/elynch0901/sounds/464486/ | elynch0901 | CC0 1.0 |
 | Freesound #466768 "MACHADO_JOANNA_2018_2019_GONG.wav.wav" | https://freesound.org/people/iut_Paris8/sounds/466768/ | iut_Paris8 | CC0 1.0 |
 | Freesound #477782 "Spitting a watermelon seed" | https://freesound.org/people/Breviceps/sounds/477782/ | Breviceps | CC0 1.0 |
+| Freesound #487737 "Demung 2.wav" | https://freesound.org/people/duniapanggung/sounds/487737/ | duniapanggung | CC0 1.0 |
+| Freesound #487739 "DEMUNG 3.wav" | https://freesound.org/people/duniapanggung/sounds/487739/ | duniapanggung | CC0 1.0 |
+| Freesound #487740 "demung 4.wav" | https://freesound.org/people/duniapanggung/sounds/487740/ | duniapanggung | CC0 1.0 |
 | Freesound #488068 "Footsteps_Mud_01.wav" | https://freesound.org/people/BenDrain/sounds/488068/ | BenDrain | CC0 1.0 |
 | Freesound #488069 "Footsteps_Mud_02.wav" | https://freesound.org/people/BenDrain/sounds/488069/ | BenDrain | CC0 1.0 |
 | Freesound #495117 "Wet Splat 2.mp3" | https://freesound.org/people/nebulasnails/sounds/495117/ | nebulasnails | CC0 1.0 |
@@ -217,7 +222,7 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | `sfx/kunci_2.ogg`, `sfx/kunci_2.mp3` | Kenney, *rpg-audio* `metalClick.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `metalLatch.ogg` (Kenney Vleugels (Kenney.nl)) |
 | `sfx/pintu_1.ogg`, `sfx/pintu_1.mp3` | Kenney, *rpg-audio* `creak3.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `doorOpen_1.ogg` (Kenney Vleugels (Kenney.nl)) |
 | `sfx/pintu_2.ogg`, `sfx/pintu_2.mp3` | Kenney, *rpg-audio* `doorOpen_2.ogg` (Kenney Vleugels (Kenney.nl)) |
-| `sfx/level_1.ogg`, `sfx/level_1.mp3` | Freesound #466768 "MACHADO_JOANNA_2018_2019_GONG.wav.wav" (iut_Paris8); Freesound #735855 "French gong 2" (Logicogonist) |
+| `sfx/level_1.ogg`, `sfx/level_1.mp3` | Freesound #487737 "Demung 2.wav" (duniapanggung); Freesound #487739 "DEMUNG 3.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung) |
 | `sfx/ilmu_1.ogg`, `sfx/ilmu_1.mp3` | Freesound #466768 "MACHADO_JOANNA_2018_2019_GONG.wav.wav" (iut_Paris8); Freesound #735855 "French gong 2" (Logicogonist) |
 | `sfx/talk_1.ogg`, `sfx/talk_1.mp3` | Kenney, *rpg-audio* `bookFlip3.ogg` (Kenney Vleugels (Kenney.nl)) |
 | `sfx/talk_2.ogg`, `sfx/talk_2.mp3` | Kenney, *rpg-audio* `bookFlip2.ogg` (Kenney Vleugels (Kenney.nl)) |
@@ -271,3 +276,5 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | `suasana/amb_kampung_1.ogg`, `suasana/amb_kampung_1.mp3` | Freesound #451945 "crickets and tropical birds village or backyard day like after rain India.flac" (kyles); Freesound #724054 "Jungle Sounds Background Ambience 1" (paulprit); Freesound #737614 "Day Morning Bird Ambiance Ghughu akb" (AshruKumarsEye) |
 | `suasana/amb_paya_1.ogg`, `suasana/amb_paya_1.mp3` | Freesound #516927 "swamp at night with crickets and cicadas.mp3" (mariethompson); Freesound #615001 "Frog Forest" (absent1010) |
 | `suasana/amb_sarang_1.ogg`, `suasana/amb_sarang_1.mp3` | Freesound #577790 "Jungle night dark atmo" (szegvari); Freesound #607071 "Water droplets falling in a cave.wav" (radioscoopfi); Freesound #783118 "Mudpool Loop with Background Sounds" (qubodup); Freesound #874894 "Textured Low Drone 03 - Loop" (kkenny101) |
+| `calon/level_b_1.ogg`, `calon/level_b_1.mp3` | Freesound #466768 "MACHADO_JOANNA_2018_2019_GONG.wav.wav" (iut_Paris8); Freesound #487737 "Demung 2.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung); Freesound #735855 "French gong 2" (Logicogonist) |
+| `calon/level_c_1.ogg`, `calon/level_c_1.mp3` | Freesound #148787 "GamMd1.wav" (thezephyr); Freesound #29664 "sp6.aif" (tedthetrumpet); Freesound #487739 "DEMUNG 3.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung) |

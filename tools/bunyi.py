@@ -11,6 +11,7 @@ Menulis:
   assets/audio/suasana/amb_<kawasan>_1.ogg|mp3   gelung suasana stereo yang bersambung tanpa jahitan
   assets/audio/CREDITS.md                   setiap fail, sumber, pengarang, lesen
   js/bunyi.js                               senarai bunyi untuk js/audio.js (bilangan varian, kekuatan, beza nada)
+  assets/audio/calon/<nama>_1.ogg|mp3      calon bunyi untuk halaman semakan sahaja (tidak dimuat game)
   tools/dengar.html                         halaman semakan lama lawan baharu
 
 Semua bunyi dipotong, dibersihkan (hilang dengung rendah), dinormalkan kepada kekuatan yang sama
@@ -274,9 +275,23 @@ bunyi('kunci', 'Terkunci (peti atau jalan belum dibuka)',
 bunyi('pintu', 'Masuk kawasan lain (pagar kayu berkeriut)',
       lambda: cut(mix((trim(K('rpg-audio/doorOpen_1')), 0, 0), (trim(K('rpg-audio/creak3')), 0.05, -6)), 1.0, 0.3),
       lambda: cut(trim(K('rpg-audio/doorOpen_2')), 1.3, 0.4), v=0.6, p=0.6, kumpulan=DUNIA)
-bunyi('level', 'Naik tahap (gong)',
-      lambda: cut(reverb(mix((hp(F(735855, 0, 4.0), 40), 0, -1), (trim(F(466768)), 0.02, -5), (rate(trim(F(466768)), 1.335), 0.3, -9)), 2.0, -14), 4.0, 1.8),
-      v=0.75, p=0, vv=0, kumpulan=DUNIA)
+# Naik tahap: frasa demung gamelan yang naik (rakaman demung sebenar, nota ~318, 351, 398 Hz, kemudian oktaf 636 Hz).
+# Calon lain hanya untuk halaman semakan (assets/audio/calon/), tidak dimuat game.
+DEMUNG = (487737, 487739, 487740)  # Demung 2, 3, 4
+def demung(i, r=1.0, dur=2.6): return fade(rate(trim(F(DEMUNG[i])), r)[: int(dur * SR)], 0.002, 0.8)
+def level_a():  # A: empat pukulan naik ke oktaf, ekor bergema
+    return cut(reverb(mix((demung(0, 1, 0.9), 0, -2), (demung(1, 1, 0.9), 0.14, -2), (demung(2, 1, 1.2), 0.28, -1),
+                          (demung(0, 2.0, 2.6), 0.46, 0)), 1.8, -14), 3.2, 1.4)
+def level_b():  # B: dua pukulan terang (nota 3 + oktaf) di atas gong kecil yang lembut
+    return cut(reverb(mix((demung(2, 1, 1.2), 0, -1), (demung(0, 2.0, 2.6), 0.18, 0), (hp(F(735855, 0, 3.0), 60), 0.18, -14),
+                          (trim(F(466768)), 0.18, -10)), 2.0, -14), 3.4, 1.6)
+def level_c():  # C: pukulan serentak demung + saron (sp6) seperti loceng, satu nada naik
+    return cut(reverb(mix((demung(1, 1, 1.5), 0, -3), (trim(F(148787)), 0, -6), (demung(2, 2.0, 2.4), 0.2, -1), (lp(trim(F(29664)), 9000), 0.2, -8)), 1.8, -14), 3.2, 1.4)
+bunyi('level', 'Naik tahap: demung gamelan naik ke oktaf (calon A, dipilih)', level_a, v=0.75, p=0, vv=0, kumpulan=DUNIA)
+CALON = {
+    'level_b': (level_b, 'Calon B naik tahap: dua pukulan demung terang + gong kecil lembut'),
+    'level_c': (level_c, 'Calon C naik tahap: demung + saron serentak seperti loceng, kemudian nada naik'),
+}
 bunyi('ilmu', 'Ilmu baharu dipelajari',
       lambda: cut(reverb(mix((trim(F(466768)), 0, 0), (rate(trim(F(466768)), 1.335), 0.2, -3), (hp(F(735855, 0, 3.0), 40), 0.2, -9)), 2.0, -14), 3.2, 1.3),
       v=0.75, p=0, vv=0, kumpulan=DUNIA)
@@ -400,7 +415,14 @@ def main():
         kredit.append((rel, sorted(_cur)))
         bank[name] = {'n': 1, 'dir': 'suasana', 'loop': True, 'v': v, **({'sandaran': sand} if sand else {})}
         senarai.append(('Suasana kawasan', name, apa, 1, bool(sand)))
-    tulis_js(bank); tulis_kredit(kredit); tulis_dengar(senarai, bank)
+    for name, (f, apa) in CALON.items():  # calon untuk semakan telinga sahaja (tiada dalam js/bunyi.js)
+        _cur.clear()
+        x = fade(norm(f(), -20), 0.001, 0.01); rel = f'calon/{name}_1'
+        tulis(os.path.join(OUT, rel), x)
+        kredit.append((rel, sorted(_cur)))
+        senarai.append(('Calon naik tahap (semakan sahaja)', name, apa, 1, False))
+        bank[name] = {'n': 1, 'dir': 'calon', 'v': bank['level']['v']}
+    tulis_js({k: v for k, v in bank.items() if k not in CALON}); tulis_kredit(kredit); tulis_dengar(senarai, bank)
     sz = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(OUT) for f in fs)
     print(f'{len(kredit)} fail x 2 format, {sz / 1024:.0f} KB')
 
