@@ -10,8 +10,11 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Nak ubah | Fail |
 | --- | --- |
 | Dialog, NPC, quest | `data/story.json` |
+| Guru Kampung (Pak Jali, Cik Seri): dialog ikut langkah, rupa, pemerhatian | `data/guru.json` |
+| Haiwan liar (anjing, beruang, ular): statistik, amaran, bahan | `data/balance.json` (`serang`, `bahan`), titik muncul dalam peta (`selepas`), logik `updateLiar` dalam `js/game.js` |
 | Misi utama/sampingan, submisi, petunjuk jurnal | `data/story.json` (`misi`, `petunjuk`; langkah dalam `quest`), logik dalam `js/misi.js` |
 | Ujian misi dan simpanan lama | `tools/test_misi.js`, `tools/bot.js` (lihat komen dalam fail) |
+| Ujian guru dan haiwan liar | `tools/test_liar.js` |
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan | `data/items.json` |
 | Skill | `data/skills.json` |
