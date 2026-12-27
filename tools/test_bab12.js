@@ -211,8 +211,8 @@ export function run() {
   const old3b = JSON.parse(JSON.stringify(old3)); old3b.misi.selesai = STAGE_LAMA.slice(0, 12); old3b.misi.ganjaran = ['lapor', 'peti', 'pulang', 'rawat', 'sarang']; old3b.misi.pin = null;
   g.load(old3b); ok(g.quest.id === 'titi_bekas' && !m.done('titi_bekas'), 'v3 lama sebelum tamat: arah ke titi');
   // v4 dari main (kelengkapan, sebelum titi_bekas wujud): sama, tanpa pindahan stat berulang
-  const v4 = g.save(); v4.misi = JSON.parse(JSON.stringify(old3.misi)); g.load(v4); const st4 = JSON.stringify(g.player.stat);
-  ok(m.done('titi_bekas') && !g.misi.main && g.ringkasan.length === 3 && g.save().v === 4, `v4 selepas tamat ${g.ringkasan.map((c) => c.id)}`);
+  const v4 = g.save(); v4.v = 4; delete v4.player.tetikus; v4.misi = JSON.parse(JSON.stringify(old3.misi)); g.load(v4); const st4 = JSON.stringify(g.player.stat);
+  ok(m.done('titi_bekas') && !g.misi.main && g.ringkasan.length === 3 && g.save().v === 5, `v4 selepas tamat ${g.ringkasan.map((c) => c.id)}`);
   g.load(g.save()); ok(JSON.stringify(g.player.stat) === st4, 'v4: stat kekal');
   // simpan selepas setiap ganjaran sampingan dan muat dua kali
   prep({ done: m.mainLine });

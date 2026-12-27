@@ -18,6 +18,7 @@ async function boot() {
     loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; }, (n) => n.startsWith('hero_'))]);
   const pakaian = await loadRupa(stacks);
   const game = new Game({ maps: { kampung, paya }, story, balance, items, skills, guru, kampung: hidup }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
+  input.toWorld = (x, y) => view.unproject(x, y); // klik tetikus: hadap titik di bawah kursor
   const light = () => (view.map.siang ? lightOf(view.cam.a) : LEGACY);
   const dress = () => pakaian.wear(game.player.equip, light()); // rupa hero ikut kelengkapan semasa
   dress();
@@ -62,6 +63,7 @@ async function boot() {
     if (ev === 'learn') { const i = p.slot.indexOf(d.id); play('quest'); view.text(p.x, p.y, d.name, '#ffd34d', 36); view.burst(p.x, p.y, '#ffd34d', 24); ui.toast(i >= 0 ? `Ilmu baru: ${d.name} (kekunci ${i + 1})` : `Ilmu baru: ${d.name}. Pasang di Beg → Ilmu (tekan I)`); persist(); }
     if (ev === 'latihanKurang') ui.toast(`Syarat ${d.name} tak cukup lagi. Tiada bahan atau syiling ditolak.`);
     if (ev === 'slot') { play('pickup'); persist(); }
+    if (ev === 'tetikusKosong') { play('no'); ui.toast('Klik kanan belum ada ilmu. Pasang di Beg → Ilmu (tekan I)'); }
     if (ev === 'serong') { view.ring(d.x, d.y, d.r, '#e0cb8e', 0.22); view.burst(d.x, d.y, '#c47d38', 6, 1); }
     if (ev === 'patuk') view.burst(d.x, d.y, '#c5bc59', 5, 6);
     if (ev === 'tepis') { play('slam'); view.shake = 3; view.ring(d.x, d.y, d.r, '#ffd34d', 0.3); view.text(p.x, p.y, 'Tepis!', '#ffd34d', 34); }

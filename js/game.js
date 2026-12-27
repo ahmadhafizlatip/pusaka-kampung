@@ -2,7 +2,7 @@
 import { Misi, SAVE_V } from './misi.js';
 import { Kampung } from './kampung.js';
 
-export const SAVE = 4; // versi simpanan permainan (format misi kekal SAVE_V)
+export const SAVE = 5; // versi simpanan permainan (format misi kekal SAVE_V); v5 menambah `tetikus` (ilmu klik kanan)
 export const SLOTS = ['kepala', 'baju', 'pinggang', 'senjata', 'azimat', 'capal'];
 export const STATS = ['str', 'agi', 'dex', 'vit', 'sem', 'tuah'];
 const LAMA = { weapon: 'senjata', armor: 'baju', charm: 'azimat' }; // slot simpanan v1-v3
@@ -74,7 +74,7 @@ export class Game {
     const p = this.bal.player;
     this.player = { ...this.map.spawn, face: [0, 1], hp: p.hp, maxHp: p.hp, atk: p.atk, level: 1, xp: 0, gold: 0, upgrades: 0,
       energy: p.energy, bag: { parang_lama: 1, tanjak_merah: 1, baju_melayu: 1, sampin_emas: 1, capal_kulit: 1, kuih: 2 }, equip: { ...MULA },
-      stat: Object.fromEntries(STATS.map((k) => [k, this.bal.stat.base])), mata: 0, ilmu: [], latih: null, guruMata: [], slot: [...SLOT_MULA],
+      stat: Object.fromEntries(STATS.map((k) => [k, this.bal.stat.base])), mata: 0, ilmu: [], latih: null, guruMata: [], slot: [...SLOT_MULA], tetikus: null,
       moving: false, walk: 0, attackT: 0, cool: 0, inv: 0, ghost: 0, dash: null, spinT: 0, ilmuT: 0, tepis: null, patuk: null, cds: {}, kx: 0, ky: 0, makan: null };
     this.time = 0; this.mati = {}; this.latihan = null; this.kampung?.reset();
     this.syncChests();
@@ -86,11 +86,11 @@ export class Game {
       if (o.type === 'chest') o.open = this.story.quest.some((q) => q.type === 'open' && q.target === o.id && this.misi.done(q.id));
   }
 
-  static canLoad(s) { return [1, 2, 3, SAVE].includes(s?.v) && !!s.player; }
+  static canLoad(s) { return [1, 2, 3, 4, SAVE].includes(s?.v) && !!s.player; }
 
   save() {
-    const { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag, equip, stat, mata, ilmu, latih, guruMata, slot } = this.player;
-    return { v: SAVE, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip }, stat: { ...stat }, mata, ilmu: [...ilmu], latih, guruMata: [...guruMata], slot: [...slot] },
+    const { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag, equip, stat, mata, ilmu, latih, guruMata, slot, tetikus } = this.player;
+    return { v: SAVE, player: { hp, maxHp, atk, level, xp, gold, upgrades, x, y, bag: { ...bag }, equip: { ...equip }, stat: { ...stat }, mata, ilmu: [...ilmu], latih, guruMata: [...guruMata], slot: [...slot], tetikus },
       map: this.mapId, taken: [...this.taken], misi: this.misi.save(), liar: this.liarSave(), ...(this.kampung && { kampung: this.kampung.save() }) };
   }
 
@@ -120,7 +120,8 @@ export class Game {
       if (type && left > 0) this.mati[key] = this.time - (this.bal.enemies[type].respawn - left);
     }
     this.ringkasan = fresh2; // petunjuk yang terbuka semasa muat, untuk satu notifikasi ringkas
-    if (s.v < SAVE) this.migrate(fresh);
+    if (s.v < 4) this.migrate(fresh);
+    if (s.v < 5) this.player.tetikus = null; // v4 -> v5: klik kanan belum dipasang
     if (s.v === 1 && this.misi.done('peti')) { this.player.atk -= 2; this.gain('keris_pusaka'); this.use('keris_pusaka'); } // simpanan lama: +2 kini datang dari keris
     this.tidy(fresh);
     this.kampung?.load(s.kampung); // kesan makanan dan sebutan Mak Kiah; simpanan lama bermula kosong
@@ -153,6 +154,7 @@ export class Game {
     // slot ilmu: tepat tiga, ID sah, tiada pendua; slot rosak kembali ke lalai
     const ok = Array.isArray(p.slot) && p.slot.length === 3 && p.slot.every((id) => id === null || this.skills.some((x) => x.id === id)) && new Set(p.slot.filter(Boolean)).size === p.slot.filter(Boolean).length;
     p.slot = ok ? [...p.slot] : [...SLOT_MULA];
+    if (!p.ilmu.includes(p.tetikus) || !this.skills.some((x) => x.id === p.tetikus)) p.tetikus = null; // klik kanan: hanya ilmu yang dipelajari
   }
 
   // ---- stat ----
@@ -339,6 +341,21 @@ export class Game {
     return true;
   }
 
+  // Beg → Ilmu: ilmu klik kanan (tetikus). Bebas daripada slot 1-3, jadi ilmu yang sama boleh ada di kedua-duanya.
+  setTetikus(id) {
+    const p = this.player;
+    if (id !== null && !p.ilmu.includes(id)) return false;
+    if (this.fighting || p.ilmuT > 0 || p.dash) { this.emit('busy'); return false; }
+    if (p.tetikus !== id) { p.tetikus = id; this.emit('slot', { i: 'tetikus', id }); }
+    return true;
+  }
+
+  // tetikus: hadap ke titik dunia di bawah kursor (klik kiri/kanan), sama seperti hadap ikut arah gerak
+  aimAt(a) {
+    const p = this.player, dx = a.x - p.x, dy = a.y - p.y, l = Math.hypot(dx, dy);
+    if (l > 2) p.face = [dx / l, dy / l];
+  }
+
   startLatihan(npc, s) {
     const p = this.player, L = s.latihan || {}, n = L.sasaran || 1, gap = L.jarak || 22;
     let dir = p.face, best = -1; // arah yang lapang untuk sasaran
@@ -416,8 +433,10 @@ export class Game {
     if (p.tepis && (p.tepis.t -= dt) <= 0) p.tepis = null;
     if (p.patuk && (p.patuk.t -= dt) <= 0) { this.patukSekali(p.patuk); p.patuk = null; }
     if (input.dodge) this.dodge(input);
-    const sk = typeof input.skill === 'number' ? this.slotNow[input.skill] : input.skill; // input: indeks slot 0-2 (atau ID terus untuk alat ujian)
+    if (input.aim && !p.dash) this.aimAt(input.aim); // klik tetikus: hadap kursor sebelum ilmu (Pecut ikut arah ini)
+    const sk = input.tetikus ? p.tetikus : typeof input.skill === 'number' ? this.slotNow[input.skill] : input.skill; // input: indeks slot 0-2 (atau ID terus untuk alat ujian)
     if (sk) this.cast(sk, input);
+    else if (input.tetikus) this.emit('tetikusKosong');
     p.moving = len > 0.15 && !p.dash && !p.tepis; // Tepis: kaki tertanam sepanjang tahan
     if (p.dash) this.updateDash(dt);
     if (p.moving) {
@@ -429,6 +448,7 @@ export class Game {
     }
     this.knock(p, dt, b.radius);
     p.attackT = Math.max(0, p.attackT - dt); p.cool = Math.max(0, p.cool - dt); p.inv = Math.max(0, p.inv - dt);
+    if (input.aim && !p.dash) this.aimAt(input.aim); // gerak tidak mengubah arah serangan tetikus
     if (input.attack && p.cool <= 0 && !p.dash && p.spinT <= 0 && p.ilmuT <= 0) this.attack();
     for (const e of this.enemies) this.updateEnemy(e, dt);
     this.enemies = this.enemies.filter((e) => !(e.dead && (this.bal.enemies[e.type].boss || (e.temp && !e.latih))));

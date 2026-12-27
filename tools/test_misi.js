@@ -25,7 +25,7 @@ export function run() {
     ok(m.questDone(m.quests.bab1) === st >= idx('khabar') && m.questDone(m.quests.bab2) === st >= N, `${tag}: misi induk`);
     ok(m.petunjuk.size === g.story.petunjuk.filter((c) => m.ready(c)).length && m.petunjuk.size === g.story.petunjuk.filter((c) => [c.bila, ...(c.bilaSemua || [])].filter(Boolean).every((id) => idx(id) >= 0 ? st > idx(id) : id === 'titi_bekas' && st === N)).length, `${tag}: petunjuk ${m.petunjuk.size}`);
     if (v === 1) ok((g.player.bag.keris_pusaka > 0) === st > idx('peti'), `${tag}: keris v1`);
-    const s3 = g.save(); ok(s3.v === 4, `${tag}: versi simpanan ${s3.v}`);
+    const s3 = g.save(); ok(s3.v === 5, `${tag}: versi simpanan ${s3.v}`);
     g.load(JSON.parse(JSON.stringify(s3)));
     ok(g.stage === stage && (g.quest?.id || null) === want, `${tag}: muat semula v4`);
   }

@@ -162,6 +162,15 @@ export class Renderer {
 
   // Kedudukan kamera di skrin dibundar ke piksel seni penuh. Kalau tidak, setiap objek dibundar sendiri ikut pecahan
   // kamera yang berubah setiap bingkai, jadi pokok dan tanah bergegar 1 piksel relatif antara satu sama lain semasa berjalan.
+  // kursor (piksel CSS) -> titik dunia di tanah; songsang project() + anjakan lukisan terakhir. `z`: tinggi titik yang
+  // diklik (badan watak kira-kira 10 piksel seni di atas tanah), supaya klik pada musuh menghala ke kakinya.
+  unproject(cx, cy, z = 10) {
+    const dpr = window.devicePixelRatio || 1, k = this.scale, [dx, dy] = this.last || [0, 0], { cam } = this, c = Math.cos(cam.a), s = Math.sin(cam.a);
+    const sx = Math.round(cam.x * c - cam.y * s), sy = Math.round((cam.x * s + cam.y * c) * SQUASH);
+    const u = (cx * dpr - dx) / k - (this.low.width >> 1) + sx, v = ((cy * dpr - dy) / k + z - Math.round(this.low.height * 0.56) + sy) / SQUASH;
+    return { x: u * c + v * s, y: -u * s + v * c };
+  }
+
   project(x, y) {
     const { cam } = this, c = Math.cos(cam.a), s = Math.sin(cam.a);
     const sx = Math.round(cam.x * c - cam.y * s), sy = Math.round((cam.x * s + cam.y * c) * SQUASH);
