@@ -82,12 +82,14 @@ export class Renderer {
       const beside = (r, q) => kind[y * H + Math.min(H - 1, x + r)] === q || kind[y * H + Math.max(0, x - r)] === q || kind[Math.min(H - 1, y + r) * H + x] === q || kind[Math.max(0, y - r) * H + x] === q;
       let col = a > 0.62 ? p[1] : a < 0.36 ? p[2] : p[0];
       if (k === '#') col = X % T === 0 || Y % T === 0 ? '#655e64' : p[(hash(X >> 4, Y >> 4) * 3) | 0];
-      if (k === '=') col = X % 8 === 0 ? '#512d25' : (X >> 3) % 2 ? p[0] : p[1];
+      if (k === '=') col = X % 8 === 0 || kind[Math.max(0, y - 1) * H + x] !== '=' || kind[Math.min(H - 1, y + 1) * H + x] !== '=' ? '#512d25' : (X >> 3) % 2 ? p[0] : p[1]; // papan melintang + rasuk tepi gelap
+      if (k === 's') { const q = smooth(x + 7, y + 3, 3); col = q > 0.64 ? p[1] : q < 0.34 ? p[2] : p[0]; } // pasir berkelompok kecil di tebing
       if (k === ',' && beside(1, '.')) col = '#bc844c';
       else if (k === ',' && beside(2, '.') && hash(x, y) < 0.5) col = '#d49b58';
       if (k === '.' && beside(1, ',')) col = hash(x, y) < 0.4 ? '#658c3c' : p[2];
       if (k === 's' && beside(1, '~')) col = '#c9a868';
-      if (k === '~' && beside(1, 's')) col = '#7bd9cb';
+      if (k === '~' && beside(1, 's')) col = smooth(x, y + 31, 2) > 0.42 ? '#7bd9cb' : p[1]; // buih cetek terputus-putus
+      else if (k === '~' && beside(2, 's') && hash(x, y) < 0.5) col = p[1];
       g.fillStyle = col; g.fillRect(X, Y, 2, 2);
     }
     for (let i = 0; i < 1500; i++) { // rumput, bunga dan batu kecil
@@ -245,8 +247,10 @@ export class Renderer {
     for (let z = 3; z <= h.f.top - 3; z += 4) for (const x of [-4, 0, 4]) pts.push([hx + x, hy - z]);
     const hits = front.map((o) => pts.map(([x, y]) => { const X = x - Math.round(o.x) + o.st.R, Y = y - Math.round(o.y) + o.st.base, W = o.st.R * 2; return X >= 0 && X < W && Y >= 0 && o.f.mask[Y * W + X] === 1; }));
     const full = pts.filter((_, k) => hits.some((q) => q[k])).length >= pts.length * 0.55, fade = (this.fade ||= new Map());
-    front.forEach((o, k) => { if (full && hits[k].some(Boolean) && !fade.has(o.o)) fade.set(o.o, 1); });
-    for (const [o, v] of fade) { const k = front.findIndex((q) => q.o === o), on = full && k >= 0 && hits[k].some(Boolean), n = on ? Math.max(0.4, v - dt * 4) : v + dt * 4; if (n >= 1) fade.delete(o); else fade.set(o, n); }
+    // kelapa bermahkota jarang: pudar juga bila pelepahnya menutup sebahagian hero
+    const cover = (k) => k >= 0 && (full ? hits[k].some(Boolean) : front[k].o.type === 'palm' && hits[k].filter(Boolean).length >= 2);
+    front.forEach((o, k) => { if (cover(k) && !fade.has(o.o)) fade.set(o.o, 1); });
+    for (const [o, v] of fade) { const k = front.findIndex((q) => q.o === o), on = cover(k), n = on ? Math.max(0.4, v - dt * 4) : v + dt * 4; if (n >= 1) fade.delete(o); else fade.set(o, n); }
     for (const o of list) if (o.still && fade.has(o.o)) o.alpha = fade.get(o.o);
   }
 
