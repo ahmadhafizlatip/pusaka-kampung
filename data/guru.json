@@ -1,0 +1,85 @@
+{
+ "npc": {
+  "limah": {
+   "name": "Guru Silat Limah",
+   "sprite": "limah",
+   "map": "kampung",
+   "x": 120,
+   "y": 640,
+   "lines": [
+    "Aku Limah. Laman pagar ni tempat aku melatih budak-budak kampung.",
+    "Silat bukan tentang kuat. Tentang tahu bila nak melangkah."
+   ]
+  }
+ },
+ "guru": {
+  "pakbesi": {
+   "ajar": [
+    "spin"
+   ],
+   "susun": true
+  },
+  "limah": {
+   "ajar": [
+    "dash"
+   ]
+  },
+  "nek": {
+   "ajar": [
+    "wave"
+   ],
+   "tebus": [
+    {
+     "item": "tengkolok_senja",
+     "perlu": [
+      {
+       "misi": "kain_lapor",
+       "teks": "Pulangkan kain yang hanyut"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "kedai": {
+  "pakbesi": [
+   {
+    "item": "songkok_lis",
+    "perlu": [
+     {
+      "misi": "lapor"
+     }
+    ]
+   },
+   {
+    "item": "bengkung_manggis",
+    "perlu": [
+     {
+      "misi": "lapor"
+     }
+    ]
+   }
+  ],
+  "awang": [
+   {
+    "item": "gelang_rotan"
+   },
+   {
+    "item": "sampin_paya",
+    "perlu": [
+     {
+      "misi": "nek"
+     }
+    ]
+   },
+   {
+    "item": "capal_titi",
+    "perlu": [
+     {
+      "misi": "bubu_lapor"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -58,17 +58,27 @@ export function run({ dodge = true, only = null } = {}) {
     }
     return G.stage > st ? 'ok' : 'TAMAT MASA';
   }
-  const rec = (n, v = 'ok') => log.push(`${n}: ${v} | stage ${G.stage} tahap ${P.level} hp ${P.hp}/${G.maxHp} syiling ${P.gold} atk ${G.atk} def ${G.def} t ${Math.round(G.time)}s pengsan ${deaths}`);
+  const rec = (n, v = 'ok') => log.push(`${n}: ${v} | stage ${G.stage} tahap ${P.level} hp ${P.hp}/${G.maxHp} syiling ${P.gold} atk ${G.atk} def ${G.def} ilmu ${P.ilmu.join('+') || '-'} t ${Math.round(G.time)}s pengsan ${deaths}`);
   const npc = (id) => go(() => G.npcs.find((n) => n.id === id), 22);
   const visit = (id) => { const v = npc(id); talk(); rec(id, v); };
+  // berguru: jalan ke guru, Belajar, kemudian lulus latihan dengan satu ilmu (sasaran disusun supaya satu tekan cukup)
+  const learn = (id, guru) => {
+    const v = npc(guru); talk(); R.ui.closePanel();
+    const n = G.npcs.find((x) => x.id === guru), key = `Digit${G.skills.findIndex((s) => s.id === id) + 1}`;
+    if (v !== 'ok' || !G.learn(n, id)) return rec(`belajar ${id}`, `GAGAL (${v}, syarat ${JSON.stringify(G.skills.find((s) => s.id === id).perlu.map((r) => G.check(r)))})`);
+    for (let i = 0; i < 6 && !P.ilmu.includes(id); i++) { R.input.pressed.add(key); for (let t = 0; t < 90 && !P.ilmu.includes(id); t++) step(0, 0, false); }
+    rec(`belajar ${id}`, P.ilmu.includes(id) ? 'ok' : 'GAGAL latihan');
+  };
   if (only) { rec(only, hunt(only)); G.emit = emit; return log.join('\n'); }
-  visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); visit('makkiah'); rec('raja', hunt('boss'));
+  visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); learn('spin', 'pakbesi');
+  if (P.mata) G.train({ str: P.mata }); visit('makkiah'); rec('raja', hunt('boss'));
   const chest = (n) => { const v = go(() => G.objects.find((o) => o.type === 'chest'), 26); talk(); rec(n, v); };
   const travel = (to) => { const x = G.map.exits.find((q) => q.to === to), from = G.mapId; if (!x) throw new Error(`Bot di ${from}, bukan di peta sebelum ${to}\n${log.join('\n')}`); const v = go(() => (G.mapId === from ? x : null), 8); for (let i = 0; i < 90 && G.mapId === from; i++) step(x.x - P.x, x.y - P.y, false); rec(`ke ${to}`, G.mapId === to ? v : 'GAGAL'); };
-  chest('peti'); visit('tok'); G.use('baju_besi'); G.use('azimat_darah'); visit('tok');
+  chest('peti'); visit('tok'); if (G.player.equip.baju !== 'baju_besi') G.use('baju_besi'); G.use('azimat_darah'); visit('tok'); learn('dash', 'limah');
+  if (P.mata) G.train({ vit: P.mata });
   travel('paya'); visit('nek'); rec('akar menutup', routeWith(G.map.boss, 3.9) ? 'BOCOR' : 'ok');
   for (let i = 0; i < 4; i++) { const h = G.herbs.sort((a, b) => dist(a) - dist(b))[0], v = go(() => h, 22); talk(); rec('teratai', v); }
-  visit('nek'); visit('awang'); R.ui.closePanel(); G.buy('ubat_akar'); rec('buaya', hunt('buaya')); chest('sarang'); travel('kampung'); visit('tok');
+  visit('nek'); R.ui.closePanel(); learn('wave', 'nek'); visit('awang'); R.ui.closePanel(); G.buy('ubat_akar'); if (P.mata) G.train({ str: P.mata }); rec('buaya', hunt('buaya')); chest('sarang'); travel('kampung'); visit('tok');
   R.input.stick = [0, 0]; G.emit = emit;
   return log.join('\n');
 }

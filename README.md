@@ -13,8 +13,11 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Misi utama/sampingan, submisi, petunjuk jurnal | `data/story.json` (`misi`, `petunjuk`; langkah dalam `quest`), logik dalam `js/misi.js` |
 | Ujian misi dan simpanan lama | `tools/test_misi.js`, `tools/bot.js` (lihat komen dalam fail) |
 | Darah, serangan, harga, XP | `data/balance.json` |
-| Item dan kelengkapan | `data/items.json` |
-| Skill | `data/skills.json` |
+| Item dan kelengkapan (6 slot, bonus ATK/DEF/HP dan stat) | `data/items.json` |
+| Ilmu (skill), guru dan syarat | `data/skills.json` (`guru`, `perlu`, `ajar`, `latihan`), `data/guru.json` (NPC guru baharu, tebusan, barang kedai bersyarat) |
+| Stat dan formula | `data/balance.json` (`stat`), `js/game.js` (`derive`) |
+| Rupa Pewaris ikut kelengkapan | `tools/rupa.py` (jana `assets/rupa/`), `js/pakaian.js` (gabung + cache) |
+| Ujian kelengkapan, stat, guru, simpanan v1-v3 | `tools/test_kelengkapan.js` |
 | Peta | `data/map.json`, `data/map_paya.json` (dijana oleh `tools/make_map.py`, `tools/make_map_paya.py`) |
 | Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy) |
 | Peraturan game | `js/game.js` |
@@ -23,3 +26,39 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Rakam muzik ke WAV untuk semakan | `tools/rakam_muzik.js` |
 
 Untuk terbitkan: muat naik `index.html`, `style.css`, `js/`, `data/` dan `assets/` ke mana-mana hosting statik.
+
+## Kelengkapan, stat dan ilmu
+
+**Slot.** Kepala, Baju, Pinggang, Senjata (mengubah rupa watak), Azimat dan Capal (ikon dan stat sahaja).
+Senjata wajib. Baju yang ditanggal kembali kepada Baju Melayu. Hadiah cerita dipakai terus kalau slot kosong
+(Baju Melayu dikira kosong) atau senjata lebih kuat.
+
+**Rupa.** `python tools/rupa.py` membina badan + bahagian setiap barang bagi 5 pose dalam grid hero 24x34x32
+dan menguji bahawa gabungan tanjak + baju melayu + sampin emas + keris sama voxel demi voxel dengan `hero_*` lama.
+Barang baharu yang mengubah rupa: tambah fungsi dalam `KEPALA`/`BAJU`/`PINGGANG`/`SENJATA`, jalankan semula.
+Warna bahan baharu mesti ada tiga tona dalam `TONA` (`js/stacks.js`).
+
+**Stat.** Semua bermula 3. Nilai berkesan = latihan + pakaian, had 12 (latihan sahaja had 9). `d` = nilai berkesan tolak 3.
+
+| Stat | Kesan |
+| --- | --- |
+| STR Kekuatan | ATK = ATK asas (3 + tahap - 1 + asahan) + ATK senjata + lantai(d / 2) |
+| AGI Ketangkasan | Kos elak = 22 - d, minimum 13 |
+| DEX Ketepatan | Kritikal = 12% + 2% x d, maksimum 30% |
+| VIT Ketahanan | HP maksimum = 30 + 6 x (tahap - 1) + 3 x d + HP azimat |
+| SEM Semangat | Pulih tenaga sesaat = (24 + d) x (1 + bonus pulih azimat) |
+| TUAH Tuah | Gandaan kritikal = 1.8 + 0.05 x d; peluang barang jatuh x (1 + 0.1 x d); syiling +lantai(d / 2) setiap musuh yang memberi syiling |
+
+Naik tahap kekal memberi +6 HP dan +1 ATK asas, ditambah **1 mata latihan setiap tahap sehingga tahap 12** (jumlah 11)
+untuk diagih dalam Beg (I), tab Stat. Pak Besi boleh susun semula semua mata di luar tempur (tiada mata tambahan).
+
+**Ilmu daripada guru.** Naik tahap tidak membuka ilmu. Libasan Pusing (Pak Besi, selepas lapor), Tikaman Angin
+(Guru Silat Limah di laman pagar selatan, selepas pulang), Semangat Keris (Nek Siti, selepas rawat dan memiliki
+Keris Pusaka). Syarat dalam `perlu`, satu kunci setiap syarat: `{ "misi": id, "teks": ... }`, `{ "stat": "agi", "min": 4 }`,
+`{ "tahap": 5 }`, `{ "milik": item }`, `{ "bawa": item, "n": 5 }` (ditolak semasa mula belajar, contoh barang jatuhan musuh),
+`{ "syiling": 20 }`. Baris yang merujuk langkah cerita yang belum wujud disembunyikan. Selepas Belajar, latihan selamat
+dengan sasaran jerami: semua sasaran mesti tumbang oleh satu ilmu; boleh keluar dan sambung tanpa bayar lagi.
+
+**Simpanan v4.** Simpanan v1-v3 dipindah sekali: ATK/HP asas dikekalkan, mata tertunggak ikut tahap, ilmu ikut tahap
+lama (2 spin, 3 dash, 4 wave), weapon -> senjata, armor -> baju (kosong: Baju Melayu), charm -> azimat, dan Tanjak Merah,
+Sampin Emas, Capal Kulit diberi.

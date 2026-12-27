@@ -4,7 +4,7 @@ export async function run(n = 12) {
   R.view.draw = () => {};
   for (let i = 0; i < n; i++) {
     g.reset(); const s = g.save(); s.misi = g.misi.fromStage(g.stageOf('buaya'), 0); s.map = 'paya';
-    Object.assign(s.player, { level: 5, maxHp: 54, hp: 54, atk: 7, x: 384, y: 480, bag: { parang_lama: 1, keris_pusaka: 1, baju_besi: 1, azimat_kelip: 1, kuih: 2 }, equip: { weapon: 'keris_pusaka', armor: 'baju_besi', charm: 'azimat_kelip' } });
+    Object.assign(s.player, { level: 5, maxHp: 54, hp: 54, atk: 7, x: 384, y: 480, bag: { ...s.player.bag, keris_pusaka: 1, baju_besi: 1, azimat_kelip: 1 }, equip: { ...s.player.equip, senjata: 'keris_pusaka', baju: 'baju_besi', azimat: 'azimat_kelip' }, ilmu: ['spin', 'dash', 'wave'], mata: 0 });
     g.load(s);
     let died = 0, wet = 0; const em = g.emit, up = g.updateCharger;
     g.emit = (e, x) => { if (e === 'die') died++; em(e, x); };

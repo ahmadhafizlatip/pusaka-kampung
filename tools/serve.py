@@ -15,9 +15,13 @@ class NoCache(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # lalai 5: di Windows browser yang minta ~100 sprite serentak boleh dapat ERR_CONNECTION_REFUSED
+
+
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8123
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     handler = functools.partial(NoCache, directory=root)
     print(f'Pusaka Kampung: http://127.0.0.1:{port}/  (tanpa cache, folder {root})')
-    http.server.ThreadingHTTPServer(('127.0.0.1', port), handler).serve_forever()
+    Server(('127.0.0.1', port), handler).serve_forever()

@@ -1,5 +1,5 @@
 [
-  { "id": "spin", "name": "Libasan Pusing", "level": 2, "cost": 35, "cooldown": 3, "power": 1.5, "radius": 44 },
-  { "id": "dash", "name": "Tikaman Angin", "level": 3, "cost": 30, "cooldown": 4, "power": 2, "speed": 430, "time": 0.22, "width": 15 },
-  { "id": "wave", "name": "Semangat Keris", "level": 4, "cost": 45, "cooldown": 5, "power": 1.8, "speed": 190, "life": 0.9, "radius": 14 }
+  {"id": "spin", "name": "Libasan Pusing", "guru": "pakbesi", "perlu": [{"misi": "lapor", "teks": "Lapor kepada Tok selepas lendir"}], "cost": 35, "cooldown": 3, "power": 1.5, "radius": 44, "ajar": ["Bila lendir kepung kau, pusing dari pinggang.", "Dua jerami tu. Sentuh kedua-duanya dengan satu libasan."], "cuba": "Pusing sekali, kena dua-dua jerami. Tekan 1.", "latihan": {"sasaran": 2, "susun": "bulat", "jarak": 24}},
+  {"id": "dash", "name": "Tikaman Angin", "guru": "limah", "perlu": [{"misi": "pulang", "teks": "Pulang kepada Tok dengan keris"}], "cost": 30, "cooldown": 4, "power": 2, "speed": 430, "time": 0.22, "width": 15, "ajar": ["Pandang ruang antara dua pancang. Langkah dulu, baru tikam.", "Lintas dua tanda sebaris dengan satu tikaman."], "cuba": "Satu tikaman, lintas dua-dua tanda. Tekan 2.", "latihan": {"sasaran": 2, "susun": "baris", "jarak": 24}},
+  {"id": "wave", "name": "Semangat Keris", "guru": "nek", "perlu": [{"misi": "rawat", "teks": "Rawat Nek dengan teratai"}, {"milik": "keris_pusaka"}], "cost": 45, "cooldown": 5, "power": 1.8, "speed": 190, "life": 0.9, "radius": 14, "ajar": ["Dengar air di celah akar. Lepaskan nafas ikut arus.", "Sasar daun di depan tu. Biar semangat yang sampai dulu."], "cuba": "Lepaskan semangat ke arah daun. Tekan 3.", "latihan": {"sasaran": 1, "susun": "jauh", "jarak": 26}}
 ]

@@ -10,14 +10,18 @@ const TONA = new Map([
   ['151c39', '293d74', '4f68a2'], ['831d2b', 'd83336', 'ff6956'], ['a76218', 'ebaf2c', 'ffe481'], ['304a68', '4e748e', '7ba3b4'],
   ['cbb28c', 'fae4b9', 'fff3d6'], ['6a263e', '913751', 'b65468'], ['cc845c', 'f0b280', 'ffcb9a'], ['241d24', '2e282e', '4c444c'],
   ['387430', '70ac34', 'b0d64a'], ['265c32', '428838', '6cae44'], ['a06830', 'e2ac54', 'f8d080'],
+  ['56647a', '8c9cb0', 'c4d0dc'], ['165456', '288c84', '60beaa'], // kelengkapan: keluli baju besi, kain paya (tools/rupa.py)
 ].map((t) => { const v = t.map((x) => { const n = parseInt(x, 16); return [n >> 16, (n >> 8) & 255, n & 255]; }); if (t[1] === 'c75c41' || t[1] === '4e748e') v.atap = true; return [parseInt(t[1], 16), v]; })); // atap: satah besar kekal tona asas
 
 export class Stack {
   constructor(img, { w, l, h, tona }, queue = []) {
     if (img.width !== w * h || img.height !== l) throw new Error(`Saiz jalur tak padan: ${img.src}`);
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
-    this.px = x.getImageData(0, 0, c.width, c.height).data;
+    if (img.data) this.px = img.data; // piksel mentah { width, height, data } (rupa hero digabung dalam js/pakaian.js)
+    else {
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+      this.px = x.getImageData(0, 0, c.width, c.height).data;
+    }
     Object.assign(this, { w, l, h, stride: w * h, tona, frames: {}, any: [], asked: new Set(), queue });
     this.R = Math.ceil(Math.hypot(w, l) / 2) + 2;
     this.base = h + Math.ceil(this.R * SQUASH) + 1; // baris titik tanah
@@ -130,10 +134,10 @@ export class Stack {
 
 const VARIAN = ['well1', 'well2', 'pisang1', 'pisang2', 'pisangb1', 'pisangb2']; // bingkai gerak: dibakar masa main
 
-export async function loadStacks(onProgress) {
+export async function loadStacks(onProgress, lazy = () => false) { // lazy: tidak dibakar semasa muat (contoh hero_*, dibina semula ikut kelengkapan)
   const meta = await (await fetch('assets/sprites/sprites.json')).json(), out = {}, names = Object.keys(meta), queue = [];
   await Promise.all(names.map(async (n) => { const im = new Image(); im.src = `assets/sprites/${n}.png`; await im.decode(); out[n] = new Stack(im, meta[n], queue); }));
-  const early = names.filter((n) => !meta[n].late && !VARIAN.includes(n)), all = (n, light) => Array.from({ length: ANGLES }, (_, i) => [out[n], i, light]);
+  const early = names.filter((n) => !meta[n].late && !VARIAN.includes(n) && !lazy(n)), all = (n, light) => Array.from({ length: ANGLES }, (_, i) => [out[n], i, light]);
   const late = [...VARIAN.flatMap((n) => all(n, OPEN)), ...names.filter((n) => meta[n].late).flatMap((n) => all(n, LEGACY))];
   let done = 0, last = performance.now();
   for (const n of early) for (let i = 0; i < ANGLES; i++) {
