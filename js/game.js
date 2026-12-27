@@ -192,7 +192,12 @@ export class Game {
     return true;
   }
   // susun semula di Pak Besi, di luar tempur: semua mata latihan kembali ke baki, tiada mata tambahan
-  get fighting() { const p = this.player; return this.enemies.some((e) => !e.dead && !this.bal.enemies[e.type].still && Math.hypot(e.x - p.x, e.y - p.y) < 150); }
+  // dalam pertarungan: musuh hidup dalam 150 unit. Haiwan liar hanya dikira bila memburu atau sedang menyerang;
+  // yang berehat di sarang (contoh ular 112 unit dari Nek) tidak menyekat belajar atau tukar slot.
+  get fighting() {
+    const p = this.player;
+    return this.enemies.some((e) => { const b = this.bal.enemies[e.type]; return !e.dead && !b.still && (!b.liar || e.hunt || e.act) && Math.hypot(e.x - p.x, e.y - p.y) < 150; });
+  }
   respec() {
     const p = this.player, S = this.bal.stat, back = STATS.reduce((n, k) => n + p.stat[k] - S.base, 0);
     if (!back || this.fighting) return false;
