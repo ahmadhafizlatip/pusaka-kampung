@@ -59,6 +59,7 @@ export async function run() {
   ok(await kaw('paya', 384, 120) === 'paya', `keluar sarang: ${R.audio().suasana}`);
   ok(await kaw('bendang', 392, 680) === 'bendang', `bendang: ${R.audio().suasana}`);
   ok(await kaw('bendang', 384, 200) === 'jelapang', `jelapang: ${R.audio().suasana}`);
+  ok(await kaw('jeti', 392, 680) === 'jeti_tali', `jeti: ${R.audio().suasana}`);
   ok(await kaw('kampung', 240, 696) === 'kampung', `pulang: ${R.audio().suasana}`);
 
   // 5. sandaran: fail gagal dimuat -> bunyi prosedur lama; suasana gagal -> suasana prosedur
@@ -77,5 +78,5 @@ export async function run() {
   A.setVolume('suasana', v0.suasana); A.setVolume('sfx', v0.sfx);
 
   st = R.audio();
-  return out.length ? out.join('\n') : `ok: ${Object.keys(BANK).length} bunyi dimuat, ${names.size} nama dipanggil game semua ada fail, varian/nada, ${Object.keys(T).length} jubin + ${n0} langkah berjalan, suasana kampung/paya/sarang/bendang/jelapang, sandaran prosedur, 3 tetapan disimpan`;
+  return out.length ? out.join('\n') : `ok: ${Object.keys(BANK).length} bunyi dimuat, ${names.size} nama dipanggil game semua ada fail, varian/nada, ${Object.keys(T).length} jubin + ${n0} langkah berjalan, suasana kampung/paya/sarang/bendang/jelapang/jeti, sandaran prosedur, 3 tetapan disimpan`;
 }

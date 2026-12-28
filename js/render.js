@@ -15,8 +15,11 @@ const SIANG = { ...PAL, '.': ['#85ad48', '#96b94e', '#749c41'], ',': ['#e6ad68',
   x: ['#387430', '#428838', '#265c32'], X: ['#512d25', '#91512d', '#302023'],
   // Bab 4 (Balai Lama): papan serambi gelap dan laluan terang, lantai dan dinding bata bilik acuan, tangga, pentas hangus
   u: ['#512d25', '#6a3a2a', '#3c2420'], l: ['#91512d', '#a9643a', '#70402a'], k: ['#7a3029', '#8f3a2d', '#5e2622'], B: ['#be502c', '#fc9650', '#7a3029'],
-  t: ['#91512d', '#cb8450', '#512d25'], c: ['#584046', '#926050', '#322632'], W: ['#512d25', '#91512d', '#302023'] };
-const LURUS = '=#bqjxXulkBtcW'; // tepi buatan manusia: tidak digoyang (batas, parit, lantai jelapang, bangunan balai)
+  t: ['#91512d', '#cb8450', '#512d25'], c: ['#584046', '#926050', '#322632'], W: ['#512d25', '#91512d', '#302023'],
+  // Bab 5 (Jeti Lama): papan jeti lembap, lumpur tebing, lantai dan dinding gua berlumut, air cetek kolam, pelantar kering, tangga batu
+  e: ['#7a4630', '#91512d', '#512d25'], m: ['#6a5040', '#7d6048', '#4e3a32'], r: ['#655e64', '#7a7078', '#4c444c'], R: ['#3a343c', '#4c444c', '#262028'],
+  a: ['#285b73', '#609ca6', '#18334c'], o: ['#a3958a', '#dcc8b2', '#655e64'], z: ['#a3958a', '#dcc8b2', '#655e64'] };
+const LURUS = '=#bqjxXulkBtcWeRoz'; // tepi buatan manusia: tidak digoyang (batas, parit, lantai jelapang, bangunan balai)
 const GERAK = { api: ['api', 'api1', 'api2'], well: ['well', 'well1', 'well2'], pisang: ['pisang', 'pisang1', 'pisang2'], pisangb: ['pisangb', 'pisangb1', 'pisangb2'], roda: ['roda2', 'roda1', 'roda'], padi: ['padi', 'padi1'] }; // roda: berpusing terbalik
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const ATAP = { gerai_kuih: 'gerai_kuih_atap', gerai_nasi: 'gerai_nasi_atap' }; // gerai: meja dan kanopi berasingan
@@ -130,6 +133,17 @@ export class Renderer {
         if (k === 'k' && hash(x + 5, y) < 0.04) col = '#322632'; // jelaga
       }
       if (k === 't') col = Y % 4 === 0 ? p[2] : Y % 4 === 1 ? p[1] : p[0]; // anak tangga
+      if (k === 'e') { // papan jeti lembap: papan 8 px, sambungan gelap, kesan basah gelap berkelompok
+        const plank = Y >> 3, seg = (X + plank * 17) >> 5;
+        col = Y % 8 === 0 || (X + plank * 17) % 32 === 0 ? p[2] : hash(seg, plank + 3) > 0.75 ? p[1] : p[0];
+        if (Y % 8 && smooth(x + 21, y + 4, 4) > 0.72) col = '#5e3628';
+      }
+      if (k === 'm') { const q = smooth(x + 5, y + 9, 4); col = q > 0.7 ? p[1] : q < 0.3 ? p[2] : p[0]; if (smooth(x + 50, y, 6) > 0.8) col = '#3e4c52'; } // lumpur, lopak air hujan
+      if (k === 'r') { const q = smooth(x + 2, y + 8, 3); col = q > 0.68 ? p[1] : q < 0.32 ? p[2] : p[0]; if (smooth(x + 13, y + 40, 5) > 0.74) col = hash(x, y) < 0.5 ? '#387430' : '#2d5a2c'; } // batu basah, lumut
+      if (k === 'R') { const q = smooth(x + 9, y + 1, 3); col = q > 0.62 ? p[1] : q < 0.3 ? p[2] : p[0]; if (beside(1, 'r') || beside(1, 'a')) col = '#1e1828'; } // dinding gua: tepi gelap
+      if (k === 'a') { const q = smooth(x + 30, y + 3, 5); col = beside(1, 'o') || beside(1, 'R') || beside(1, 'z') ? p[2] : q > 0.72 ? p[1] : q < 0.28 ? p[2] : p[0]; } // air cetek: tebing gelap
+      if (k === 'o') { const q = hash(((X / T | 0) + (Y / T & 1)) >> 1, (Y / T | 0) + 70); col = X % T === 0 || Y % T === 0 ? p[2] : q < 0.6 ? p[0] : q < 0.85 ? p[1] : '#8a8078'; } // pelantar papak batu kering
+      if (k === 'z') col = Y % 4 === 0 ? p[2] : Y % 4 === 1 ? p[1] : p[0];
       if (k === '~' && beside(1, 's')) col = smooth(x, y + 31, 2) > 0.42 ? '#7bd9cb' : p[1]; // buih cetek terputus-putus
       else if (k === '~' && beside(2, 's') && hash(x, y) < 0.5) col = p[1];
       g.fillStyle = col; g.fillRect(X, Y, 2, 2);
@@ -244,7 +258,7 @@ export class Renderer {
     for (const n of game.npcs) if (!n.hide) push(K && n.pose ? K.pose(n, game.time, this.talk === n) : game.npcSprite(n), n, this.npcTurn(n, a), 0, { npc: true, mark: game.markOf('npc', n.id) });
     this.marks = []; // prop misi Bab 1-2 dan salinan adegan (tiada perlanggaran); tanpa sprite = tanda sahaja
     for (const e of [...game.props(), ...(this.scene?.props() || [])]) if (e.name) push(e.name, e, e.turn || 0, e.z || 0, { still: true, mark: !this.scene && e.mark, markZ: 18 }); else if (e.mark && !this.scene) this.marks.push(e);
-    for (const e of game.enemies) if (!e.dead) push((game.bal.enemies[e.type].sprite || e.type) + (game.bal.enemies[e.type].still ? '' : game.bal.enemies[e.type].sekam ? this.sekamPose(e) : game.bal.enemies[e.type].kait ? this.kaitPose(e) : game.bal.enemies[e.type].serang ? this.liarPose(e) : game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
+    for (const e of game.enemies) if (!e.dead && !(game.bal.enemies[e.type].belut && !this.belutNampak(e))) push((game.bal.enemies[e.type].sprite || e.type) + (game.bal.enemies[e.type].still ? '' : game.bal.enemies[e.type].belut ? this.belutPose(e) : game.bal.enemies[e.type].sekam ? this.sekamPose(e) : game.bal.enemies[e.type].kait ? this.kaitPose(e) : game.bal.enemies[e.type].serang ? this.liarPose(e) : game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
     // bayang dodge/tikaman
     if (p.dash) for (const k of [3, 2, 1]) push('hero_walk0', { x: p.x - p.dash.dir[0] * k * 9, y: p.y - p.dash.dir[1] * k * 9 }, turnOf(p.face), 0, { alpha: 0.5 - k * 0.12, noShadow: true });
     for (const c of game.pickups) push(c.type, c, game.time * 3, 2 + Math.abs(Math.sin(game.time * 4 + c.x)) * 3 + Math.max(0, 0.35 - c.t) * 30);
@@ -299,7 +313,7 @@ export class Renderer {
     // kilauan air
     const T = this.map.tile, G = this.map.ground;
     g.fillStyle = this.map.siang ? '#7bd9cb' : '#5f9aa6'; // senja: kilauan malap supaya tak disangka barang
-    for (let y = 0; y < G.length; y++) for (let x = 0; x < G.length; x++) if (G[y][x] === '~' || G[y][x] === 'w' || G[y][x] === 'q') {
+    for (let y = 0; y < G.length; y++) for (let x = 0; x < G.length; x++) if (G[y][x] === '~' || G[y][x] === 'w' || G[y][x] === 'q' || G[y][x] === 'a') {
       const h = hash(x, y), ph = (game.time * 0.35 + h) % 1;
       if (ph > 0.55) continue;
       const [X, Y] = this.project((x + 0.3 + hash(y, x) * 0.4) * T, (y + ph) * T);
@@ -307,12 +321,13 @@ export class Renderer {
     }
     if (game.mapId === 'bendang') this.bendang(game);
     if (game.mapId === 'balai') this.balai(game);
+    if (game.mapId === 'jeti') this.jeti(game);
     const list = this.sprites(game);
     sg.clearRect(0, 0, W, H);
     for (const o of list) if (!o.noShadow) sg.drawImage(o.f.shadow, Math.round(o.x) + o.f.sx, Math.round(o.y) + o.f.sy);
     g.globalAlpha = 0.27; g.drawImage(shade, 0, 0); g.globalAlpha = 1;
     if (this.map.siang) { this.uncover(list, Math.min(0.1, Math.max(0, game.time - (this.seen ?? game.time)))); this.seen = game.time; }
-    for (const e of game.enemies) { if (e.fasa === 'lingkar' && !e.dead) this.lingkar(e, game); if (e.slam && !e.dead) this.telegraph(e.slam, game); if (e.charge && !e.dead) this.lane(e, game); if (e.act && !e.dead) (game.bal.enemies[e.type].kait ? this.kaitMark(e, game) : this.liarMark(e, game)); }
+    for (const e of game.enemies) { if (e.fasa === 'lingkar' && !e.dead) this.lingkar(e, game); if (e.slam && !e.dead) this.telegraph(e.slam, game); if (e.charge && !e.dead) this.lane(e, game); if (game.bal.enemies[e.type].belut && !e.dead) this.belutMark(e, game); else if (e.act && !e.dead) (game.bal.enemies[e.type].kait ? this.kaitMark(e, game) : this.liarMark(e, game)); }
     for (const q of this.rings) this.circle(q.x, q.y, q.r * (0.35 + 0.65 * q.t), q.col, q.t < 0.5 ? 3 : 2);
     this.slash(game);
     for (const w of game.waves) this.wave(w);
@@ -545,6 +560,53 @@ export class Renderer {
       g.globalAlpha = (1 - k) * 0.35; g.fillStyle = i % 2 ? '#655e64' : '#4c444c'; g.fillRect(Math.round(X - s / 2), Math.round(Y - 14 - k * 44), s, s);
     }
     g.globalAlpha = 1;
+  }
+
+  // ---- Jeti Lama (Bab 5) ----
+  // air pasang menutup tangga gua sehingga palang selaras; dua jejak di lumpur bawah loceng; aliran air dari jeriji
+  // ke dulang pondok selepas belut tumpas (dengan kilau serpihan cincin yang hanyut sekali), sehingga cincin dicantum
+  jeti(game) {
+    const { g } = this, t = game.time, T = this.map.tile, m = game.misi, W = (v) => v * T + 8;
+    const px = (x, y, w, h, col) => { const [X, Y] = this.project(x, y); g.fillStyle = col; g.fillRect(Math.round(X), Math.round(Y), w, h); };
+    if (!m.done('aras_palang')) { // air pasang: satah air gelap atas tangga, riak bergerak
+      const quad = (x0, y0, x1, y1) => { g.beginPath(); for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) g.lineTo(...this.project(x, y)); g.closePath(); };
+      g.fillStyle = '#285b73'; g.globalAlpha = 0.92; quad(23 * T, 16 * T, 26 * T, 22 * T + 4); g.fill(); g.globalAlpha = 1;
+      for (let i = 0; i < 14; i++) { const k = (t * 0.4 + hash(i, 3)) % 1; px(23 * T + hash(i, 7) * 46, 16 * T + 4 + ((i * 7 + k * 20) % 90), 3, 1, k < 0.5 ? '#609ca6' : '#18334c'); }
+    }
+    // jejak: kasut basah (tumit bulat) menuju gua, selipar bertakuk menindih lalu membelok ke loceng
+    for (let i = 0; i < 5; i++) { const x = W(29) - 6 + (i % 2) * 5, y = W(39) + 4 - i * 9; px(x, y, 2, 3, '#2e2420'); px(x, y - 2, 2, 1, '#2e2420'); }
+    for (let i = 0; i < 5; i++) { const x = W(29) - 4 + (i % 2) * 5 + Math.max(0, i - 2) * 7, y = W(39) + 2 - i * 7; px(x, y, 3, 2, '#3e2c26'); px(x + 1, y + 2, 1, 1, '#7d6048'); } // takuk pada tapak selipar
+    if (m.done('belut_jatuh') && !m.done('cincin_padan')) {
+      const L = [[W(24), 4 * T + 6], [W(24), W(26)], [W(24), W(36)], [W(14), W(36)], [W(14), 35 * T]], seg = L.slice(1).map((q, i) => Math.hypot(q[0] - L[i][0], q[1] - L[i][1])), tot = seg.reduce((a, b) => a + b);
+      const at = (u) => { let d = u * tot; for (let i = 0; i < seg.length; i++) { if (d <= seg[i]) { const f = d / seg[i]; return [L[i][0] + (L[i + 1][0] - L[i][0]) * f, L[i][1] + (L[i + 1][1] - L[i][1]) * f]; } d -= seg[i]; } return L.at(-1); };
+      for (let i = 0; i < 26; i++) { const [x, y] = at(((t * 0.06 + i / 26) % 1)), w = Math.sin(i * 1.7 + t * 3) * 4; px(x + w, y, 3, 1, i % 3 ? '#7bd9cb' : '#fff3d6'); } // aliran menunjuk ke pondok
+      const u = game.hanyutT == null ? 1 : Math.min(1, (t - game.hanyutT) / 7);
+      if (u < 1) { const [x, y] = at(u); px(x - 1, y - 2, 3, 3, '#302023'); px(x - 1, y - 3, 3, 2, Math.floor(t * 8) % 2 ? '#ffe481' : '#ebaf2c'); }
+    }
+  }
+  // Belut Gergasi: hanya kepala (sambar, terdampar) dan badan (timbul) dilukis; ketika menyelam cuma riak
+  belutNampak(e) { return e.fasa === 'sambar' || e.fasa === 'terdampar' || e.fasa === 'timbul'; }
+  belutPose(e) { return e.fasa === 'timbul' ? '' : '_kepala'; }
+  // riak menyelam (gelang kecil), dua jalur riak bergerak ke garis sasaran semasa riak, lorong merah bila dikunci
+  belutMark(e, game) {
+    const { g } = this, B = game.bal.enemies[e.type].belut, a = e.act, t = game.time;
+    if (!e.fasa || e.fasa === 'selam') { for (let i = 0; i < 2; i++) this.circle(e.x, e.y, 4 + ((t * 1.3 + i / 2) % 1) * 9, i ? '#609ca6' : '#9fd4ea', 1); return; }
+    if (e.fasa === 'terdampar') { const k = Math.min(1, e.t / 0.6); if (k < 1) this.circle(e.x, e.y, 6 + k * 18, '#fff3d6', 2); return; }
+    if (!a) return;
+    const [dx, dy] = a.dir, o = a.from, w = B.lebar / 2;
+    let jauh = 0; while (jauh < B.sambar && game.jubin(o.x + dx * (jauh + 9), o.y + dy * (jauh + 9)) === 'a') jauh += 3;
+    const L = jauh + 18; // lorong berhenti di tepi pelantar atau dinding, sama seperti terjahan sebenar
+    const at = (u, v) => this.project(o.x + dx * u - dy * v, o.y + dy * u + dx * v);
+    const quad = (len) => { g.beginPath(); for (const [u, v] of [[0, -w], [len, -w], [len, w], [0, w]]) g.lineTo(...at(u, v)); g.closePath(); };
+    const dot = (u, v, col, k = 2) => { const [X, Y] = at(u, v); g.fillStyle = '#18334c'; g.fillRect(Math.round(X), Math.round(Y) + 1, k, k); g.fillStyle = col; g.fillRect(Math.round(X), Math.round(Y), k, k); };
+    if (a.fase === 'riak') {
+      const u = Math.min(1, a.t / B.riak);
+      if (a.kunci) { g.fillStyle = '#e8303c'; g.globalAlpha = 0.22; quad(L); g.fill(); g.globalAlpha = 0.36; quad(L * u); g.fill(); g.globalAlpha = 1; for (let s = 0; s <= L; s += 6) for (const v of [-w, w]) dot(s, v, '#fff3d6', 1); }
+      for (const v of [-w + 3, w - 3]) for (let s = 4; s < L * u; s += 3) dot(s, v + Math.sin(s * 0.35 - t * 12) * 2, s % 6 < 3 ? '#9fd4ea' : '#609ca6'); // dua jalur riak
+      return;
+    }
+    g.fillStyle = '#e8303c'; g.globalAlpha = Math.max(0, 0.3 - e.t * 0.6); quad(L); g.fill(); g.globalAlpha = 1; // sambar: lorong pudar, buih di belakang kepala
+    for (let s = 0; s < a.gone; s += 5) dot(s + hash(s, 1) * 3, (hash(s, 2) - 0.5) * w, '#fff3d6', 1);
   }
 
   // pose haiwan liar: amaran, serang, pulih (squash), lari dua bingkai, diam

@@ -63,6 +63,19 @@ LAGU.kait = { bpm: 72, parts: [
   { i: 'dengung', oct: -2, v: 0.1, r: 16, p: '1 - - - 2 - - -' },
   { i: 'bilah', oct: -1, v: 0.16, r: 4, p: '1 . . 2 | . . . . | 1 . . ,7 | . . . . | 1 . . 2 | . . 3 . | 2 . . 1 | . . . .' },
 ] };
+// Jeti Lama (Bab 5): gambus perlahan seperti dayung, bonang jarang di hujung frasa, gong kecil. Gua dan kolam: dengung
+// rendah dan bilah bergema yang naik turun seperti air pasang.
+LAGU.jeti = { bpm: 64, parts: [
+  { i: 'gambus', oct: 0, v: 0.4, r: 2, p: '1 . . 2 3 . 2 . | 1 - - - . . . . | ,6 . . ,7 1 . 2 . | 3 - - - . . . . | 4 . . 3 2 . 1 . | 2 - - - . . ,7 . | 1 . . . ,6 . ,5 . | ,6 - - - . . . .' },
+  { i: 'gambus', oct: -1, v: 0.3, r: 4, p: '1 . . . | ,5 . . . | ,6 . . . | 1 . . . | 4 . . . | ,5 . . . | ,6 . . . | 1 . . .' },
+  { i: 'bonang', oct: 0, v: 0.12, r: 4, p: '. . . . | . . . 5 | . . . . | . . . 3 | . . . . | . . . 2 | . . . . | . . . 1' },
+  { i: 'gong', oct: -2, v: 0.12, r: 32, p: '1 . . .' },
+] };
+LAGU.gua = { bpm: 56, parts: [
+  { i: 'dengung', oct: -2, v: 0.1, r: 16, p: '1 - - - ,7 - - -' },
+  { i: 'bilah', oct: -1, v: 0.2, r: 4, p: '1 . . . | . . 3 . | . . . . | 2 . . . | ,7 . . . | . . . . | 1 . . 2 | . . . .' },
+  { i: 'bonang', oct: 1, v: 0.06, r: 2, p: '. . . . . . 5 . | . . . . . . . . | . . . . . . . . | . . 3 . . . . .' },
+] };
 // Lapisan tempur: rebana berat dan serunai, ikut tempo lagu yang sedang dimainkan.
 export const TEMPUR = { parts: [
   { i: 'rebana', v: 0.62, r: 1, p: 'D . t D . t p . D . t . D D t . | D . t D . t p . D t D t p p t t' },

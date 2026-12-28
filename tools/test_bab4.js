@@ -27,7 +27,7 @@ export function run() {
 
   // 1. struktur cerita, peta dan imbangan
   const i0 = m.mainLine.indexOf('bab3.surat');
-  ok(m.mainLine.slice(i0 + 1).join() === B4.join(), `urutan Bab 4 ${m.mainLine.slice(i0 + 1)}`);
+  ok(m.mainLine.slice(i0 + 1, m.mainLine.indexOf('pelan_cantum') + 1).join() === B4.join(), `urutan Bab 4 ${m.mainLine.slice(i0 + 1)}`);
   ok(m.quests.bab4?.perlu.join() === 'bab3' && m.quests.bab4.sub.length === 5 && m.quests.bab4.sub.every((s) => s.tajuk === m.steps[s.langkah[0]].objective), 'sub Bab 4');
   ok(m.quests.s_topeng.perluLangkah === 'acuan_lihat' && m.quests.s_saksi.perluLangkah === 'selak_buka', 'sampingan Bab 4');
   const clues = ['p.pertunjukan', 'p.palang', 'p.laluan', 'p.ketujuh', 'p.bahunya', 'p.pandangan'];
@@ -128,7 +128,7 @@ export function run() {
   ok(m.count('pelan_cantum') === 1 && !m.done('pelan_cantum') && sis.includes('pelan_180'), `putaran 1: ${sis}`);
   press('KeyE'); for (let i = 0; i < 10 && ui.dialog; i++) { if (R().insets.name) sis.push(R().insets.name); press('KeyE'); }
   ok(m.done('pelan_cantum') && sis.includes('pelan_cantum') && m.petunjuk.has('p.laluan'), `cantum: ${[...new Set(sis)]}`);
-  ok(!m.main && /^Bab 4 selesai/.test(ui.endText()) && !g.props().some((o) => o.id === 'pelan'), `hujung sementara: ${ui.endText()}`);
+  ok(m.main?.step.id === 'din_pelan' && /^Bab 4 selesai/.test(ui.endText()) && !g.props().some((o) => o.id === 'pelan'), `hujung sementara: ${ui.endText()}`);
   Object.assign(g.player, { x: W.spawn.x, y: W.spawn.y }); upd(30, { y: 1 }); ok(!g.blocked(g.player.x, g.player.y, 5), 'bebas meneroka selepas tamat');
   stand(npc('inah')); press('KeyE'); ok(ui.line?.text === S.reaksi.inah.at(-1)[1], `reaksi Inah ${ui.line?.text}`); through();
 

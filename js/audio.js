@@ -42,7 +42,8 @@ const SFX = {
 // bunyi baharu yang tiada versi prosedur sendiri: pinjam yang paling hampir (langkah kaki: senyap)
 const GANTI = { hitkuat: 'hit', syiling: 'pickup', bahan: 'pickup', teratai: 'pickup', peti: 'quest', kunci: 'no', pagar: 'talk', klik: 'talk',
   petunjuk: 'quest', ilmu: 'quest', beli: 'quest', makan: 'heal', pengsan: 'hurt', raung: 'geram', buaya: 'geram', tangkis: 'slam', hentak: 'slam', pening: 'slam',
-  rebah: 'kill', jerami: 'kill', tikus: 'cicit', sekam: 'geram', denyut: 'slam', selak: 'pintu', padam: 'desis' };
+  rebah: 'kill', jerami: 'kill', tikus: 'cicit', sekam: 'geram', denyut: 'slam', selak: 'pintu', padam: 'desis',
+  putus: 'patah', palang: 'slam', tuil: 'pintu', surut: 'riak', sambar: 'charge', debur: 'slam', selam: 'riak', sepit: 'desis', loceng: 'quest', lap: 'talk', jeriji: 'pintu', cantum: 'quest' }; // Bab 5
 
 // Main bunyi prosedur pada mana-mana konteks (game, atau halaman semakan tools/dengar.html)
 export function prosedur(c, out, name, t = c.currentTime) {
@@ -177,7 +178,7 @@ export function play(name) {
   prosedur(ctx, sfxBus, name, t); catat(name, 'prosedur');
 }
 // langkah kaki ikut jubin tanah di bawah hero
-const TANAH = { '.': 'rumput', g: 'rumput', x: 'rumput', ',': 'tanah', s: 'tanah', b: 'tanah', '#': 'batu', '=': 'kayu', j: 'kayu', X: 'kayu', d: 'lumpur', p: 'lumpur', h: 'lumpur', u: 'kayu', l: 'kayu', c: 'kayu', t: 'kayu', k: 'batu' }; // u/l papan serambi, c pentas, t tangga, k lantai bata (Bab 4) // h sawah, b batas, j/X lantai jelapang
+const TANAH = { '.': 'rumput', g: 'rumput', x: 'rumput', ',': 'tanah', s: 'tanah', b: 'tanah', '#': 'batu', '=': 'kayu', j: 'kayu', X: 'kayu', d: 'lumpur', p: 'lumpur', h: 'lumpur', u: 'kayu', l: 'kayu', c: 'kayu', t: 'kayu', k: 'batu', e: 'kayu', m: 'lumpur', r: 'batu', z: 'batu', o: 'batu', a: 'air' }; // u/l papan serambi, c pentas, t tangga, k lantai bata (Bab 4) // h sawah, b batas, j/X lantai jelapang
 export const langkah = (jubin) => play(`langkah_${TANAH[jubin] || 'tanah'}`);
 
 // ---- suasana berulang setiap kawasan (pudar silang 2.5 s). Fail gagal: paya/sarang guna suasana prosedur lama ----

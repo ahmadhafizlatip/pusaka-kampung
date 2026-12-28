@@ -35,6 +35,11 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Langkah `padan` berurutan (`urut`: rak topeng) dan berputar (`kiraanLines`: cantuman pelan); sisipan `rak:n`, `pelan_*`, `cincin` | `js/game.js` (`susun`), `js/misi.js` (`hit`, `load`), `js/sisipan.js` |
 | Seni Bab 4 (Inah, pekerja, Si Bertopeng, bara_ukir, rak, pam, acuan, api, palang, pintu air, dinding) | `tools/make_bab4.py` (menulis `assets/sprites/bab4.json`) |
 | Ujian penerimaan Bab 4 dan kit tanpa latihan selak hingga pelan | `tools/test_bab4.js` (`run`, `kait`) |
+| Bab 5 Tambang Terakhir: peta Jeti Lama (titian, pondok, gua pasang surut, kolam belut), jalan utara Kampung, objek `muncul`, NPC `muncul`/`hilang` (Pendayung tutup kedai, peti Bekal Din di paya) | `tools/make_map_jeti.py` (menulis `data/map_jeti.json`), `js/game.js` (`syncNpc`, `active`) |
+| Palang gua: langkah `aktifkan` dengan `aras` (E naik satu takuk 0-3, kunci bila sama dengan tanda, bebas urutan, takuk disimpan `misi.aras`) | `data/story.json` (`aras_palang`), `js/game.js` (`tuil`, `aras`), `js/misi.js` (`aras` dalam `save`/`load`) |
+| Belut Gergasi: selam, riak (kunci 0.7 s), sambar dalam air sahaja, terdampar di tepi pelantar (x1.5), timbul (x1), keluar kolam kembali ke sarang; ketam gua | `data/balance.json` (`belut_gergasi.belut`, `ketam_gua`), `js/game.js` (`updateBelut`, `tepiPelantar`), `js/render.js` (`belutMark`, `jeti`) |
+| Seni Bab 5 (Din, ketam, belut, pondok, daftar, dulang, loceng, buritan, palang, batu takuk, jeriji, peti bekal) dan sisipan `cincin_*`, `daftar`, `jejak`, `aras:nm` | `tools/make_bab5.py` (menulis `assets/sprites/bab5.json`), `js/sisipan.js` |
+| Ujian penerimaan Bab 5 dan kit tanpa latihan palang hingga cincin | `tools/test_bab5.js` (`run`, `belut`) |
 | Ujian skrin peta, jelajah dan laluan pintu | `tools/test_peta.js` |
 | Darah, serangan, harga, XP | `data/balance.json` |
 | Item dan kelengkapan (6 slot, bonus ATK/DEF/HP dan stat) | `data/items.json` |
