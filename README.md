@@ -58,7 +58,13 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Gerai, jual di kedai, makan di gerai, penduduk dan haiwan jinak (kedudukan, menu, harga jual, suara A-D) | `data/kampung.json`, logik dalam `js/kampung.js`, panel Beli/Jual dalam `js/kedai.js`, seni dalam `tools/kampung_hidup.py` |
 | Ujian Kampung hidup (jual, perlindungan, makanan, fasa, laluan) | `tools/test_kampung.js` |
 | Peta | `data/map.json`, `data/map_paya.json`, `data/map_bendang.json` (dijana oleh `tools/make_map.py`, `tools/make_map_paya.py`, `tools/make_map_bendang.py`) |
-| Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy) |
+| Rupa sprite | `tools/make_sprites.py`, kemudian jalankan semula (perlu Pillow dan NumPy), kemudian `python tools/atlas.py` |
+| Atlas sprite (semua `assets/sprites/*.png` dan `assets/rupa/*.png` dalam 2 lembaran; sprite tiada dalam atlas dimuat sebagai PNG sendiri) | `tools/atlas.py` (bina semula selepas mana-mana PNG sprite atau rupa berubah; `--semak` gagal kalau lapuk), `js/stacks.js` `pixels` |
+| Sudut sprite dibakar malas (yang kelihatan dahulu, objek diam 8 sudut rehat kamera, baki sedikit demi sedikit; sudut terdekat dipinjam bila had 6 ms sebingkai habis) | `js/stacks.js` (`frame`, `bakeNext`) |
+| Tetapan Kualiti: Auto (Tinggi, turun ke Rendah bila FPS < 40 selama 4 s), Tinggi (rupa asal), Rendah (piksel peranti dihadkan, separuh zarah dan kelip-kelip, satu lagu kurang disimpan) | `js/kualiti.js`, butang dalam `index.html` `#kualiti` |
+| Bunyi dimuat ikut kawasan: kesan pendek semasa mula, suasana bila kawasan dimasuki (2 terakhir disimpan), lagu bila diminta | `js/audio.js` (`muatSuasana`, `nyahkod`) |
+| Penanda aras prestasi (masa muat, muat turun, FPS, masa kerja sebingkai, memori, GC; desktop dan CPU 4x/6x + telefon) dan bingkai beku lama lawan baharu | `python tools/prestasi.py` (`--banding FOLDER_LAMA`), ujian `tools/test_prestasi.js` |
+| Jalankan semua ujian dan bot tanpa tetingkap (Playwright + Chrome) | `python tools/uji.py [nama ...]` |
 | Peraturan game | `js/game.js` |
 | Muzik (gamelan, rebana, gendang, gambus, seruling, serunai daripada sampel CC0; gelung berlapis) | `tools/muzik.py` (gubahan setiap lagu, menjana `assets/audio/muzik/`, `js/lagu.js`, bahagian Muzik `assets/audio/CREDITS.md`), main dalam `js/audio.js` (`song`, `combat`, `sting`) |
 | Muzik prosedur lama (sandaran bila fail muzik gagal dimuat) | `js/muzik.js` (lagu dalam `LAGU`, lapisan tempur `TEMPUR`) |

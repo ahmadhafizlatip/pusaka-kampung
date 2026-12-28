@@ -11,6 +11,7 @@ import { Intro } from './intro.js';
 import { Peta } from './peta.js';
 import { layar, skrinPenuh, getar } from './layar.js';
 import { Kredit } from './kredit.js';
+import { kualiti, pasangKualiti } from './kualiti.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'pusaka-kampung-save';
 const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw new Error(`data/${n}.json: ${r.status}`); return r.json(); };
@@ -95,7 +96,7 @@ async function boot() {
     if (ev === 'exitLocked') play('kunci');
     if (ev === 'exitLocked') ui.toast(d?.kunci || 'Jalan ini belum boleh dilalui.');
     if (ev === 'jumpa') { ui.toast(`${d.zon ? d.nama : game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name} · peta dikemas kini (M)`); persist(); }
-    if (ev === 'map') { pakaian.forget(); scene(); play('pagar'); if (game.map.name) ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(kredit.on ? 'kredit' : lagu()); persist(); }
+    if (ev === 'map') { pakaian.forget(); kualiti.tenang(); scene(); play('pagar'); if (game.map.name) ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(kredit.on ? 'kredit' : lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
     if (ev === 'locked') { play('no'); ui.toast(`${d.name}: belajar daripada ${ui.guruName(d)}`); }
     if (ev === 'guru') ui.openPanel('guru', d);
@@ -253,7 +254,8 @@ async function boot() {
     const f = 1 - Math.exp(-8 * dt), fo = view.focus || game.player; view.cam.x += (fo.x - view.cam.x) * f; view.cam.y += (fo.y - view.cam.y) * f;
     suasana(intro ? null : kawasan()); duckSuasana(adegan.on ? 0.45 : 1);
     insets.update(dt); adegan.update(dt);
-    view.update(dt); view.draw(game); insets.draw(view); bakeNext();
+    view.update(dt); view.draw(game); insets.draw(view); bakeNext(playing ? 3 : 6); // skrin tajuk: lebih masa membakar sudut
+    kualiti.pantau(playing && !setting && !peta.on); // Auto: turun ke Rendah bila FPS rendah
     if (playing) { ui.hud(); if ((hudT -= dt) <= 0) { hudT = 0.4; view.hud = [...document.querySelectorAll('.stats, .quest, #skills, #skills button, .corner, #touch button')].map((e) => layar.kotak(e)); } }
   }
 
@@ -274,11 +276,12 @@ async function boot() {
   $('getar').onclick = () => { getar.on = !getar.on; getar.pendek(20); sentuhTeks(); };
   $('penuh').onclick = async () => { await skrinPenuh(!document.fullscreenElement); sentuhTeks(); };
   $('penuh').hidden = !document.fullscreenEnabled; addEventListener('fullscreenchange', sentuhTeks); sentuhTeks();
+  pasangKualiti({ view, toast: (t) => ui.toast(t) });
   $('ttutup').onclick = closeSettings; $('opentetapan').onclick = (e) => { e.target.blur(); openSettings(); }; $('ttajuk').onclick = () => { unlock(); openSettings(); };
 
   // ---- pembukaan ----
   function drawIntro() {
-    const c = $('introcv'), W = view.low.width, H = view.low.height, k = view.scale / (window.devicePixelRatio || 1);
+    const c = $('introcv'), W = view.low.width, H = view.low.height, k = view.scale / view.dpr;
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; c.style.width = `${W * k}px`; c.style.height = `${H * k}px`; }
     intro.draw(c.getContext('2d'), W, H); c.style.opacity = intro.cover; $('intro').style.background = `rgba(13,10,18,${intro.cover})`;
     const tx = intro.text, s = $('sari');
@@ -315,6 +318,6 @@ async function boot() {
 
   let last = performance.now();
   requestAnimationFrame(function loop(now) { tick(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); });
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, peta, kredit, get intro() { return intro; }, get playing() { return playing; }, mula() { start(null); endIntro(); }, audio: state }; // untuk ujian tempatan
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, peta, kredit, get intro() { return intro; }, get playing() { return playing; }, kualiti(p) { if (p) kualiti.pilih(p); return kualiti.aktif; }, mula() { start(null); endIntro(); }, audio: state }; // untuk ujian tempatan
 }
 boot().catch((e) => { console.error(e); $('loading').textContent = `Gagal muat game: ${e.message}`; });

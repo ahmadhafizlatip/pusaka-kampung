@@ -531,7 +531,7 @@ export class Sisipan {
   draw(view) {
     document.body.classList.toggle('sisipan', !!this.name);
     if (!this.name) return;
-    const o = view.out, W = view.canvas.width, H = view.canvas.height, dpr = window.devicePixelRatio || 1;
+    const o = view.out, W = view.canvas.width, H = view.canvas.height, dpr = view.dpr || window.devicePixelRatio || 1; // view.dpr: dihadkan pada Kualiti Rendah
     const parts = SET[this.name] || [[this.name]], sizes = parts.map(([n]) => SIZE[n.split(':')[0]] || [24, 16]); // nama:arg (contoh rak:3)
     const box = document.getElementById('dialog'), skip = document.getElementById('langkauadegan');
     const dtop = (box && !box.hidden ? layar.kotak(skip && !skip.hidden ? skip : box).top * dpr : H * 0.75);

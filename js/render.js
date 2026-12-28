@@ -1,5 +1,6 @@
-import { SQUASH, lightOf } from './stacks.js';
+import { SQUASH, lightOf, kamera } from './stacks.js';
 import { layar } from './layar.js'; // saiz ruang permainan (landskap walaupun telefon dipegang tegak)
+import { kualiti } from './kualiti.js';
 
 import { ikon } from './sisipan.js'; // ikon tanda misi sampingan (Bab 1-2)
 
@@ -42,11 +43,15 @@ export class Renderer {
     this.map = map; this.parts = []; this.texts = []; this.rings = [];
     if (!this.grounds.has(map)) this.grounds.set(map, map.siang ? this.paintDay() : this.paintGround());
     this.ground = this.grounds.get(map);
+    // jubin air untuk kilauan, dikira sekali setiap peta (bukan imbas seluruh peta setiap bingkai); urutan sama seperti imbasan lama
+    const G = map.ground; this.air = [];
+    for (let y = 0; y < G.length; y++) for (let x = 0; x < G.length; x++) if (G[y][x] === '~' || G[y][x] === 'w' || G[y][x] === 'q' || G[y][x] === 'a') this.air.push(x, y, hash(x, y), hash(y, x));
   }
 
   resize() {
     // piksel peranti penuh: saiz CSS kanvas = saiz sandaran / DPR, supaya tiada lajur diregang pada DPR 1.25/1.5
-    const dpr = window.devicePixelRatio || 1, W = Math.floor(layar.lebar * dpr), H = Math.floor(layar.tinggi * dpr);
+    // Kualiti Rendah: piksel peranti dihadkan (js/kualiti.js), pelayar membesarkan kanvas dengan image-rendering: pixelated
+    const dpr = (this.dpr = kualiti.dpr()), W = Math.floor(layar.lebar * dpr), H = Math.floor(layar.tinggi * dpr);
     this.canvas.width = W; this.canvas.height = H; this.canvas.style.width = `${W / dpr}px`; this.canvas.style.height = `${H / dpr}px`;
     this.scale = Math.max(1, Math.round(Math.sqrt(W * H) / 270));
     for (const c of [this.low, this.shade]) { c.width = Math.ceil(W / this.scale) + 2; c.height = Math.ceil(H / this.scale) + 2; }
@@ -220,7 +225,7 @@ export class Renderer {
   // kursor (piksel CSS) -> titik dunia di tanah; songsang project() + anjakan lukisan terakhir. `z`: tinggi titik yang
   // diklik (badan watak kira-kira 10 piksel seni di atas tanah), supaya klik pada musuh menghala ke kakinya.
   unproject(cx, cy, z = 10) {
-    const dpr = window.devicePixelRatio || 1, k = this.scale, [dx, dy] = this.last || [0, 0], { cam } = this, c = Math.cos(cam.a), s = Math.sin(cam.a);
+    const dpr = this.dpr, k = this.scale, [dx, dy] = this.last || [0, 0], { cam } = this, c = Math.cos(cam.a), s = Math.sin(cam.a);
     const sx = Math.round(cam.x * c - cam.y * s), sy = Math.round((cam.x * s + cam.y * c) * SQUASH);
     const u = (cx * dpr - dx) / k - (this.low.width >> 1) + sx, v = ((cy * dpr - dy) / k + z - Math.round(this.low.height * 0.56) + sy) / SQUASH;
     return { x: u * c + v * s, y: -u * s + v * c };
@@ -233,6 +238,7 @@ export class Renderer {
   }
 
   burst(x, y, col, n = 10, z = 6) {
+    n = kualiti.zarah(n); // Rendah: separuh zarah
     for (let i = 0; i < n; i++) { const a = Math.random() * 7, v = 20 + Math.random() * 50; this.parts.push({ x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 30 + Math.random() * 50, t: 0.5 + Math.random() * 0.3, col, s: Math.random() < 0.4 ? 3 : 2 }); }
   }
   ring(x, y, r, col, time = 0.35) { this.rings.push({ x, y, r, col, time, t: 0 }); }
@@ -250,10 +256,11 @@ export class Renderer {
 
   sprites(game) {
     const list = [], a = this.cam.a, light = lightOf(a), p = game.player, step = Math.floor(p.walk) % 4;
+    kamera(a);
     const push = (name, o, turn, z = 0, extra) => {
       const [x, y] = this.project(o.x, o.y), st = this.stacks[name], m = st.R + st.h;
       if (x < -m || y < -m || x > this.low.width + m || y > this.low.height + m + st.h) return;
-      list.push({ st, x, y, z, f: st.frame(turn + a, light), o, ...extra });
+      list.push({ st, x, y, z, f: st.frame(turn + a, light, extra?.still), o, ...extra });
     };
     const K = game.kampung;
     for (const o of game.objects) {
@@ -319,12 +326,13 @@ export class Renderer {
     g.setTransform(c, s * SQUASH, -s, c * SQUASH, ox, oy); g.drawImage(this.ground, 0, 0);
     g.setTransform(1, 0, 0, 1, 0, 0);
     // kilauan air
-    const T = this.map.tile, G = this.map.ground;
+    // project() dibuka (ungkapan sama, jadi piksel sama): tiada tatasusunan baharu setiap jubin air
+    const T = this.map.tile, A = this.air, hw = W >> 1, hh = Math.round(H * 0.56), sx = Math.round(cam.x * c - cam.y * s), sy = Math.round((cam.x * s + cam.y * c) * SQUASH);
     g.fillStyle = this.map.siang ? '#7bd9cb' : '#5f9aa6'; // senja: kilauan malap supaya tak disangka barang
-    for (let y = 0; y < G.length; y++) for (let x = 0; x < G.length; x++) if (G[y][x] === '~' || G[y][x] === 'w' || G[y][x] === 'q' || G[y][x] === 'a') {
-      const h = hash(x, y), ph = (game.time * 0.35 + h) % 1;
+    for (let k = 0; k < A.length; k += 4) {
+      const x = A[k], y = A[k + 1], ph = (game.time * 0.35 + A[k + 2]) % 1;
       if (ph > 0.55) continue;
-      const [X, Y] = this.project((x + 0.3 + hash(y, x) * 0.4) * T, (y + ph) * T);
+      const u = (x + 0.3 + A[k + 3] * 0.4) * T, v = (y + ph) * T, X = hw + u * c - v * s - sx, Y = hh + (u * s + v * c) * SQUASH - sy;
       if (X > 0 && Y > 0 && X < W && Y < H) g.fillRect(Math.round(X), Math.round(Y), 2 + Math.round(Math.sin(ph * 5.7) * 4), 1);
     }
     if (game.mapId === 'bendang') this.bendang(game);
@@ -372,13 +380,16 @@ export class Renderer {
   blit(o, game) {
     if (o.hide) return;
     const { g } = this, x = Math.round(o.x) + o.f.x, y = Math.round(o.y - o.z) + o.f.y;
-    if (o.white) g.filter = 'brightness(2.4)';
     if (o.alpha) g.globalAlpha = o.alpha;
-    g.drawImage(o.f.img, x, y);
+    g.drawImage(o.white ? this.putih(o.f) : o.f.img, x, y); // kilat kena pukul: salinan cerah disimpan pada bingkai (penapis kanvas setiap bingkai mahal)
     if (o.alpha) g.globalAlpha = 1;
-    if (o.white) g.filter = 'none';
     const X = Math.round(o.x);
     if (o.bar) { const Y = Math.round(o.y) - o.st.h - 9; g.fillStyle = '#1e1828'; g.fillRect(X - 9, Y, 18, 4); g.fillStyle = '#e8505b'; g.fillRect(X - 8, Y + 1, Math.ceil(16 * o.bar), 2); }
+  }
+
+  putih(f) {
+    if (!f.putih) { const c = (f.putih = document.createElement('canvas')), x = c.getContext('2d'); c.width = f.img.width; c.height = f.img.height; x.filter = 'brightness(2.4)'; x.drawImage(f.img, 0, 0); }
+    return f.putih;
   }
 
   // 'tawaran' simpul gading, 'semat' penunjuk misi sampingan, selain itu tanda seru emas misi utama
@@ -397,7 +408,7 @@ export class Renderer {
   // kalau bertembung dengan pelita, ia beranjak sedikit dengan penunjuk kecil ke arah kepala.
   quest(o, game) {
     const { g, low } = this, W = low.width, H = low.height, hx = Math.round(o.x), head = Math.round(o.y) - o.f.top, k = this.scale;
-    const ox = Math.round((this.canvas.width - W * k) / 2), oy = Math.round((this.canvas.height - H * k) / 2), dpr = window.devicePixelRatio || 1;
+    const ox = Math.round((this.canvas.width - W * k) / 2), oy = Math.round((this.canvas.height - H * k) / 2), dpr = this.dpr;
     const hud = (this.hud || []).filter((r) => r.width).map((r) => [(r.left * dpr - ox) / k - 2, (r.top * dpr - oy) / k - 2, (r.right * dpr - ox) / k + 2, (r.bottom * dpr - oy) / k + 2]);
     const lamps = this.lamps.map((l) => [l.x - 4, l.y - 6, l.x + 4, l.y + 6]), hit = (x, y, b) => x + 5 > b[0] && x - 5 < b[2] && y + 15 > b[1] && y - 1 < b[3];
     const edge = 4 + Math.max(0, -Math.floor(ox / k)), low0 = 4 + Math.max(0, Math.ceil(-oy / k)), top = Math.max(low0, head - 17), shown = hx > 0 && hx < W && Math.round(o.y) > 0 && head < H;
@@ -432,7 +443,10 @@ export class Renderer {
 
   // senja: gelapkan skrin, tinggalkan kolam cahaya di lampu dan hero, kemudian kelip-kelip
   mood(game) {
-    const { sg, shade, g } = this, m = this.map.mood, W = shade.width, H = shade.height, glow = (x, y, r, a) => {
+    // kanvas sendiri (bukan kanvas bayang yang baru dilukis bingkai ini): elak salinan tekstur sebelum ditulis semula
+    if (!this.senja) { this.senja = document.createElement('canvas'); this.senjaG = this.senja.getContext('2d'); }
+    if (this.senja.width !== this.shade.width || this.senja.height !== this.shade.height) { this.senja.width = this.shade.width; this.senja.height = this.shade.height; }
+    const { g } = this, sg = this.senjaG, shade = this.senja, m = this.map.mood, W = shade.width, H = shade.height, glow = (x, y, r, a) => {
       if (x < -r || y < -r || x > W + r || y > H + r) return;
       const q = sg.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, m.light); q.addColorStop(1, m.light + '00');
       sg.globalAlpha = a; sg.fillStyle = q; sg.fillRect(x - r, y - r, r * 2, r * 2);
@@ -444,7 +458,7 @@ export class Renderer {
     sg.globalAlpha = 1; sg.globalCompositeOperation = 'source-over';
     g.globalCompositeOperation = 'multiply'; g.drawImage(shade, 0, 0); g.globalCompositeOperation = 'source-over';
     const size = this.map.ground.length * this.map.tile;
-    for (let i = 0; i < m.fireflies; i++) {
+    for (let i = 0, n = kualiti.zarah(m.fireflies); i < n; i++) {
       const t = game.time * 0.25 + i * 7.3, on = Math.sin(game.time * 1.6 + i * 2.4);
       if (on < -0.2) continue;
       const [x, y] = this.project(hash(i, 3) * size + Math.sin(t) * 26, hash(i, 4) * size + Math.cos(t * 1.3) * 22), X = Math.round(x), Y = Math.round(y) - 14 - Math.round(Math.sin(t * 2) * 6);
