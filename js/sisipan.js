@@ -1,5 +1,6 @@
 // Sisipan piksel misi Bab 1-2 (gaya AD01: tiga tona setiap bahan, garis luar #302023, cahaya tetap dari kiri atas).
 // Dilukis dalam ruang skrin, jadi orientasinya kekal walau kamera berpusing. Tiada DOM selain kanvas yang diberi.
+import { layar } from './layar.js'; // kotak HUD/dialog dalam ruang permainan (juga bila #layar dipusing)
 const OUT = '#302023';
 const C = {
   kayu: ['#512d25', '#91512d', '#cb8450'], getah: ['#241d24', '#2e282e', '#4c444c'], tanah: ['#873b32', '#c75c41', '#f68c61'],
@@ -350,8 +351,8 @@ export class Sisipan {
     const o = view.out, W = view.canvas.width, H = view.canvas.height, dpr = window.devicePixelRatio || 1;
     const parts = SET[this.name] || [[this.name]], sizes = parts.map(([n]) => SIZE[n.split(':')[0]] || [24, 16]); // nama:arg (contoh rak:3)
     const box = document.getElementById('dialog'), skip = document.getElementById('langkauadegan');
-    const dtop = (box && !box.hidden ? (skip && !skip.hidden ? skip : box).getBoundingClientRect().top * dpr : H * 0.75);
-    const blocks = [...document.querySelectorAll('.stats, .quest, .corner, #boss:not([hidden])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left * dpr, r.right * dpr, r.bottom * dpr]);
+    const dtop = (box && !box.hidden ? layar.kotak(skip && !skip.hidden ? skip : box).top * dpr : H * 0.75);
+    const blocks = [...document.querySelectorAll('.stats, .quest, .corner, #boss:not([hidden])')].map((e) => layar.kotak(e)).filter((r) => r.width).map((r) => [r.left * dpr, r.right * dpr, r.bottom * dpr]);
     const pad = Math.round(12 * dpr), label = parts.some(([, c, sd]) => c || sd) ? Math.round(20 * dpr) : 0, gap = Math.round(18 * dpr), b = Math.round(3 * dpr);
     const wide = sizes.reduce((n, [w]) => n + w, 0), tall = Math.max(...sizes.map(([, h]) => h)), most = Math.round(Math.min(24, (14 * 24) / Math.max(...sizes.map(([w]) => w))) * dpr);
     const subject = (view.last?.[1] ?? 0) + Math.round(view.low.height * 0.56) * view.scale - 36 * view.scale; // atas kepala hero

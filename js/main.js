@@ -9,6 +9,7 @@ import { Adegan } from './adegan.js';
 import { play, unlock, toggleMute, isMuted, song, combat, sting, duck, volume, setVolume, state, langkah, suasana, duckSuasana } from './audio.js';
 import { Intro } from './intro.js';
 import { Peta } from './peta.js';
+import { layar, skrinPenuh, getar } from './layar.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'pusaka-kampung-save';
 const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw new Error(`data/${n}.json: ${r.status}`); return r.json(); };
@@ -209,7 +210,7 @@ async function boot() {
     suasana(intro ? null : kawasan()); duckSuasana(adegan.on ? 0.45 : 1);
     insets.update(dt); adegan.update(dt);
     view.update(dt); view.draw(game); insets.draw(view); bakeNext();
-    if (playing) { ui.hud(); if ((hudT -= dt) <= 0) { hudT = 0.4; view.hud = [...document.querySelectorAll('.stats, .quest, #skills, .corner')].map((e) => e.getBoundingClientRect()); } }
+    if (playing) { ui.hud(); if ((hudT -= dt) <= 0) { hudT = 0.4; view.hud = [...document.querySelectorAll('.stats, .quest, #skills, #skills button, .corner, #touch button')].map((e) => layar.kotak(e)); } }
   }
 
   function mute() { const m = toggleMute(); $('mute').textContent = m ? 'Bunyi: tutup' : 'Bunyi: buka'; }
@@ -224,6 +225,11 @@ async function boot() {
   }
   function openSettings() { setting = true; game.player.moving = false; $('tetapan').hidden = false; $('vmuzik').focus(); }
   function closeSettings() { setting = false; $('tetapan').hidden = true; document.activeElement?.blur(); }
+  // skrin sentuh: getar butang dan skrin penuh (kunci landskap bila disokong)
+  const sentuhTeks = () => { $('getar').textContent = `Getar: ${getar.on ? 'buka' : 'tutup'}`; $('penuh').textContent = document.fullscreenElement ? 'Keluar skrin penuh' : 'Skrin penuh'; };
+  $('getar').onclick = () => { getar.on = !getar.on; getar.pendek(20); sentuhTeks(); };
+  $('penuh').onclick = async () => { await skrinPenuh(!document.fullscreenElement); sentuhTeks(); };
+  $('penuh').hidden = !document.fullscreenEnabled; addEventListener('fullscreenchange', sentuhTeks); sentuhTeks();
   $('ttutup').onclick = closeSettings; $('opentetapan').onclick = (e) => { e.target.blur(); openSettings(); }; $('ttajuk').onclick = () => { unlock(); openSettings(); };
 
   // ---- pembukaan ----
@@ -241,7 +247,8 @@ async function boot() {
   $('langkau').onpointerdown = (e) => { e.preventDefault(); intro?.skip(); };
 
   function start(saved) {
-    unlock(); if (!saved || !game.load(saved)) game.reset(); dress(); persist(); // simpanan lama terus ditulis semula dalam versi baharu
+    unlock(); if (layar.sentuh) skrinPenuh(); // telefon: skrin penuh + kunci landskap (dipanggil dalam klik Sambung/Main baru)
+    if (!saved || !game.load(saved)) game.reset(); dress(); persist(); // simpanan lama terus ditulis semula dalam versi baharu
     target = Math.round(view.cam.a / (Math.PI / 4)) * (Math.PI / 4); if (!saved) target = Math.round(target / (Math.PI * 2)) * Math.PI * 2 + Math.PI / 4; // permainan baharu bermula serong
     view.talk = null; scene(); $('title').hidden = true; document.activeElement?.blur();
     if (!saved) { // main baharu: pembukaan dahulu, kamera sudah pada sudut serong Simpang Perigi

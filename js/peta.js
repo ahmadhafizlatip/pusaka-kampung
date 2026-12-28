@@ -2,6 +2,7 @@
 // diletak ikut susun atur dunia, disambung garis jalan putus-putus antara pintu keluar. Kawasan belum ditemui
 // berkabus dengan "?". Tanda: kedudukan pemain (berkelip) dan sasaran misi yang diikut. Tiada nama watak.
 import { KAWASAN } from './game.js';
+import { layar } from './layar.js';
 
 const KERTAS = '#fae4b9', KERTAS2 = '#ead0a0', LIPAT = '#cbb28c', DAKWAT = '#512d25', HITAM = '#302023';
 // warna jubin atas kertas: pudar, dakwat lembut (palet AD01)
@@ -127,7 +128,9 @@ export class Peta {
       g.fillStyle = '#d64550'; g.fillRect(X - 1, Y - 1, 3, 3); g.fillStyle = '#ffe0d0'; g.fillRect(X - 1, Y - 1, 1, 1);
     }
     // besarkan ikut gandaan bulat (piksel tajam), kemudian tulis nama kawasan pada resolusi penuh
-    const cv = this.canvas, k = Math.max(1, Math.floor(Math.min((innerWidth - 36) / LEBAR, (innerHeight - 150) / TINGGI)));
+    // skrin sentuh (landskap rendah): keterangan di sisi, kanvas dibundarkan ke gandaan terdekat dan dimuatkan oleh CSS
+    const cv = this.canvas, k = layar.sentuh ? Math.max(1, Math.round(Math.min((layar.lebar - 260) / LEBAR, (layar.tinggi - 24) / TINGGI)))
+      : Math.max(1, Math.floor(Math.min((layar.lebar - 36) / LEBAR, (layar.tinggi - 150) / TINGGI)));
     if (cv.width !== LEBAR * k) { cv.width = LEBAR * k; cv.height = TINGGI * k; }
     const o = cv.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(this.low, 0, 0, cv.width, cv.height);
     const tulis = (s2, x, y, px) => { o.font = `700 ${px}px ui-monospace, Consolas, Menlo, monospace`; o.textAlign = 'center'; o.lineJoin = 'round'; const w = o.measureText(s2).width / 2 + 3; x = Math.min(Math.max(x, w), cv.width - w); o.lineWidth = 4; o.strokeStyle = KERTAS; o.strokeText(s2, x, y); o.fillStyle = HITAM; o.fillText(s2, x, y); };

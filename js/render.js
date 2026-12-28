@@ -1,4 +1,5 @@
 import { SQUASH, lightOf } from './stacks.js';
+import { layar } from './layar.js'; // saiz ruang permainan (landskap walaupun telefon dipegang tegak)
 
 import { ikon } from './sisipan.js'; // ikon tanda misi sampingan (Bab 1-2)
 
@@ -43,7 +44,7 @@ export class Renderer {
 
   resize() {
     // piksel peranti penuh: saiz CSS kanvas = saiz sandaran / DPR, supaya tiada lajur diregang pada DPR 1.25/1.5
-    const dpr = window.devicePixelRatio || 1, W = Math.floor(innerWidth * dpr), H = Math.floor(innerHeight * dpr);
+    const dpr = window.devicePixelRatio || 1, W = Math.floor(layar.lebar * dpr), H = Math.floor(layar.tinggi * dpr);
     this.canvas.width = W; this.canvas.height = H; this.canvas.style.width = `${W / dpr}px`; this.canvas.style.height = `${H / dpr}px`;
     this.scale = Math.max(1, Math.round(Math.sqrt(W * H) / 270));
     for (const c of [this.low, this.shade]) { c.width = Math.ceil(W / this.scale) + 2; c.height = Math.ceil(H / this.scale) + 2; }
