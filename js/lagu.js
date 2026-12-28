@@ -10,13 +10,15 @@ export const LAGU_FAIL = {
   bendang: {"lapis": ["a", "b"], "saat": 41.7391, "bpm": 92, "gelung": true, "sandaran": "bendang", "apa": "Bendang siang: seruling dan gambus di sawah lapang; lapis tempur gendang dan serunai"},
   jelapang: {"lapis": ["a", "b"], "saat": 37.8947, "bpm": 76, "gelung": true, "sandaran": "jelapang", "apa": "Jelapang: rebana pincang, dengung, kentung kayu; lapis bos Penjaga Sekam"},
   kampung_malam: {"kelak": true, "ganti": "kampung", "apa": "Kampung malam (belum ada malam dalam game)"},
-  balai: {"kelak": true, "ganti": "tema", "apa": "Bab 4: Balai Lama"},
+  balai: {"lapis": ["a", "b"], "saat": 50.5263, "bpm": 76, "gelung": true, "sandaran": "balai", "apa": "Balai Lama: serunai persembahan, gambus rendah, rebana rentak titi; lapis tempur gendang dan saron"},
   jeti: {"kelak": true, "ganti": "paya", "apa": "Bab 5: Jeti"},
   gua: {"kelak": true, "ganti": "sarang", "apa": "Bab 5: Gua"},
   perigi: {"kelak": true, "ganti": "tema", "apa": "Bab 6: Perigi"},
   akhir: {"kelak": true, "ganti": "sarang", "apa": "Bab 6: pertarungan akhir"},
   dedah: {"kelak": true, "ganti": "tema", "apa": "Bab 6: pendedahan dalang"},
   kredit: {"kelak": true, "ganti": "tema", "apa": "Kredit penutup"},
+  pentas: {"lapis": ["a"], "saat": 48.0, "bpm": 60, "gelung": true, "sandaran": "pentas", "apa": "Pentas kosong selepas palang jatuh: dengung, demung jarang, rentak titi samar pada kentung"},
+  kait: {"lapis": ["a"], "saat": 26.6667, "bpm": 72, "gelung": true, "sandaran": "kait", "apa": "Si Bertopeng (kait): rentak titi berat, dengung bersilang, saron mendesak"},
 };
 // detik pendek: assets/audio/muzik/sting_<nama>.ogg|mp3
 export const STING = {

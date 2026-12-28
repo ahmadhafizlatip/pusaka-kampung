@@ -129,7 +129,8 @@ untuk serunai, petikan oud untuk gambus; bonang disintesis). Sumber ada dalam fo
 jahitan dengan dua lapis yang sama panjang dan dimainkan serentak: `a` jelajah dan `b` tempur. Lapis tempur naik bila musuh
 memburu (`game.fighting`) dan penuh bila bos (`game.bossNear`), turun selepas 3.5 s tenang. Lagu: `tema` (tajuk),
 `pembukaan` (20 s ikut babak `js/intro.js`), `kampung`, `paya`, `sarang` (lapis bos Buaya Putih), `bendang`, `jelapang`
-(lapis bos Penjaga Sekam); detik `menang`, `misi` (misi selesai), `petunjuk`, `pengsan`. Slot Bab 4-6 (`balai`, `jeti`,
+(lapis bos Penjaga Sekam), `balai` (Balai Lama sebelum acuan dilihat), `pentas` (selepas acuan, satu lapis), `kait`
+(Si Bertopeng menyerang, satu lapis); detik `menang`, `misi` (misi selesai), `petunjuk`, `pengsan`. Slot Bab 5-6 (`jeti`,
 `gua`, `perigi`, `akhir`, `dedah`, `kredit`, `kampung_malam`) sudah ada dalam `js/lagu.js` dengan `ganti` (lagu yang
 dimainkan sehingga digubah). Fail gagal dimuat: lagu prosedur `js/muzik.js` dimainkan (`sandaran`).
 

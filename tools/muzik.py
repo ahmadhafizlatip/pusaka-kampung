@@ -470,6 +470,56 @@ def jelapang(A):
     return L
 
 
+def balai(A):
+    """Balai Lama (Bab 4): 76 bpm, 16 bar. Panggung persembahan lama: serunai di atas gambus rendah, rebana rentak titi
+    (dua pendek satu panjang, sama dengan ketuk cincin di titi), kenong dan gong. Lapis b: tempur bara ukir."""
+    L = Lagu('balai', 76, 16, gema=2.6, apa='Balai Lama: serunai persembahan, gambus rendah, rebana rentak titi; lapis tempur gendang dan saron')
+    titi = 't . t . D - - - . . . . . . . .'; titi2 = 't . t . D - - - . . . . . . p .'
+    L.corak('a', A['rebana'], B(titi, titi2), r=1, v=0.7, ulang=8)
+    L.corak('a', A['serunai'], B('1 - 2 3 4 - 3 2', '3 - - - . . . .', '4 - 5 6 5 - 4 3', '2 - 1 - - - . .',
+                                 '5 - 4 3 4 - 5 6', '5 - - - . . . .', '4 3 2 - 3 2 1 -', ',7 - 1 - - - . .'), bar=4, r=2, v=0.7, o=1)
+    L.corak('a', A['seruling'], B('5 - - - 4 - - -', '3 - - - - - . .'), bar=12, r=2, v=0.5, o=1)
+    L.corak('a', A['gambus'], B('1 . ,5 . 1 . ,5 .', '1 . ,5 . 1 . ,5 .', ',6 . ,5 . ,6 . ,5 .', '1 . ,5 . 1 . . .'), r=2, v=0.6, ulang=4)
+    L.corak('a', A['kenong'], ". . . . . . . . '1 . . . . . . . " * 4, r=4, v=0.4)
+    L.corak('a', A['kempul'], '. . . . 5 . . . . . . . 6 . . .', r=16, v=0.55)
+    L.corak('a', A['gong'], '1 . . . . . . . 1 . . . . . . .', r=16, v=0.75, o=-1)
+    L.corak('a', A['dengung'], '1 - - - 1 - - - 6 - - - 1 - - -', r=16, v=0.4, o=-1)
+    # --- lapis tempur (bara ukir) ---
+    L.corak('b', A['gendang'], B('B . t k D . t k B . D . t k t k', 'B . t k D k t k B . D k p p p p'), r=1, v=0.8, ulang=8)
+    L.corak('b', A['saron'], B("1 2 1 ,7 1 2 4 2 1 2 1 ,7 1 . ,7 .", "4 5 4 2 4 5 6 5 4 2 1 2 4 . 2 ."), r=1, v=0.42, o=1, ulang=8)
+    L.corak('b', A['demung'], B("'1 . . . 7 . . . 6 . . . 5 . . .", "6 . . . 7 . . . '1 . . . '2 . . ."), r=1, v=0.65, ulang=8)
+    L.corak('b', A['gong'], '1 . . . . . . . ' * 4, r=4, v=0.65, o=-1)
+    return L
+
+
+def pentas(A):
+    """Pentas (Bab 4, selepas palang jatuh): 60 bpm, 12 bar. Panggung kosong: dengung, demung jarang, bonang bercanggah,
+    rentak titi samar pada kentung. Tiada serunai lagi."""
+    L = Lagu('pentas', 60, 12, gema=3.2, apa='Pentas kosong selepas palang jatuh: dengung, demung jarang, rentak titi samar pada kentung')
+    L.corak('a', A['dengung'], '1 - - 2 - - 1 - - ,7 - -', r=16, v=0.7, o=0)
+    L.corak('a', A['demung'], B('1 . . .', '. . . .', '2 . . .', '. . . .', ',7 . . .', '. . . .', '1 . . .', '. . 2 .',
+                                '. . . .', '4 . . 2', '1 . . .', '. . . .'), r=4, v=0.6, o=1)
+    L.corak('a', A['kentung'], B('h_ . h_ . l_ . . . . . . . . . . .', senyap(3, 1)), r=1, v=0.5, ulang=3)
+    L.corak('a', A['bonang'], B(". . . . . . '2 .", ". . . . . . . .", ". . . . . '1 . '2", ". . . . . . . ."), r=2, v=0.3, o=1, ulang=3)
+    L.corak('a', A['gonglembut'], '1 . . . . . 1 . . . . .', r=16, v=0.4, o=-1)
+    L.corak('a', A['seruling'], B('3 - - - - - 2 -', '1 - - - - - . .'), bar=8, r=2, v=0.4, o=1)
+    return L
+
+
+def kait(A):
+    """Si Bertopeng menyerang dengan kait (Bab 4): 72 bpm, 8 bar, satu lapis (tiada bar HP atau lapis tempur).
+    Rentak titi dipukul berat pada rebana dan gendang, dengung bersilang, saron mendesak, tamtam bergulung."""
+    L = Lagu('kait', 72, 8, gema=2.4, apa='Si Bertopeng (kait): rentak titi berat, dengung bersilang, saron mendesak')
+    L.corak('a', A['rebana'], B('t> . t> . D> - - - . . . . . . . .', 't> . t> . D> - - - . . . . D . . .'), r=1, v=0.85, ulang=4)
+    L.corak('a', A['gendang'], B('B . . k . . . . B . k . . k t k', 'B . . k . . . . B . k . p p p p'), r=1, v=0.65, ulang=4)
+    L.corak('a', A['dengung'], '1 - 2 - 1 - 2 -', r=16, v=0.75, o=-1)
+    L.corak('a', A['saron'], "1 . 2 . 1 . ,7 . 1 . 2 . 3 . 2 . " * 8, r=1, v=0.4, o=1)
+    L.corak('a', A['demung'], B('1 . . .', '. . 2 .', '1 . . .', ',7 . . .', '1 . . .', '. . 2 .', '3 . 2 .', '1 . . .'), r=4, v=0.7, o=1)
+    L.corak('a', A['tamtam'], '1 . . . 1 . . .', r=16, v=0.3, o=-1)
+    L.corak('a', A['gong'], '1 . 1 . 1 . 1 .', r=16, v=0.7, o=-1)
+    return L
+
+
 # ---------- detik (sting) ----------
 def sting_menang(A):
     L = Lagu('sting_menang', 100, 3, gelung=False, ekor=7, gema=2.6, apa='Bos tumpas: gendang bergulung, bonang naik, gong')
@@ -508,14 +558,16 @@ def sting_pengsan(A):
     return L
 
 
-LAGU = {'tema': tema, 'pembukaan': pembukaan, 'kampung': kampung, 'paya': paya, 'sarang': sarang, 'bendang': bendang, 'jelapang': jelapang}
+LAGU = {'tema': tema, 'pembukaan': pembukaan, 'kampung': kampung, 'paya': paya, 'sarang': sarang, 'bendang': bendang, 'jelapang': jelapang,
+        'balai': balai, 'pentas': pentas, 'kait': kait}
 STING = {'menang': sting_menang, 'misi': sting_misi, 'petunjuk': sting_petunjuk, 'pengsan': sting_pengsan}
 # sandaran prosedur (js/muzik.js) bila fail gagal dimuat
-SANDARAN = {'tema': 'tema', 'pembukaan': 'tema', 'kampung': 'kampung', 'paya': 'paya', 'sarang': 'paya', 'bendang': 'bendang', 'jelapang': 'jelapang'}
+SANDARAN = {'tema': 'tema', 'pembukaan': 'tema', 'kampung': 'kampung', 'paya': 'paya', 'sarang': 'paya', 'bendang': 'bendang', 'jelapang': 'jelapang',
+            'balai': 'balai', 'pentas': 'pentas', 'kait': 'kait'}
 # Bab 4-6: slot sudah ada, main lagu terdekat sehingga digubah (js/audio.js ikut `ganti`)
 KELAK = {
     'kampung_malam': ('kampung', 'Kampung malam (belum ada malam dalam game)'),
-    'balai': ('tema', 'Bab 4: Balai Lama'), 'jeti': ('paya', 'Bab 5: Jeti'), 'gua': ('sarang', 'Bab 5: Gua'),
+    'jeti': ('paya', 'Bab 5: Jeti'), 'gua': ('sarang', 'Bab 5: Gua'),
     'perigi': ('tema', 'Bab 6: Perigi'), 'akhir': ('sarang', 'Bab 6: pertarungan akhir'),
     'dedah': ('tema', 'Bab 6: pendedahan dalang'), 'kredit': ('tema', 'Kredit penutup'),
 }
