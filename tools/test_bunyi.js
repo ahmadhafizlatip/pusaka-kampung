@@ -93,6 +93,9 @@ export async function run() {
   ok(await dengar('bendang', 392, 680, 'bendang'), `lagu bendang: ${R.audio().song}`);
   ok(await dengar('bendang', 384, 200, 'jelapang'), `lagu jelapang: ${R.audio().song}`);
   ok(await dengar('balai', 392, 680, 'balai'), `lagu balai: ${R.audio().song}`);
+  ok(await dengar('jeti', 392, 680, 'jeti'), `lagu jeti: ${R.audio().song}`);
+  ok(await dengar('jeti', 384, 340, 'gua'), `lagu gua: ${R.audio().song}`);
+  ok(await dengar('jeti', 384, 160, 'kolam'), `lagu kolam (Belut Gergasi): ${R.audio().song}`);
   ok(await dengar('kampung', 240, 696, 'kampung'), `lagu pulang: ${R.audio().song}`);
   A.combat(1); ok(R.audio().tempur === 1, 'lapis tempur tidak naik');
   A.combat(0); ok(R.audio().tempur === 1, 'lapis tempur turun serta-merta (patut tunggu tenang)');
@@ -107,5 +110,5 @@ export async function run() {
   ok(document.getElementById('vmuzik'), 'tiada slider Muzik dalam Tetapan');
 
   st = R.audio();
-  return out.length ? out.join('\n') : `ok: ${Object.keys(BANK).length} bunyi dimuat, ${names.size} nama dipanggil game semua ada fail, varian/nada, ${Object.keys(T).length} jubin + ${n0} langkah berjalan, suasana kampung/paya/sarang/bendang/jelapang/jeti/balai, sandaran prosedur, 3 tetapan disimpan, ${lagu.length} lagu fail + lapis tempur + sting + sandaran muzik`;
+  return out.length ? out.join('\n') : `ok: ${Object.keys(BANK).length} bunyi dimuat, ${names.size} nama dipanggil game semua ada fail, varian/nada, ${Object.keys(T).length} jubin + ${n0} langkah berjalan, suasana kampung/paya/sarang/bendang/jelapang/jeti, lagu balai/jeti/gua/kolam, sandaran prosedur, 3 tetapan disimpan, ${lagu.length} lagu fail + lapis tempur + sting + sandaran muzik`;
 }
