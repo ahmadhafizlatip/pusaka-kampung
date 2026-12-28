@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="layar">
 <canvas id="game"></canvas>
 <div id="fade"></div>
 <div id="hud" hidden>
@@ -32,8 +33,9 @@
   <div id="boss" hidden><b id="bossname"></b><div class="bar boss"><i id="bossfill"></i></div></div>
   <div id="prompt" hidden><kbd>E</kbd> <span id="prompttext"></span></div>
   <div id="touch">
-    <div id="pad"><i></i></div>
-    <div class="btns"><button data-key="KeyQ" aria-label="Pusing kiri">↺</button><button data-key="KeyR" aria-label="Pusing kanan">↻</button><button data-key="KeyE" id="ebtn">Cakap</button><button data-key="KeyK" class="dodge">Elak</button><button data-key="Space" class="big">Serang</button></div>
+    <div id="pad" aria-label="Kayu bedik"><b><i></i></b></div>
+    <div class="pusing"><button data-key="KeyQ" aria-label="Pusing kiri">↺</button><button data-key="KeyR" aria-label="Pusing kanan">↻</button></div>
+    <div class="btns"><button data-key="KeyE" id="ebtn">Cakap</button><button data-key="KeyK" class="dodge">Elak</button><button data-key="Space" class="big">Serang</button></div>
   </div>
 </div>
 <div id="toast" role="status"></div>
@@ -60,6 +62,7 @@
   <label>Kesan bunyi <input id="vsfx" type="range" min="0" max="100" step="5"><output id="osfx"></output></label>
   <label>Suasana <input id="vsuasana" type="range" min="0" max="100" step="5"><output id="osuasana"></output></label>
   <button id="mute" class="small"></button>
+  <div class="sentuh"><button id="getar" class="small"></button><button id="penuh" class="small"></button></div>
   <p class="note"><span class="k"><kbd>O</kbd> tetapan · <kbd>M</kbd> peta</span></p>
 </div>
 <div id="peta" class="panel" role="dialog" aria-labelledby="petatajuk" hidden>
@@ -75,6 +78,7 @@
     <p class="keys"><kbd>WASD</kbd> gerak <kbd>Space</kbd> serang <kbd>K</kbd> elak <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> skill<br><kbd>Klik kiri</kbd> serang <kbd>Klik kanan</kbd> ilmu pilihan (Beg → Ilmu)<br><kbd>E</kbd> cakap <kbd>I</kbd> beg <kbd>L</kbd> jurnal <kbd>M</kbd> peta <kbd>Q</kbd><kbd>R</kbd> pusing kamera <kbd>O</kbd> tetapan</p>
   </div>
 </main>
+</div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
