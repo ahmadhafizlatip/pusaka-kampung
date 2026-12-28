@@ -243,10 +243,13 @@ export class Muzik {
     }
   }
 
-  // kemenangan atas bos: bonang naik, gong sekali (gong dihadkan pada detik besar sahaja)
+  // detik pendek (sandaran fail sting): menang bonang naik + gong, misi bilah menutup frasa, petunjuk dua nada, pengsan gong + turun
   sting(name) {
     const { ctx, out } = this, t = ctx.currentTime + 0.05;
     if (name === 'menang') { [1, 3, 5].forEach((d, k) => ALAT.bonang(ctx, out, t + k * 0.14, hz(d, 0), 0.3)); ALAT.bonang(ctx, out, t + 0.42, hz(1, 1), 0.35); ALAT.gong(ctx, out, t + 0.42, hz(1, -2), 0.45); }
+    else if (name === 'misi') { [5, 6].forEach((d, k) => ALAT.bilah(ctx, out, t + k * 0.3, hz(d, -1), 0.3)); ALAT.bilah(ctx, out, t + 0.6, hz(1, 0), 0.35); }
+    else if (name === 'petunjuk') { ALAT.bilah(ctx, out, t, hz(5, 0), 0.22); ALAT.bilah(ctx, out, t + 0.4, hz(2, 0), 0.22); }
+    else if (name === 'pengsan') { ALAT.gong(ctx, out, t, hz(1, -2), 0.4); [3, 2, 1].forEach((d, k) => ALAT.serunai(ctx, out, t + 0.5 + k * 0.7, hz(d, 0), 0.08, 0.6)); }
   }
 }
 

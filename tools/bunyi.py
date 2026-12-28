@@ -17,7 +17,7 @@ Menulis:
 Semua bunyi dipotong, dibersihkan (hilang dengung rendah), dinormalkan kepada kekuatan yang sama
 (RMS bahagian aktif, puncak paling tinggi -1 dBFS) dan diberi pudar pendek. Imbangan dalam game ditetapkan oleh `v`.
 """
-import json, os, subprocess, sys, html
+import json, os, re, subprocess, sys, html
 import numpy as np
 from scipy import signal
 
@@ -595,7 +595,9 @@ def tulis_kredit(kredit):
     L += ['', '## Fail', '', '| Fail | Dibina daripada |', '| --- | --- |']
     for rel, ss in kredit:
         L.append(f'| `{rel}.ogg`, `{rel}.mp3` | ' + '; '.join(f'{sumber_baris(s)[0]} ({sumber_baris(s)[2]})' for s in ss) + ' |')
-    open(os.path.join(OUT, 'CREDITS.md'), 'w', encoding='utf8', newline='\n').write('\n'.join(L) + '\n')
+    p = os.path.join(OUT, 'CREDITS.md'); lama = open(p, encoding='utf8').read() if os.path.exists(p) else ''
+    m = re.search(r'<!-- muzik:mula -->.*?<!-- muzik:tamat -->', lama, re.S)  # bahagian muzik ditulis oleh tools/muzik.py
+    open(p, 'w', encoding='utf8', newline='\n').write('\n'.join(L) + '\n' + ('\n' + m.group(0) + '\n' if m else ''))
 
 
 def tulis_dengar(senarai, bank):
