@@ -292,7 +292,7 @@
       {"who": "P", "teks": "Kalau aku lepas, air masuk gua!", "fasa": "tuil", "bunyi": "tuil"},
       {"who": "N", "teks": "Kau tahan tuil. Air naik ke perigi.", "fasa": "naik", "bunyi": "naik"},
       {"who": "N", "teks": "[{A} memotong tali tambatan dan mendayung pergi.]", "fasa": "tali", "bunyi": "putus"},
-      {"who": "Din", "teks": "Aku nampak muka dia sampai ke selekoh. Lepas tu gelap.", "sisipan": "muka_waris", "fasa": "selekoh", "bunyi": "dayung"},
+      {"who": "Din", "teks": "Aku nampak muka dia sampai ke selekoh. Lepas tu gelap.", "sisipan": "muka_waris:selekoh", "fasa": "selekoh", "bunyi": "dayung"},
       {"who": "Mak Kiah", "teks": "Jernih sampai nampak dasar timba.", "fasa": "simpang"},
       {"who": "N", "teks": "[Din meletakkan topeng ombak di bibir perigi.]", "fasa": "simpang", "bunyi": "jatuh"},
       {"who": "Tok Penghulu", "teks": "Aku dan Din nampak sendiri.", "fasa": "simpang"},

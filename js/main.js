@@ -159,7 +159,7 @@ async function boot() {
     if (ev === 'tiangPatah') { play('runtuh'); play('patah'); view.shake = 6; view.burst(d.x, d.y, '#a3958a', 22, 3); view.burst(d.x, d.y, '#e2ac54', 8, 4); view.text(d.x, d.y, 'Simpul putus!', '#ffd34d', 40); }
     if (ev === 'petua') ui.toast(d);
     if (ev === 'capNaik') { play('logam'); duck(0.5, 0.5); }
-    if (ev === 'capRetak') { play('retak_logam'); view.shake = 3; view.burst(d.e.x, d.e.y, '#ebaf2c', 10, 18); view.text(d.e.x, d.e.y, `Cap ${d.n}/${d.of}`, '#ffd34d', 44); }
+    if (ev === 'capRetak') { play('retak_logam'); view.shake = 3; view.burst(d.e.x, d.e.y, '#ebaf2c', 10, 18); view.ring(d.e.x, d.e.y, 26, '#ffd34d', 0.3); } // kiraan pada pip bos (tanpa teks terapung)
     if (ev === 'capTurun') { play('no'); ui.toast('Cap diturunkan. Elak hentakan, dia akan angkat semula.'); }
     if (ev === 'capPecah') { play('pecah'); combat(false); sting('menang'); view.shake = 8; view.burst(d.x, d.y, '#73ffe4', 30, 20); view.burst(d.x, d.y, '#ffe481', 24, 16); view.ring(d.x, d.y, 60, '#73ffe4', 0.6); }
   }

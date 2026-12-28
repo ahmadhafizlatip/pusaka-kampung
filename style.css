@@ -71,7 +71,7 @@ h1 { font-size: clamp(48px, 11cqw, 112px); line-height: .9; font-weight: 900; le
 #kredit.pasca { background: transparent; pointer-events: none; } #kredit.pasca .gulung { display: none; } #kredit.pasca #langkaukredit { pointer-events: auto; }
 #langkaukredit { position: absolute; top: 15px; right: 15px; opacity: .85; }
 body:has(#kredit:not([hidden])) #hud { visibility: hidden; } /* kredit dan jeti selepas kredit: tiada HUD atau kawalan sentuh */
-#bosspip { display: flex; justify-content: center; gap: 8px; margin-top: 4px; } #bosspip i { width: 14px; height: 14px; border: 3px solid var(--ink); background: var(--gold); rotate: 45deg; } #bosspip i.patah { background: #3a3040; }
+#bosspip { display: flex; justify-content: center; gap: 8px; margin-top: 4px; } #bosspip i { width: 14px; height: 14px; border: 3px solid var(--ink); background: var(--gold); rotate: 45deg; } #bosspip i.patah { background: #3a3040; } #bosspip i.baru { animation: pip-pecah 0.7s ease-out; } @keyframes pip-pecah { 0% { scale: 1.9; background: #fff3d6; } 100% { scale: 1; } }
 #tetapan { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: min(420px, calc(100cqw - 24px)); display: grid; gap: 14px; padding: 16px; z-index: 5; }
 #tetapan header { display: flex; justify-content: space-between; align-items: center; } #ttitle { color: var(--gold); font-size: 22px; }
 #tetapan label { display: grid; grid-template-columns: 9.5em 1fr 3.2em; align-items: center; gap: 10px; } #tetapan output { text-align: right; }

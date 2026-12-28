@@ -87,7 +87,7 @@ export class UI {
     // Waris Tambang: bar HP (babak 1), kemudian tiga simpul tiang (babak 2) dan tiga kepingan cap (babak 3)
     const pip = near && boss.babak > 1 ? (boss.babak === 2 ? 3 - (boss.patah?.length || 0) : 3 - game.misi.count('cap_pecah')) : null, pb = $('bosspip');
     pb.hidden = pip === null; $('bossfill').parentElement.hidden = pip !== null;
-    if (pip !== null && pb.dataset.k !== `${boss.babak}:${pip}`) { pb.dataset.k = `${boss.babak}:${pip}`; pb.replaceChildren(...[0, 1, 2].map((i) => el('i', i < pip ? '' : 'patah'))); pb.title = boss.babak === 2 ? 'Simpul tiang' : 'Kepingan cap'; }
+    if (pip !== null && pb.dataset.k !== `${boss.babak}:${pip}`) { pb.dataset.k = `${boss.babak}:${pip}`; pb.replaceChildren(...[0, 1, 2].map((i) => el('i', i < pip ? '' : i === pip ? 'patah baru' : 'patah'))); pb.title = boss.babak === 2 ? 'Simpul tiang' : 'Kepingan cap'; }
   }
 
   // penamat sementara: bab utama terakhir yang selesai (sehingga bab seterusnya dipasang, pemain kembali meneroka)
