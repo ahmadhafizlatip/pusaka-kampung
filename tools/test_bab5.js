@@ -30,7 +30,7 @@ export function run() {
 
   // 1. struktur cerita, peta dan imbangan
   const i0 = m.mainLine.indexOf('pelan_cantum');
-  ok(m.mainLine.slice(i0 + 1).join() === B5.join(), `urutan Bab 5 ${m.mainLine.slice(i0 + 1)}`);
+  ok(m.mainLine.slice(i0 + 1, m.mainLine.indexOf('cincin_padan') + 1).join() === B5.join(), `urutan Bab 5 ${m.mainLine.slice(i0 + 1)}`);
   ok(m.quests.bab5?.perlu.join() === 'bab4' && m.quests.bab5.pemberi === 'din' && m.quests.bab5.bab === 'Bab 5 · Tambang Terakhir', 'misi Bab 5');
   ok(m.quests.s_baju.perluLangkah === 'din_pelan' && m.quests.s_buritan.perluLangkah === 'sampan_lepas', 'sampingan Bab 5');
   const clues = ['p.jeriji', 'p.ibu', 'p.sisik07', 'p.pinjam', 'p.loceng', 'p.banjir'];
@@ -50,7 +50,7 @@ export function run() {
   // 2. jalan utara Kampung: tertutup dengan sebab sebelum Bab 5, terbuka selepas pelan; lorong selatan pulang
   const KW = g.worlds.kampung.map, keJ = KW.exits.find((x) => x.to === 'jeti'), keK = W.exits.find((x) => x.to === 'kampung');
   ok(keJ && keJ.y < 16 && keJ.needs === 'din_pelan' && keJ.kunci && keJ.tx === W.spawn.x && keJ.ty === W.spawn.y && [0, 6, 12, 20].every((y) => KW.ground[y][14] === ',' && KW.ground[y][15] === ','), 'jalan utara Kampung ke Jeti Lama');
-  ok(keK && W.exits.length === 1 && [44, 45, 46, 47].every((y) => T(24, y) === ','), 'lorong selatan jeti');
+  ok(keK && W.exits.filter((x) => x.to !== 'bukit').length === 1 && [44, 45, 46, 47].every((y) => T(24, y) === ','), 'lorong selatan jeti');
   const jalan = (x, y, dx, dy, n = 90) => { Object.assign(g.player, { x, y }); const id = g.mapId; for (let i = 0; i < n && g.mapId === id; i++) upd(1, { x: dx, y: dy }); };
   prep({ done: upto('pelan_cantum') }); ev.length = 0; jalan(keJ.x, 40, 0, -1);
   ok(g.mapId === 'kampung' && ev.find(([e]) => e === 'exitLocked')?.[1]?.kunci === keJ.kunci, `pintu utara terkunci sebelum Bab 5: ${g.mapId}`);
@@ -172,9 +172,9 @@ export function run() {
   ok(m.count('cincin_padan') === 1 && !m.done('cincin_padan') && sis.includes('cincin_180') && sis.includes('cincin_270'), `putaran 1: ${sis}`);
   press('KeyE'); for (let i = 0; i < 10 && ui.dialog; i++) { if (R().insets.name) sis.push(R().insets.name); press('KeyE'); }
   ok(m.done('cincin_padan') && sis.includes('cincin_cantum') && m.petunjuk.has('p.sisik07'), `cantum: ${[...new Set(sis)]}`);
-  ok(!m.main && /^Bab 5 selesai/.test(ui.endText()) && g.rupa(obj('dulang')[0]) === null, `hujung sementara: ${ui.endText()}`);
+  ok(m.main?.step.id === 'amaran' && /^Bab 5 selesai/.test(ui.endText()) && g.rupa(obj('dulang')[0]) === null, `hujung sementara: ${ui.endText()}`);
   Object.assign(g.player, { x: W.spawn.x, y: W.spawn.y }); upd(30, { y: 1 }); ok(!g.blocked(g.player.x, g.player.y, 5), 'bebas meneroka selepas tamat');
-  stand(npc('din')); press('KeyE'); ok(ui.line?.text === S.reaksi.din.at(-1)[1], `reaksi Din ${ui.line?.text}`); through();
+  stand(npc('din')); press('KeyE'); ok(ui.line?.text === g.reaksi('din'), `reaksi Din ${ui.line?.text}`); through();
 
   // 9. sampingan: Baju pinjam (selepas din_pelan), Nama di buritan (selepas sampan_lepas)
   prep({ done: upto('sampan_lepas'), map: 'jeti' });

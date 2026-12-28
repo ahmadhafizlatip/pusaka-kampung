@@ -30,7 +30,7 @@
     <button data-key="Mouse2" data-slot="tetikus" id="tetikus" aria-label="Ilmu klik kanan"><kbd class="tikus"></kbd><small></small></button>
     <button data-key="Digit4" id="potion"><kbd>4</kbd><small id="kuihn"></small></button>
   </div>
-  <div id="boss" hidden><b id="bossname"></b><div class="bar boss"><i id="bossfill"></i></div></div>
+  <div id="boss" hidden><b id="bossname"></b><div class="bar boss"><i id="bossfill"></i></div><div id="bosspip" hidden></div></div>
   <div id="prompt" hidden><kbd>E</kbd> <span id="prompttext"></span></div>
   <div id="touch">
     <div id="pad" aria-label="Kayu bedik"><b><i></i></b></div>
@@ -55,6 +55,10 @@
   <canvas id="introcv"></canvas>
   <p id="sari" aria-live="polite"></p>
   <button id="langkau" class="small">Langkau <span class="k">(Esc)</span></button>
+</div>
+<div id="kredit" hidden>
+  <div class="gulung" aria-live="polite"></div>
+  <button id="langkaukredit" class="small">Langkau <span class="k">(Esc)</span></button>
 </div>
 <div id="tetapan" class="panel" role="dialog" aria-labelledby="ttitle" hidden>
   <header><b id="ttitle">Tetapan</b><button id="ttutup" class="small">Tutup</button></header>

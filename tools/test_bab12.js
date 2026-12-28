@@ -232,8 +232,8 @@ export function run() {
     for (const t of ['utama', 'sampingan', 'petunjuk']) { ui.tab = t; ui.render(); ok(!SECRET.test(document.getElementById('panel').textContent), `jurnal ${t} ${tag}`); }
     ui.closePanel(); ui.hud(); ok(!SECRET.test(document.querySelector('.quest').textContent), `HUD ${tag}`);
   };
-  for (let i = 0; i <= m.mainLine.length; i++) { prep({ done: m.mainLine.slice(0, i).concat(i > 7 ? ['bubu_mula', 'bubu_periksa'] : []) }); scan(`langkah ${i}`); }
-  prep({ done: [...m.mainLine, ...sideSteps] }); scan('semua');
+  for (let i = 0; i <= m.mainLine.indexOf('muka_buka'); i++) { prep({ done: m.mainLine.slice(0, i).concat(i > 7 ? ['bubu_mula', 'bubu_periksa'] : []) }); scan(`langkah ${i}`); }
+  prep({ done: [...m.mainLine.slice(0, m.mainLine.indexOf('muka_buka')), ...sideSteps] }); scan('semua'); // Bab 6: nama sebenar hanya selepas topeng jatuh
   const toasts = []; const t0 = ui.toasts.bind(ui); ui.toasts = (l) => { toasts.push(...l.filter(Boolean)); };
   prep({ done: upto('titi_bekas'), map: 'paya', x: 384, y: 440 }); press('KeyE'); through(); prep({ done: m.mainLine.slice(0, 13).concat(['titi_bekas']) });
   ui.toasts = t0; ok(toasts.length && toasts.every((s) => !SECRET.test(s)) && toasts.some((s) => s.startsWith('Petunjuk baharu ×2')), `toast adegan ${toasts}`);

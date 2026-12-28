@@ -1,15 +1,15 @@
 {
  "title": "Pusaka Kampung",
  "npcs": {
-    "tok": {"name": "Tok Penghulu", "sprite": "tok", "lines": ["Kampung kita tenang semula. Terima kasih, anak muda."]},
+    "tok": {"name": "Tok Penghulu", "sprite": "tok", "lines": ["Kampung kita tenang semula. Terima kasih, anak muda."], "keluar": ["tiga_ikat", "perigi_pulang"], "lain": [{"peta": "bukit", "x": 328, "y": 42, "keluar": null, "muncul": "tiga_ikat", "hilang": "perigi_pulang", "tetap": true, "galeri": true}]},
     "makkiah": {"name": "Mak Kiah", "sprite": "makkiah", "heal": true, "lines": ["Eh, pucatnya muka! Meh makan kuih dulu.", "Hah, dah segar. Hati-hati kat seberang sungai tu."]},
     "pakbesi": {"name": "Pak Besi", "sprite": "pakbesi", "shop": "Kedai Pak Besi", "asah": true, "goods": ["kuih", "air_kelapa", "baju_kulit", "kelewang"], "lines": ["Pedang tumpul bahaya, tahu? Tengoklah apa yang aku ada."]},
     "nek": {"name": "Nek Siti", "sprite": "nek", "heal": true, "lines": ["Duduk dulu, cu. Biar nenek sapu ubat."]},
     "salmah": {"name": "Salmah", "sprite": "salmah", "pose": {"frames": ["salmah", "salmah_angkat"], "every": [3.6, 4.6], "hold": 0.9}, "lines": ["Dua pintu tu di hujung batas yang sama."]},
     "inah": {"name": "Inah", "sprite": "inah", "pose": {"frames": ["inah", "inah_tunjuk"], "every": [3.2, 4.4], "hold": 0.8}, "lines": ["Buka pintu dulu!"]},
-    "awang": {"name": "Pendayung", "sprite": "awang", "hilang": "din_pelan", "shop": "Kedai Sampan", "goods": ["ubat_akar", "kuih", "air_kelapa"], "lines": ["Katak merah tu meludah dari jauh. Elak dulu, baru serbu.", "Nak bekal? Murah je."]},
-    "din": {"name": "Din", "sprite": "din", "shop": "Bekal Din", "goods": ["ubat_akar", "kuih", "air_kelapa"], "lines": ["Papan ni licin lepas hujan. Jalan perlahan."]},
-    "peti_bekal": {"name": "Peti Bekal Din", "sprite": "peti_bekal", "peta": "paya", "x": 528, "y": 160, "muncul": "din_pelan", "tetap": true, "shop": "Bekal Din", "goods": ["ubat_akar", "kuih", "air_kelapa"], "lines": ["[Peti bekal layan diri. Din tulis harga pada penutup, duit masuk tabung.]"]}
+    "awang": {"name": "Pendayung", "sprite": "awang", "hilang": "din_pelan", "shop": "Kedai Sampan", "goods": ["ubat_akar", "kuih", "air_kelapa"], "lines": ["Katak merah tu meludah dari jauh. Elak dulu, baru serbu.", "Nak bekal? Murah je."], "sebenar": "Awang", "penuh": "Awang Sampan"},
+    "din": {"name": "Din", "sprite": "din", "shop": "Bekal Din", "goods": ["ubat_akar", "kuih", "air_kelapa"], "lines": ["Papan ni licin lepas hujan. Jalan perlahan."], "hilang": "tiga_ikat", "lain": [{"peta": "bukit", "x": 440, "y": 42, "muncul": "tiga_ikat", "hilang": "perigi_pulang", "tetap": true, "galeri": true}, {"peta": "jeti", "x": 368, "y": 616, "muncul": "tiga_ikat", "hilang": "perigi_pulang", "tetap": true, "sprite": "corong", "lines": ["[Suara Din bergema dari corong salur.] Aku di galeri dengan Tok. Cakap kuat sikit."]}, {"peta": "paya", "x": 528, "y": 160, "muncul": "perigi_pulang", "hilang": null}]},
+    "peti_bekal": {"name": "Peti Bekal Din", "sprite": "peti_bekal", "peta": "paya", "x": 528, "y": 160, "muncul": "din_pelan", "tetap": true, "shop": "Bekal Din", "goods": ["ubat_akar", "kuih", "air_kelapa"], "lines": ["[Peti bekal layan diri. Din tulis harga pada penutup, duit masuk tabung.]"], "hilang": "perigi_pulang"}
  },
  "misi": [
     {"id": "bab1", "jenis": "utama", "bab": "Bab 1 · Keris Pusaka", "tajuk": "Ambil semula pusaka",
@@ -91,6 +91,18 @@
     {"id": "s_buritan", "jenis": "sampingan", "bab": "Bab 5 · Tambang Terakhir", "tajuk": "Nama di buritan", "pemberi": "din", "perluLangkah": "sampan_lepas",
       "sub": [
         {"id": "s_buritan.jejak", "tajuk": "Nama di buritan", "langkah": ["nama_mula", "nama_lap", "nama_lapor"]}
+      ] },
+    {"id": "bab6", "jenis": "utama", "bab": "Bab 6 · Bayang Hari Ketujuh", "tajuk": "Putuskan sumpah", "perlu": ["bab5"], "pemberi": "tok",
+      "sub": [
+        {"id": "bab6.pesan", "tajuk": "Beri amaran kepada Tok", "langkah": ["amaran"]},
+        {"id": "bab6.turun", "tajuk": "Turun ikut tanda atuk di Perut Bukit", "langkah": ["turun_atuk"]},
+        {"id": "bab6.air", "tajuk": "Lepaskan tiga penahan air", "langkah": ["tiga_ikat"]},
+        {"id": "bab6.hadap", "tajuk": "Hadapi Si Bertopeng di batu mata air", "langkah": ["muka_buka", "galah_lumpuh"]},
+        {"id": "bab6.pulih", "tajuk": "Pukul cap ketika tangan terangkat", "langkah": ["cap_pecah", "perigi_pulang"]}
+      ] },
+    {"id": "s_pesan", "jenis": "sampingan", "bab": "Bab 6 · Bayang Hari Ketujuh", "tajuk": "Pesan terakhir atuk", "pemberi": "makkiah", "perluLangkah": "amaran",
+      "sub": [
+        {"id": "s_pesan.jejak", "tajuk": "Pesan terakhir atuk", "langkah": ["pesan_mula", "pesan_lipat", "pesan_akhir"]}
       ] }
  ],
  "petunjuk": [
@@ -132,7 +144,13 @@
     {"id": "p.sisik07", "bukti": true, "tajuk": "Sisik bersambung", "bila": "cincin_padan", "misi": "bab5", "jenis": "disahkan", "dari": "Kau sendiri", "tempat": "Pondok tambang, Jeti Lama", "teks": "Dua muka patahan dan satu sisik bercantum tepat menjadi 07. Cincin 08 masih utuh pada Din."},
     {"id": "p.pinjam", "bukti": true, "tajuk": "Pinjaman", "bila": "baju_mula", "misi": "s_baju", "jenis": "dakwaan", "dari": "Din", "tempat": "Jeti Lama", "teks": "Din mengaku memakai baju itu untuk mengejar pencuri."},
     {"id": "p.loceng", "bukti": true, "tajuk": "Dua jejak", "bila": "baju_tali", "misi": "s_baju", "jenis": "disahkan", "dari": "Kau sendiri", "tempat": "Loceng jeti, Jeti Lama", "teks": "Selipar Din berhenti di loceng bertali putus. Kasut basah menuju gua."},
-    {"id": "p.banjir", "bukti": true, "tajuk": "Sampan penyelamat", "bila": "nama_lap", "misi": "s_buritan", "jenis": "dilihat", "dari": "Kau sendiri", "tempat": "Buritan lama, Jeti Lama", "teks": "Daud dan Aminah mendayung sepanjang malam banjir. Nama mereka terukir di bawah senarai."}
+    {"id": "p.banjir", "bukti": true, "tajuk": "Sampan penyelamat", "bila": "nama_lap", "misi": "s_buritan", "jenis": "dilihat", "dari": "Kau sendiri", "tempat": "Buritan lama, Jeti Lama", "teks": "Daud dan Aminah mendayung sepanjang malam banjir. Nama mereka terukir di bawah senarai."},
+    {"id": "p.tempoh", "bukti": true, "tajuk": "Tujuh hari", "bila": "amaran", "misi": "bab6", "jenis": "dakwaan", "dari": "Tok Penghulu", "tempat": "Kampung, simpang perigi", "teks": "Setiap lima ratus tahun sumpah bangkit. Lepaskan tiga ikatan sebelum cap ditekan pada hari ketujuh."},
+    {"id": "p.saluran", "bukti": true, "tajuk": "Arah air", "bila": "tiga_ikat", "misi": "bab6", "jenis": "dilihat", "dari": "Kau sendiri", "tempat": "Perut Bukit", "teks": "Ketiga-tiga tali longgar. Ukiran menunjukkan tuil perlu ditahan untuk mengisi perigi."},
+    {"id": "p.wajah", "bukti": true, "tajuk": "Di balik topeng", "bila": "muka_buka", "misi": "bab6", "jenis": "disahkan", "dari": "Kau sendiri", "tempat": "Batu mata air, dasar perigi", "teks": "{AS} membuka topeng di depan aku, Tok dan Din. Dia mahu kampung bergantung padanya."},
+    {"id": "p.kemenangan", "bukti": true, "tajuk": "Cap musnah", "bila": "cap_pecah", "misi": "bab6", "jenis": "disahkan", "dari": "Kau sendiri", "tempat": "Batu mata air, dasar perigi", "teks": "Cap pecah di tangan {A}. Sumpah terputus."},
+    {"id": "p.lolos", "bukti": true, "tajuk": "Air kembali", "bila": "perigi_pulang", "misi": "bab6", "jenis": "disahkan", "dari": "Din", "tempat": "Batu mata air, dasar perigi", "teks": "Din menyaksikan {A} terlepas melalui salur gua. Air kampung selamat."},
+    {"id": "p.tuil", "bukti": true, "tajuk": "Jangan lepaskan", "bila": "pesan_akhir", "misi": "s_pesan", "jenis": "dakwaan", "dari": "Mak Kiah", "tempat": "Barat perigi, Kampung", "teks": "Menurut atuk, air akan masuk gua jika tuil dilepas terlalu awal."}
  ],
  "quest": [
     {"id": "mula", "tempat": "Kampung, simpang perigi", "dari": "Tok Penghulu", "type": "talk", "target": "tok", "objective": "Jumpa Tok Penghulu dekat perigi", "lines": ["Syukur kau dah sampai. Kampung ni ada masalah besar.", "Lendir dah penuh kat hutan seberang sungai. Orang tak berani lalu.", "Tolong hapuskan 5 ekor lendir. Ikut jalan ke timur, lalu jambatan."]},
@@ -167,6 +185,13 @@
     {"id": "belut_jatuh", "tempat": "Kolam belut", "dari": "Din", "type": "kill", "target": "belut_gergasi", "objective": "Tewaskan Belut Gergasi", "guide": "din", "reminder": true, "lines": [{"who": "N", "teks": "Jeriji terangkat. Sekeping logam jatuh ke bakul di pondok.", "bunyi": "jeriji"}, ["Din", "Salur ni datang dari balai. Mari tengok daftar."]]},
     {"id": "daftar_baca", "tempat": "Pondok tambang, Jeti Lama", "dari": "Din", "type": "periksa", "target": "daftar", "objective": "Baca daftar waris dan serahan sampan", "guide": "din", "reminder": true, "lines": [{"who": "N", "teks": "Waris Tambang — Aminah binti Daud. Anak tunggal — pemegang sampan induk.", "sisipan": "daftar"}, {"who": "N", "teks": "Serahan cincin sisik — 07, anak Aminah, pendayung kedai paya. 08, Din, perantis.", "sisipan": "daftar"}, ["Din", "Kami berdua boleh pakai cincin kerja. Yang aku punya masih elok."], {"who": "N", "teks": "Din memusingkan cincin 08 yang bulat sempurna."}]},
     {"id": "cincin_padan", "tempat": "Pondok tambang, Jeti Lama", "dari": "Kau sendiri", "type": "padan", "target": "dulang", "count": 2, "objective": "Cantumkan serpihan dari pentas dan jeriji", "guide": "din", "reminder": true, "kiraanLines": [[{"who": "N", "teks": "Dua separuh cincin sisik di dulang. Sebelah terbalik.", "sisipan": "cincin_180"}, {"who": "N", "teks": "Kau pusing kepingan itu suku pusingan.", "sisipan": "cincin_270"}, ["P", "Putar lagi.", "cincin_270"]]], "lines": [{"who": "N", "teks": "Kau pusing suku pusingan lagi. Kepingan itu terkunci di tempatnya.", "sisipan": "cincin_cantum", "bunyi": "cantum"}, ["P", "Yang dari jeriji ada angka tujuh. Yang aku simpan ada kosong.", "cincin_cantum"], {"who": "N", "teks": "Kedua-dua muka patahan bercantum rapat. Satu sisik bersambung merentasi rekahan.", "sisipan": "cincin_cantum"}, ["P", "07. Tangan yang sambut aku di titi…", "cincin_cantum"], ["Din", "Esok bayang masuk perigi. Beritahu Tok sekarang."]]},
+    {"id": "amaran", "tempat": "Kampung, simpang perigi", "dari": "Din", "type": "talk", "target": "tok", "objective": "Beri amaran kepada Tok", "guide": "din", "reminder": true, "lines": [["P", "Tok, cincin yang patah tu milik anak Aminah. Dia dah turun.", "cincin_cantum"], "Masa kemarau dulu, penambang kunci air. Setiap keluarga kena bersumpah taat untuk dapat setimba.", "Penjaga keris patahkan sumpah tu. Lima ratus tahun sekali, sumpah bangkit selama tujuh hari.", ["P", "Kalau dia sempat tekan cap?"], "Kalau tiga penahan masih terikat bila dia mengecap batu, air jadi miliknya selama-lamanya. Hari ni hari keenam.", "Kau ikut ukiran atuk. Aku dengan Din buka salur kampung dari seberang."]},
+    {"id": "turun_atuk", "tempat": "Perut Bukit", "dari": "Tok Penghulu", "type": "periksa", "target": "ukiran", "objective": "Turun ikut tanda atuk di Perut Bukit", "guide": "tok", "reminder": true, "lines": [{"who": "N", "teks": "Hari ketujuh. Bayang menyentuh bibir perigi.", "sisipan": "ukiran"}, ["P", "Tiga tali masuk ke batu. Aku kena lepaskan semuanya.", "ukiran"]]},
+    {"id": "tiga_ikat", "tempat": "Perut Bukit", "dari": "Tok Penghulu", "type": "aktifkan", "target": "penahan_pusat", "sasaran": ["penahan_barat", "penahan_pusat", "penahan_timur"], "count": 3, "urai": 3, "objective": "Lepaskan tiga penahan air", "senyap": true, "kiraanLines": [[{"who": "N", "teks": "[Serat terakhir terlerai. Ikatan jatuh ke lantai.]", "bunyi": "putus"}, ["P", "Satu dah longgar."]], [{"who": "N", "teks": "[Serat terakhir terlerai. Ikatan jatuh ke lantai.]", "bunyi": "putus"}, ["P", "Tinggal satu."]], [{"who": "N", "teks": "[Air mengalir di balik pintu.]", "bunyi": "gemuruh_air"}, ["P", "Ukiran ni tunjuk tuil. Kena tahan sampai air naik ke perigi.", "ukiran"]]], "lines": [{"who": "N", "teks": "[Air mengalir di balik pintu.]"}, ["P", "Ukiran ni tunjuk tuil. Kena tahan sampai air naik ke perigi.", "ukiran"]]},
+    {"id": "muka_buka", "tempat": "Batu mata air, dasar perigi", "dari": "Kau sendiri", "type": "periksa", "target": "batu", "objective": "Hadapi Si Bertopeng di batu mata air", "adegan": "dedah"},
+    {"id": "galah_lumpuh", "tempat": "Batu mata air, dasar perigi", "dari": "Kau sendiri", "type": "bertahan", "target": "waris_tambang", "count": 3, "objective": "Lepaskan diri daripada kait dan patahkan tiga ikatan tiang", "papar": "Pukul cap dengan serangan biasa", "petua": "Berdiri antara dia dengan tiang. Ke tepi bila garis berhenti.", "lines": [{"who": "{A}", "teks": "Aku masih ada cap!", "sisipan": "muka_waris"}, ["P", "Sekarang!"]]},
+    {"id": "cap_pecah", "tempat": "Batu mata air, dasar perigi", "dari": "Kau sendiri", "type": "bertahan", "target": "waris_tambang", "count": 3, "gold": 45, "xp": 100, "objective": "Pukul cap ketika tangan terangkat", "lines": [{"who": "N", "teks": "[Cap pecah. Air menerjah salur limpah.]", "bunyi": "pecah"}, ["Din", "Tuil tu!"]]},
+    {"id": "perigi_pulang", "tempat": "Tuil, dasar perigi", "dari": "Kau sendiri", "type": "periksa", "target": "tuil_perigi", "objective": "Tahan tuil dan pulang ke perigi", "adegan": "menang"},
     {"id": "timba_mula", "tempat": "Sebelah barat perigi, Kampung", "dari": "Mak Kiah", "type": "talk", "target": "makkiah", "objective": "Tanya Mak Kiah tentang timba", "lines": ["Dari pagi tadi timba tu tak timbul. Tali pun berat semacam.", ["P", "Biar saya tarik. Mak cik jangan dekat sangat."]]},
     {"id": "timba_tarik", "tempat": "Perigi kampung", "dari": "Mak Kiah", "type": "periksa", "target": "well", "objective": "Tarik timba yang tersangkut", "lines": [["N", "Timba terlepas dari celah batu.", "timba"], ["P", "Yang melekit ni cuma pada bahagian tali yang terendam.", "timba"]]},
     {"id": "timba_lapor", "tempat": "Sebelah barat perigi, Kampung", "dari": "Kau sendiri", "type": "talk", "target": "makkiah", "objective": "Tunjukkan kesan pada tali kepada Mak Kiah", "lines": [["P", "Mak cik, tengok getah hitam ni. Ada pada tali dalam air."], "Tadi masa aku turunkan, bersih lagi. Aku pesan orang jangan guna timba ni dulu.", "Ambil kuih ni. Kau pun belum makan, kan?"], "item": "kuih"},
@@ -196,7 +221,10 @@
     {"id": "baju_tali", "tempat": "Loceng jeti, Jeti Lama", "dari": "Kau sendiri", "type": "aktifkan", "target": "loceng", "sasaran": ["loceng"], "count": 1, "objective": "Sambung tali dan uji loceng", "senyap": true, "gold": 8, "kiraanLines": [[{"who": "N", "teks": "[Loceng berbunyi.]", "bunyi": "loceng"}, ["P", "Hujung tali lama tersangkut di lidah loceng. Ada benang putih dari tampalan bahu."]]]},
     {"id": "nama_mula", "tempat": "Jeti Lama", "dari": "Din", "type": "talk", "target": "din", "objective": "Tanya Din tentang papan lama", "lines": ["Orang selalu baca nama yang diselamatkan. Cuba lap papan paling bawah.", ["P", "Ada tulisan lagi?"]]},
     {"id": "nama_lap", "tempat": "Buritan lama, Jeti Lama", "dari": "Din", "type": "aktifkan", "target": "buritan", "sasaran": ["buritan"], "count": 1, "objective": "Bersihkan lumpur pada senarai banjir", "senyap": true, "kiraanLines": [[{"who": "N", "teks": "[Lumpur dilap dari papan buritan.]", "bunyi": "lap"}, {"who": "N", "teks": "Di bawah senarai mangsa banjir terukir, ‘Yang mendayung sampai pagi — Daud dan Aminah, keluarga penambang’."}]]},
-    {"id": "nama_lapor", "tempat": "Jeti Lama", "dari": "Kau sendiri", "type": "talk", "target": "din", "objective": "Bacakan nama pendayung kepada Din", "item": "air_kelapa", "lines": [["P", "Daud dan Aminah."], "Dua nama tu tak pernah dibaca masa kenduri. Padahal sampan mereka yang paling banyak berulang."]}
+    {"id": "nama_lapor", "tempat": "Jeti Lama", "dari": "Kau sendiri", "type": "talk", "target": "din", "objective": "Bacakan nama pendayung kepada Din", "item": "air_kelapa", "lines": [["P", "Daud dan Aminah."], "Dua nama tu tak pernah dibaca masa kenduri. Padahal sampan mereka yang paling banyak berulang."]},
+    {"id": "pesan_mula", "tempat": "Barat perigi, Kampung", "dari": "Tok Penghulu", "type": "talk", "target": "makkiah", "objective": "Bawa surat atuk kepada Mak Kiah", "lines": ["Atuk kau pernah lipat surat macam ni di tepi perigi.", ["P", "Ada separuh gambar tuil.", "lipat"], "Sandarkan pada ukiran di bibir perigi."]},
+    {"id": "pesan_lipat", "tempat": "Kampung, simpang perigi", "dari": "Mak Kiah", "type": "padan", "target": "bibir_perigi", "objective": "Padankan lipatan surat dengan ukiran perigi", "lines": [["P", "Baru cukup anak panahnya. Satu ke gua, satu naik ke sini.", "lipat_cantum"]]},
+    {"id": "pesan_akhir", "tempat": "Barat perigi, Kampung", "dari": "Kau sendiri", "type": "talk", "target": "makkiah", "objective": "Dengar pesan atuk tentang tuil", "item": "ubat_akar", "lines": ["Bila cap tu pecah, pegang tuil sampai air naik ke perigi. Lepas awal, air habis masuk gua.", ["P", "Saya ingat, mak cik."]], "linesJika": [["perigi_pulang", ["Bila cap tu pecah, pegang tuil sampai air naik ke perigi. Lepas awal, air habis masuk gua.", ["P", "Patutlah tangan atuk berparut di situ."]]]]}
  ],
  "titik": {
     "well": {"peta": "kampung", "x": 237, "y": 494, "kata": "Tarik timba"},
@@ -224,7 +252,15 @@
     "dulang": {"peta": "jeti", "x": 232, "y": 568, "kata": "Cantum cincin"},
     "jejak": {"peta": "jeti", "x": 472, "y": 616, "kata": "Periksa jejak"},
     "loceng": {"peta": "jeti", "x": 504, "y": 600, "kata": "Sambung tali loceng"},
-    "buritan": {"peta": "jeti", "x": 568, "y": 584, "kata": "Lap papan buritan"}
+    "buritan": {"peta": "jeti", "x": 568, "y": 584, "kata": "Lap papan buritan"},
+    "ukiran": {"peta": "bukit", "x": 392, "y": 600, "kata": "Periksa ukiran"},
+    "penahan_barat": {"peta": "bukit", "x": 152, "y": 488, "kata": "Leraikan penahan"},
+    "penahan_pusat": {"peta": "bukit", "x": 392, "y": 488, "kata": "Leraikan penahan"},
+    "penahan_timur": {"peta": "bukit", "x": 632, "y": 488, "kata": "Leraikan penahan"},
+    "batu": {"peta": "bukit", "x": 392, "y": 280, "kata": "Hadapi dia"},
+    "tuil_perigi": {"peta": "bukit", "x": 200, "y": 184, "kata": "Tahan tuil"},
+    "bibir_perigi": {"peta": "kampung", "x": 237, "y": 494, "kata": "Padankan lipatan surat"},
+    "topeng_perigi": {"peta": "kampung", "x": 252, "y": 486, "sprite": "topeng_ombak", "turn": 30, "muncul": "perigi_pulang"}
  },
  "adegan": {
     "titi": [
@@ -237,7 +273,34 @@
       {"who": "Pendayung", "teks": "Pijak hujung yang berpaku. Perlahan-lahan.", "fasa": "rata"},
       {"who": "N", "teks": "Kau simpan cebisan kain pembalut itu.", "fasa": "rata"}
     ],
-    "palang": [{"who": "N", "teks": "[Dua ketukan pendek, satu panjang.]", "sisipan": "ketuk", "bunyi": "ketuk"}, {"who": "P", "teks": "Rentak di titi…", "sisipan": "ketuk"}, {"who": "Si Bertopeng", "teks": "Undur."}]
+    "palang": [{"who": "N", "teks": "[Dua ketukan pendek, satu panjang.]", "sisipan": "ketuk", "bunyi": "ketuk"}, {"who": "P", "teks": "Rentak di titi…", "sisipan": "ketuk"}, {"who": "Si Bertopeng", "teks": "Undur."}],
+    "dedah": [
+      {"who": "N", "teks": "[Dua ketukan pendek, satu panjang.]", "sisipan": "ketuk", "bunyi": "ketuk", "fasa": "lawan"},
+      {"who": "P", "teks": "Dua keping ni cukup.", "sisipan": "cincin_cantum", "fasa": "batu"},
+      {"who": "N", "teks": "[Kau letakkan cincin bercantum di atas batu mata air.]", "sisipan": "cincin_cantum", "fasa": "batu", "bunyi": "cantum"},
+      {"who": "Din", "teks": "Tok, salur dah terbuka!", "fasa": "galeri", "bunyi": "gemuruh_air"},
+      {"who": "Si Bertopeng", "teks": "Bersumpahlah. Baru aku beri air.", "sisipan": "muka_topeng", "fasa": "lawan"},
+      {"who": "N", "teks": "Cap menekan batu. Air tak menyahut.", "sisipan": "cap_tekan", "bunyi": "logam", "fasa": "cap"},
+      {"who": "N", "teks": "[Dia memandang Tok, membuka topeng dan mencampakkannya ke kaki Din.]", "sisipan": "muka_waris", "bunyi": "jatuh", "fasa": "topeng", "dedah": true},
+      {"who": "P", "teks": "Masa aku hampir jatuh kat titi, kau yang sambut tangan aku.", "sisipan": "muka_waris", "fasa": "lawan"},
+      {"who": "{A}", "teks": "Kau masih ingat. Bagus. Berapa orang lagi yang ingat siapa bawa mereka keluar masa banjir?", "sisipan": "muka_waris", "fasa": "lawan"},
+      {"who": "P", "teks": "Aku tahu apa keluarga kau dah buat, {A}. Aku tahu juga siapa yang racun paya.", "fasa": "lawan"},
+      {"who": "{A}", "teks": "Kalau air ni milik aku, sampai mati pun mereka akan ingat.", "sisipan": "muka_waris", "fasa": "lawan"}
+    ],
+    "tiang": [{"who": "Din", "teks": "Biar kait dia sangkut pada tiang!"}],
+    "menang": [
+      {"who": "P", "teks": "Kalau aku lepas, air masuk gua!", "fasa": "tuil", "bunyi": "tuil"},
+      {"who": "N", "teks": "Kau tahan tuil. Air naik ke perigi.", "fasa": "naik", "bunyi": "naik"},
+      {"who": "N", "teks": "[{A} memotong tali tambatan dan mendayung pergi.]", "fasa": "tali", "bunyi": "putus"},
+      {"who": "Din", "teks": "Aku nampak muka dia sampai ke selekoh. Lepas tu gelap.", "sisipan": "muka_waris", "fasa": "selekoh", "bunyi": "dayung"},
+      {"who": "Mak Kiah", "teks": "Jernih sampai nampak dasar timba.", "fasa": "simpang"},
+      {"who": "N", "teks": "[Din meletakkan topeng ombak di bibir perigi.]", "fasa": "simpang", "bunyi": "jatuh"},
+      {"who": "Tok Penghulu", "teks": "Aku dan Din nampak sendiri.", "fasa": "simpang"},
+      {"who": "Tok Penghulu", "teks": "Orang yang racun paya tu {AS}. Dia dah lepas ikut salur gua.", "fasa": "simpang"},
+      {"who": "Tok Penghulu", "teks": "Dengar juga nama yang kita terlupa. Daud dan Aminah, keluarga penambang yang membawa kita keluar masa banjir.", "fasa": "simpang"},
+      {"who": "P", "teks": "Tok, simpan kedua-dua serpihan ni.", "sisipan": "cincin_cantum", "fasa": "simpang"},
+      {"who": "N", "teks": "Bayang beralih. Perigi penuh.", "fasa": "bayang"}
+    ]
  },
  "sembang": {
     "tok": {"lendir": "Lintas jambatan ke timur. Jangan biar lendir kepung kau.", "raja": "Ada peti di runtuhan utara. Jaga langkah.", "peti": "Raja dah tumbang. Cuba buka peti tu.", "nek": "Cari pondok Nek Siti di paya.", "teratai": "Empat kuntum tu penting. Ikut pesan Nek.", "rawat": "Bawa bunga tu balik kepada Nek.", "buaya": "Jaga diri di sarang tu.", "sarang": "Periksa sarang sebelum balik.", "titi_bekas": "Periksa titi sebelah utara sarang dulu.", "selesai": "Dua kesan yang sama. Kita kena tahu dari mana datangnya cap tu."},
@@ -247,12 +310,13 @@
     "awang": {"nek": "Pondok bidan di barat. Ikut jalan tanah.", "teratai": "Katak merah meludah dari jauh. Elak dulu, baru serbu.", "rawat": "Bunga dah cukup? Jangan tunggu sampai layu.", "buaya": "Aku tak berani bawa sampan dekat sarang tu.", "sarang": "Arus berubah. Aku nak tengok tali sampan sekejap.", "titi_bekas": "Aku nak turun periksa papan longgar dekat sarang.", "tamat": "Tangan kau tak sakit? Kuat juga aku tarik tadi.", "selesai": "Ikan dah timbul balik. Kalau nak turun paya lagi, singgah ambil bekal."}
  },
  "reaksi": {
-    "tok": [["tamat", "Salmah tunggu di bendang. Ikut jalan ke barat, hujung kampung."], ["bab3.surat", "Sekarang kau tahu kenapa aku simpan halaman tu."], ["pelan_cantum", "Cari Din di jeti lama. Ikut jalan ke utara, lepas perigi."], ["cincin_padan", "Bawa sini kedua-dua keping tu."]],
+    "tok": [["tamat", "Salmah tunggu di bendang. Ikut jalan ke barat, hujung kampung."], ["bab3.surat", "Sekarang kau tahu kenapa aku simpan halaman tu."], ["pelan_cantum", "Cari Din di jeti lama. Ikut jalan ke utara, lepas perigi."], ["cincin_padan", "Bawa sini kedua-dua keping tu."], ["amaran", "Aku tunggu di salur atas."], ["perigi_pulang", "Dua serpihan tu aku simpan. Kita belum tahu di mana {A}."]],
     "awang": [["tamat", "Air dah baik. Kau nak ikut parit mana pula?"], ["bab3.surat", "Apa yang selamat dari jelapang?"], ["pelan_cantum", "Aku nak tutup kedai sekejap lagi."]],
-    "salmah": [["tanda_air", "Dua pintu tu di hujung batas yang sama."], ["dua_alur", "Cari sekam yang melawan buih."], ["sekam_jatuh", "Guni paling belakang tu kering."]],
-    "pakbesi": [["acuan_mula", "Balai lama di hujung jalan timur, lepas runtuhan. Selak di luar, sebelah kiri serambi."], ["kait_elak", "Kalau kertas koyak, cari garis yang bersambung."]],
-    "inah": [["acuan_mula", "Buka pintu dulu!"], ["selak_buka", "Pam di tengah bilik. Tarik kuat."], ["pam_air", "Acuan tu dah sejuk."], ["kait_elak", "Dia lari ikut pintu air."]],
-    "nek": [["tanda_air", "Jangan cabut tali sebelum roda berhenti."]],
-    "din": [["din_pelan", "Aku jaga tali di sini. Kau lihat haluan."], ["sampan_lepas", "Dua, satu, tiga. Ikut takuk batu."], ["aras_palang", "Batu yang kering tu cukup tinggi."], ["belut_jatuh", "Bakul dan daftar ada di pondok."], ["cincin_padan", "Cincin aku masih satu bulatan."]]
+    "salmah": [["tanda_air", "Dua pintu tu di hujung batas yang sama."], ["dua_alur", "Cari sekam yang melawan buih."], ["sekam_jatuh", "Guni paling belakang tu kering."], ["perigi_pulang", "Air sampai ke batas terakhir."]],
+    "pakbesi": [["acuan_mula", "Balai lama di hujung jalan timur, lepas runtuhan. Selak di luar, sebelah kiri serambi."], ["kait_elak", "Kalau kertas koyak, cari garis yang bersambung."], ["perigi_pulang", "Biar topeng tu di perigi."]],
+    "inah": [["acuan_mula", "Buka pintu dulu!"], ["selak_buka", "Pam di tengah bilik. Tarik kuat."], ["pam_air", "Acuan tu dah sejuk."], ["kait_elak", "Dia lari ikut pintu air."], ["muka_buka", "Pintu air dah berhenti bergegar."], ["perigi_pulang", "Pentas boleh kami bina semula."]],
+    "nek": [["tanda_air", "Jangan cabut tali sebelum roda berhenti."], ["perigi_pulang", "Sekarang akar tumbuh ikut air."]],
+    "din": [["din_pelan", "Aku jaga tali di sini. Kau lihat haluan."], ["sampan_lepas", "Dua, satu, tiga. Ikut takuk batu."], ["aras_palang", "Batu yang kering tu cukup tinggi."], ["belut_jatuh", "Bakul dan daftar ada di pondok."], ["cincin_padan", "Cincin aku masih satu bulatan."], ["amaran", "Aku ikut Tok bila kau dah lepas tiga tali."], ["perigi_pulang", "Aku jaga kedai ni. Harga macam dulu."]],
+    "makkiah": [["amaran", "Ada lipatan surat yang kau terlepas?"], ["tiga_ikat", "Kalau air turun ke gua, perigi takkan penuh."], ["muka_buka", "Aku dengar suara dari bawah."], ["perigi_pulang", "Dah boleh timba semula."]]
  }
 }

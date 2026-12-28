@@ -38,6 +38,11 @@
     "ketam_gua": { "name": "Ketam Gua", "liar": true, "color": "#dcc8b2", "hp": 58, "atk": 13, "speed": 38, "sight": 52, "radius": 8, "xp": 14, "gold": [3, 3], "respawn": 40, "leash": 56, "knock": 90,
       "drops": [["ubat_akar", 0.15]], "serang": { "jenis": "hempas", "bunyi": "sepit", "wind": 0.9, "time": 0.16, "radius": 32, "arc": 100, "rest": 1.2, "every": 3, "reach": 22, "tepis": true } },
     "belut_gergasi": { "name": "Belut Gergasi", "boss": true, "color": "#285b73", "hp": 680, "atk": 21, "speed": 40, "sight": 999, "radius": 14, "xp": 95, "gold": [40, 40], "respawn": 0, "knock": 0,
-      "drops": [], "belut": { "riak": 1.2, "kunci": 0.7, "sambar": 176, "laju": 300, "lebar": 24, "terdampar": 2.5, "lemah": 1.5, "timbul": 1.5, "selam": 0.8, "renang": 150, "jarak": [140, 176] } }
+      "drops": [], "belut": { "riak": 1.2, "kunci": 0.7, "sambar": 176, "laju": 300, "lebar": 24, "terdampar": 2.5, "lemah": 1.5, "timbul": 1.5, "selam": 0.8, "renang": 150, "jarak": [140, 176] } },
+    "batu_hidup": { "name": "Penunggu Batu", "liar": true, "color": "#a3958a", "hp": 72, "atk": 15, "speed": 29, "sight": 54, "radius": 9, "xp": 16, "gold": [4, 4], "respawn": 45, "leash": 56, "knock": 70,
+      "drops": [["ubat_akar", 0.18]], "serang": { "jenis": "letup", "bunyi": "gemuruh", "wind": 1.2, "time": 0.16, "radius": 34, "arc": 360, "rest": 1.6, "every": 3.2, "reach": 22 } },
+    "waris_tambang": { "name": "Waris Tambang", "boss": true, "color": "#3c3c50", "hp": 360, "atk": 20, "speed": 46, "sight": 999, "radius": 8, "xp": 100, "gold": [45, 45], "respawn": 0, "knock": 0,
+      "drops": [], "waris": { "bidik": 1, "tiba": 0.5, "lebar": 16, "panjang": 150, "tarik": 48, "hentak": 46, "angkat": 1, "rehat": 1.8,
+        "kunci": 0.75, "terkam": 1.25, "laju": 300, "lorong": 18, "atkTerkam": 21, "balik": 2, "petua": 2, "cap": 2.8, "pecah": 3, "tiang": 10 } }
   }
 }

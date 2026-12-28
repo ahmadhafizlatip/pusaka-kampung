@@ -63,13 +63,21 @@ h1 { font-size: clamp(48px, 11cqw, 112px); line-height: .9; font-weight: 900; le
 #sari { position: absolute; left: 50%; bottom: 9%; translate: -50%; width: min(720px, calc(100cqw - 40px)); text-align: center; font-size: 19px; line-height: 1.45; text-shadow: 0 2px #0d0a12, 0 0 8px #0d0a12; text-wrap: balance; }
 #sari.atuk { font-style: italic; color: #e8d8b0; }
 #langkau { position: absolute; top: 15px; right: 15px; opacity: .85; }
+/* kredit penutup (Bab 6) dan adegan selepas kredit: latar telus, hanya butang Langkau */
+#kredit { position: fixed; inset: 0; background: #0d0a12; z-index: 4; overflow: hidden; text-align: center; }
+#kredit .gulung { position: absolute; left: 50%; top: 0; translate: -50%; width: min(640px, calc(100cqw - 40px)); display: grid; gap: 10px; text-shadow: 0 2px #0d0a12; }
+#kredit h1 { color: var(--gold); font-size: 30px; margin: 0 0 4px; } #kredit h2 { color: var(--gold); font-size: 22px; margin: 34px 0 0; }
+#kredit h3 { color: #cfc4da; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; margin: 22px 0 0; } #kredit p { margin: 0; line-height: 1.4; }
+#kredit.pasca { background: transparent; pointer-events: none; } #kredit.pasca .gulung { display: none; } #kredit.pasca #langkaukredit { pointer-events: auto; }
+#langkaukredit { position: absolute; top: 15px; right: 15px; opacity: .85; }
+#bosspip { display: flex; justify-content: center; gap: 8px; margin-top: 4px; } #bosspip i { width: 14px; height: 14px; border: 3px solid var(--ink); background: var(--gold); rotate: 45deg; } #bosspip i.patah { background: #3a3040; }
 #tetapan { position: fixed; left: 50%; top: 50%; translate: -50% -50%; width: min(420px, calc(100cqw - 24px)); display: grid; gap: 14px; padding: 16px; z-index: 5; }
 #tetapan header { display: flex; justify-content: space-between; align-items: center; } #ttitle { color: var(--gold); font-size: 22px; }
 #tetapan label { display: grid; grid-template-columns: 9.5em 1fr 3.2em; align-items: center; gap: 10px; } #tetapan output { text-align: right; }
 #tetapan input[type=range] { accent-color: var(--gold); width: 100%; height: 22px; }
 #tetapan #mute { justify-self: start; } #tetapan .note { font-weight: 400; font-size: 13px; color: #cfc4da; }
-@media (pointer: coarse) { #langkau .k, #tetapan .note { display: none; } }
-@container (max-width: 600px) or (max-height: 420px) { #sari { font-size: 15px; bottom: 6%; } #tetapan label { grid-template-columns: 7.5em 1fr 3em; } }
+@media (pointer: coarse) { #langkau .k, #langkaukredit .k, #tetapan .note { display: none; } }
+@container (max-width: 600px) or (max-height: 420px) { #kredit h1 { font-size: 24px; } #kredit h2 { font-size: 18px; } #sari { font-size: 15px; bottom: 6%; } #tetapan label { grid-template-columns: 7.5em 1fr 3em; } }
 body:has(#tetapan:not([hidden])) #title > * { opacity: .2; }
 
 /* kelengkapan: paper-doll, stat, guru */

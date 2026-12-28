@@ -42,7 +42,7 @@ export class Misi {
     this.reset();
   }
 
-  reset() { this.selesai = new Set(); this.kiraan = {}; this.ganjaran = new Set(); this.petunjuk = new Set(); this.pin = null; this.sasaran = {}; this.salinan = new Set(); this.aras = {}; }
+  reset() { this.selesai = new Set(); this.kiraan = {}; this.ganjaran = new Set(); this.petunjuk = new Set(); this.pin = null; this.sasaran = {}; this.salinan = new Set(); this.aras = {}; this.dedah = false; this.penutup = null; }
 
   done(id) { return this.selesai.has(id); }
   subDone(s) { return s.langkah.every((id) => this.done(id)); }
@@ -95,7 +95,7 @@ export class Misi {
   ready(c) { return !!(c.bila || c.bilaSemua) && (!c.bila || this.done(c.bila)) && (c.bilaSemua || []).every((id) => this.done(id)); }
   unlockClues() { return this.clues.filter((c) => !this.petunjuk.has(c.id) && this.ready(c)).map((c) => (this.petunjuk.add(c.id), c)); }
 
-  save() { return { selesai: [...this.selesai], kiraan: { ...this.kiraan }, ganjaran: [...this.ganjaran], petunjuk: [...this.petunjuk], pin: this.pin, sasaran: Object.fromEntries(Object.entries(this.sasaran).map(([k, v]) => [k, [...v]])), salinan: [...this.salinan], aras: { ...this.aras } }; }
+  save() { return { selesai: [...this.selesai], kiraan: { ...this.kiraan }, ganjaran: [...this.ganjaran], petunjuk: [...this.petunjuk], pin: this.pin, sasaran: Object.fromEntries(Object.entries(this.sasaran).map(([k, v]) => [k, [...v]])), salinan: [...this.salinan], aras: { ...this.aras }, dedah: this.dedah, penutup: this.penutup }; }
 
   // Pulangkan petunjuk yang baru terbuka semasa muat (contoh: simpanan lama sebelum titi_bekas wujud) untuk ringkasan.
   load(s) {
@@ -119,7 +119,14 @@ export class Misi {
     for (const id of Object.keys(this.kiraan)) if (this.steps[id].sasaran && !this.sasaran[id]) delete this.kiraan[id]; // kiraan tanpa sasaran: tidak sah
     for (const id of s.salinan || []) if (known(id)) this.salinan.add(id); // salinan bukti awal sampingan (tanpa maju)
     // takuk palang (Bab 5): hanya palang yang dikenali, nombor bulat 0-3
-    for (const [id, n] of Object.entries(s.aras || {})) if (Object.values(this.steps).some((q) => q.aras?.[id] != null) && Number.isInteger(n) && n >= 0 && n <= 3) this.aras[id] = n;
+    // serat penahan (Bab 6): penahan yang belum dilepaskan, 0 hingga urai-1
+    for (const [id, n] of Object.entries(s.aras || {})) {
+      const tuil = Object.values(this.steps).some((q) => q.aras?.[id] != null), urai = Object.values(this.steps).find((q) => q.urai && q.sasaran.includes(id));
+      if (Number.isInteger(n) && n >= 0 && (tuil ? n <= 3 : urai && n < urai.urai && !this.sasaranOf(urai.id).includes(id) && !this.done(urai.id))) this.aras[id] = n;
+    }
+    // Bab 6: identiti dalang (topeng jatuh) dan penutup tertunda (kredit, kemudian adegan selepas kredit)
+    this.dedah = !!s.dedah || this.done('muka_buka');
+    this.penutup = this.done('perigi_pulang') && ['kredit', 'pasca'].includes(s.penutup) ? s.penutup : null;
     this.pin = this.quests[s.pin] ? s.pin : null;
     return this.unlockClues(); // petunjuk wajib tetap ada walaupun simpanan lama tak merekodkannya
   }

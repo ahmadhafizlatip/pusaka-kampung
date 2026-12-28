@@ -15,13 +15,16 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | Freesound #168563 "railing scrape 1.wav" | https://freesound.org/people/luckydigs/sounds/168563/ | luckydigs | CC0 1.0 |
 | Freesound #178615 "The Rustle of a Bush" | https://freesound.org/people/Montacue/sounds/178615/ | Montacue | CC0 1.0 |
 | Freesound #182369 "Fire Crackling 01.mp3" | https://freesound.org/people/kingsrow/sounds/182369/ | kingsrow | CC0 1.0 |
+| Freesound #222523 "Deep Monster Growl" | https://freesound.org/people/uagadugu/sounds/222523/ | uagadugu | CC0 1.0 |
 | Freesound #241562 "hiss.wav" | https://freesound.org/people/Reitanna/sounds/241562/ | Reitanna | CC0 1.0 |
 | Freesound #277058 "Single Dog Bark" | https://freesound.org/people/kwahmah_02/sounds/277058/ | kwahmah_02 | CC0 1.0 |
 | Freesound #288941 "rat-squeak.wav" | https://freesound.org/people/toefur/sounds/288941/ | toefur | CC0 1.0 |
 | Freesound #29664 "sp6.aif" | https://freesound.org/people/tedthetrumpet/sounds/29664/ | tedthetrumpet | CC0 1.0 |
 | Freesound #336370 "Sink Drain Emptying 1" | https://freesound.org/people/JacksonML/sounds/336370/ | JacksonML | CC0 1.0 |
+| Freesound #345736 "NPX Deep Roar Echo 1.wav" | https://freesound.org/people/noahpardo/sounds/345736/ | noahpardo | CC0 1.0 |
 | Freesound #346695 "Body fall_01.wav" | https://freesound.org/people/deleted_user_2104797/sounds/346695/ | deleted_user_2104797 | CC0 1.0 |
 | Freesound #361771 "Hand Pump" | https://freesound.org/people/Jofae/sounds/361771/ | Jofae | CC0 1.0 |
+| Freesound #375556 "Gong (gong_smack_light1.wav)" | https://freesound.org/people/sgossner/sounds/375556/ | sgossner | CC0 1.0 |
 | Freesound #389590 "Swing Woosh" | https://freesound.org/people/Jofae/sounds/389590/ | Jofae | CC0 1.0 |
 | Freesound #398039 "water splash 2" | https://freesound.org/people/swordofkings128/sounds/398039/ | swordofkings128 | CC0 1.0 |
 | Freesound #402465 "Door Open Close Heavy Wooden Hard Loud Creak Seal Theatre" | https://freesound.org/people/LampEight/sounds/402465/ | LampEight | CC0 1.0 |
@@ -33,6 +36,7 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | Freesound #433839 "Slime 28.wav" | https://freesound.org/people/Archos/sounds/433839/ | Archos | CC0 1.0 |
 | Freesound #442773 "Big Water Splash" | https://freesound.org/people/qubodup/sounds/442773/ | qubodup | CC0 1.0 |
 | Freesound #443870 "water_flow_dam_close_loop.wav" | https://freesound.org/people/eardeer/sounds/443870/ | eardeer | CC0 1.0 |
+| Freesound #444332 "Rope Sound" | https://freesound.org/people/taybaren/sounds/444332/ | taybaren | CC0 1.0 |
 | Freesound #447930 "Step on a slug (Splat!) 2" | https://freesound.org/people/Breviceps/sounds/447930/ | Breviceps | CC0 1.0 |
 | Freesound #451945 "crickets and tropical birds village or backyard day like after rain India.flac" | https://freesound.org/people/kyles/sounds/451945/ | kyles | CC0 1.0 |
 | Freesound #452379 "Small Bell #2" | https://freesound.org/people/steffcaffrey/sounds/452379/ | steffcaffrey | CC0 1.0 |
@@ -115,15 +119,24 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | Kenney, *impact-sounds* `impactBell_heavy_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactBell_heavy_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactBell_heavy_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactBell_heavy_003.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactGlass_heavy_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactGlass_light_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactGlass_light_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactGlass_light_004.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactMetal_heavy_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactMetal_heavy_003.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactMetal_light_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactMetal_light_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactMetal_light_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactMetal_light_003.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactMetal_light_004.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactMetal_medium_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactMetal_medium_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactMetal_medium_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactMining_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactMining_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactMining_003.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactPlank_medium_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactPlank_medium_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactPlank_medium_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
@@ -157,8 +170,10 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | Kenney, *impact-sounds* `impactWood_heavy_003.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_heavy_004.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_light_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactWood_light_001.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_light_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_light_003.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
+| Kenney, *impact-sounds* `impactWood_light_004.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_medium_000.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *impact-sounds* `impactWood_medium_002.ogg` | https://kenney.nl/assets/impact-sounds | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
 | Kenney, *rpg-audio* `beltHandle1.ogg` | https://kenney.nl/assets/rpg-audio | Kenney Vleugels (Kenney.nl) | CC0 1.0 |
@@ -299,6 +314,23 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | `sfx/lap_1.ogg`, `sfx/lap_1.mp3` | Freesound #488068 "Footsteps_Mud_01.wav" (BenDrain); Kenney, *rpg-audio* `cloth1.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `cloth3.ogg` (Kenney Vleugels (Kenney.nl)) |
 | `sfx/jeriji_1.ogg`, `sfx/jeriji_1.mp3` | Freesound #336370 "Sink Drain Emptying 1" (JacksonML); Kenney, *impact-sounds* `impactMetal_heavy_001.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `impactMetal_medium_002.ogg` (Kenney Vleugels (Kenney.nl)) |
 | `sfx/cantum_1.ogg`, `sfx/cantum_1.mp3` | Kenney, *impact-sounds* `impactMetal_light_002.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *rpg-audio* `metalClick.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/urai_1.ogg`, `sfx/urai_1.mp3` | Freesound #444332 "Rope Sound" (taybaren); Kenney, *rpg-audio* `cloth2.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/urai_2.ogg`, `sfx/urai_2.mp3` | Freesound #444332 "Rope Sound" (taybaren); Kenney, *rpg-audio* `cloth4.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/gemuruh_1.ogg`, `sfx/gemuruh_1.mp3` | Freesound #345736 "NPX Deep Roar Echo 1.wav" (noahpardo); Kenney, *impact-sounds* `impactMining_001.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/gemuruh_2.ogg`, `sfx/gemuruh_2.mp3` | Freesound #222523 "Deep Monster Growl" (uagadugu); Kenney, *impact-sounds* `impactMining_003.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/gemuruh_air_1.ogg`, `sfx/gemuruh_air_1.mp3` | Freesound #442773 "Big Water Splash" (qubodup); Freesound #443870 "water_flow_dam_close_loop.wav" (eardeer); Kenney, *impact-sounds* `impactMining_002.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/logam_1.ogg`, `sfx/logam_1.mp3` | Kenney, *impact-sounds* `impactBell_heavy_003.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `impactMetal_light_004.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/jatuh_1.ogg`, `sfx/jatuh_1.mp3` | Kenney, *impact-sounds* `impactWood_light_001.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `impactWood_light_004.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/tarik_1.ogg`, `sfx/tarik_1.mp3` | Freesound #444332 "Rope Sound" (taybaren); Freesound #877976 "Swish Swipe Short" (Qvantor) |
+| `sfx/dentum_1.ogg`, `sfx/dentum_1.mp3` | Freesound #504626 "BODY FALL - V HVY - DIRT" (leonelmail); Kenney, *impact-sounds* `impactPunch_heavy_004.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `impactWood_heavy_003.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/derap_1.ogg`, `sfx/derap_1.mp3` | Kenney, *impact-sounds* `footstep_concrete_000.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `footstep_concrete_001.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `footstep_concrete_002.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/terkam_1.ogg`, `sfx/terkam_1.mp3` | Freesound #855844 "Whoosh - Long Bamboo stick - OS ST 13" (Sadiquecat); Kenney, *rpg-audio* `cloth1.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/runtuh_1.ogg`, `sfx/runtuh_1.mp3` | Freesound #346695 "Body fall_01.wav" (deleted_user_2104797); Kenney, *impact-sounds* `impactPlank_medium_002.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `impactWood_heavy_004.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/retak_logam_1.ogg`, `sfx/retak_logam_1.mp3` | Kenney, *impact-sounds* `impactGlass_light_002.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `impactMetal_light_001.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/retak_logam_2.ogg`, `sfx/retak_logam_2.mp3` | Kenney, *impact-sounds* `impactGlass_light_004.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `impactMetal_light_003.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/pecah_1.ogg`, `sfx/pecah_1.mp3` | Freesound #375556 "Gong (gong_smack_light1.wav)" (sgossner); Kenney, *impact-sounds* `impactGlass_heavy_002.ogg` (Kenney Vleugels (Kenney.nl)); Kenney, *impact-sounds* `impactMetal_heavy_003.ogg` (Kenney Vleugels (Kenney.nl)) |
+| `sfx/naik_1.ogg`, `sfx/naik_1.mp3` | Freesound #443870 "water_flow_dam_close_loop.wav" (eardeer) |
+| `sfx/dayung_1.ogg`, `sfx/dayung_1.mp3` | Freesound #398039 "water splash 2" (swordofkings128); Freesound #838025 "bubble lapping  wave on concrete pier" (bruno.auzet); Freesound #841834 "Small Puddle Splash" (Robo9418) |
 | `sfx/level_1.ogg`, `sfx/level_1.mp3` | Freesound #487737 "Demung 2.wav" (duniapanggung); Freesound #487739 "DEMUNG 3.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung) |
 | `sfx/ilmu_1.ogg`, `sfx/ilmu_1.mp3` | Freesound #466768 "MACHADO_JOANNA_2018_2019_GONG.wav.wav" (iut_Paris8); Freesound #735855 "French gong 2" (Logicogonist) |
 | `sfx/talk_1.ogg`, `sfx/talk_1.mp3` | Kenney, *rpg-audio* `bookFlip3.ogg` (Kenney Vleugels (Kenney.nl)) |
@@ -365,6 +397,8 @@ Setiap fail ada dua format: `.ogg` (utama) dan `.mp3` (sandaran untuk browser ta
 | `suasana/amb_jeti_tali_1.ogg`, `suasana/amb_jeti_tali_1.mp3` | Freesound #838025 "bubble lapping  wave on concrete pier" (bruno.auzet); Freesound #862995 "26.07.04- Creaky Playground Swing - Rope Friction 1" (Valerie-Vivegnis) |
 | `suasana/amb_jeti_1.ogg`, `suasana/amb_jeti_1.mp3` | Freesound #607071 "Water droplets falling in a cave.wav" (radioscoopfi); Freesound #838025 "bubble lapping  wave on concrete pier" (bruno.auzet) |
 | `suasana/amb_gua_1.ogg`, `suasana/amb_gua_1.mp3` | Freesound #553080 "Ambiance_Atmosphere_Cave_Loop_Stereo.ogg" (Nox_Sound); Freesound #607071 "Water droplets falling in a cave.wav" (radioscoopfi) |
+| `suasana/amb_bukit_1.ogg`, `suasana/amb_bukit_1.mp3` | Freesound #553080 "Ambiance_Atmosphere_Cave_Loop_Stereo.ogg" (Nox_Sound); Freesound #607071 "Water droplets falling in a cave.wav" (radioscoopfi) |
+| `suasana/amb_perigi_1.ogg`, `suasana/amb_perigi_1.mp3` | Freesound #443870 "water_flow_dam_close_loop.wav" (eardeer); Freesound #553080 "Ambiance_Atmosphere_Cave_Loop_Stereo.ogg" (Nox_Sound) |
 | `calon/level_b_1.ogg`, `calon/level_b_1.mp3` | Freesound #466768 "MACHADO_JOANNA_2018_2019_GONG.wav.wav" (iut_Paris8); Freesound #487737 "Demung 2.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung); Freesound #735855 "French gong 2" (Logicogonist) |
 | `calon/level_c_1.ogg`, `calon/level_c_1.mp3` | Freesound #148787 "GamMd1.wav" (thezephyr); Freesound #29664 "sp6.aif" (tedthetrumpet); Freesound #487739 "DEMUNG 3.wav" (duniapanggung); Freesound #487740 "demung 4.wav" (duniapanggung) |
 

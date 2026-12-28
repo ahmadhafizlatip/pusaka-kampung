@@ -258,7 +258,7 @@ export function run() {
   // 12. nama dalang: data, NPC dan jurnal setiap langkah Bab 3
   const visible = JSON.stringify([S.misi, S.petunjuk, S.quest, S.titik, S.adegan, Object.values(S.reaksi), Object.values(S.npcs).map((n) => [n.name, n.shop, n.lines])]);
   ok(!SECRET.test(visible), 'nama dalang dalam data Bab 3');
-  for (let i = m.mainLine.indexOf('tamat'); i <= m.mainLine.length; i++) {
+  for (let i = m.mainLine.indexOf('tamat'); i <= m.mainLine.indexOf('muka_buka'); i++) { // Bab 6: nama sebenar hanya selepas topeng jatuh
     prep({ done: m.mainLine.slice(0, i).concat(i > m.mainLine.indexOf('arus_roda') ? ['kira_mula', 'bidan_mula'] : []), map: i > 14 && i < 19 ? 'bendang' : 'kampung' });
     ui.openPanel('jurnal');
     for (const t of ['utama', 'sampingan', 'petunjuk']) { ui.tab = t; ui.render(); ok(!SECRET.test(document.getElementById('panel').textContent), `jurnal ${t} langkah ${i}`); }

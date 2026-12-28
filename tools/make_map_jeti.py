@@ -101,7 +101,9 @@ data = {
     "spawn": {"x": W(24), "y": W(42)}, "masuk": {"x": W(24), "y": W(42)},
     "larang": ",ez", "zon": {"kolam": [10 * T, 4 * T, 38 * T, 16 * T], "gua": [5 * T, 16 * T, 43 * T, 27 * T]},
     "pelantar": {"pusat": PELANTAR, "separuh": 2.5 * T},
-    "exits": [{"x": W(24), "y": 47 * T + 8, "r": 18, "to": "kampung", "tx": 15 * T, "ty": 3 * T}], "objects": objs,
+    "exits": [{"x": W(24), "y": 47 * T + 8, "r": 18, "to": "kampung", "tx": 15 * T, "ty": 3 * T},
+              {"x": W(35), "y": 4 * T + 8, "r": 14, "to": "bukit", "tx": W(24), "ty": W(42), "needs": "turun_atuk",   # pintasan dua hala (Bab 6)
+               "kunci": "Pintu ke bukit berpalang dari dalam."}], "objects": objs,
     "npcs": [{"id": "din", "x": W(24) - 24, "y": W(38)}],
     "enemies": [{"type": "ketam_gua", "x": W(x), "y": W(y), "selepas": "sampan_lepas"} for x, y in ((8, 18), (40, 18))],
     "boss": {"type": "belut_gergasi", "x": W(24), "y": W(12)},

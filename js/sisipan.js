@@ -329,6 +329,56 @@ Object.assign(ART, {
     layer(P, 24, 16, (L) => { L.r(13, 1, 1, 14, C.kayu[0]); L.r(20, 1, 1, 14, C.kayu[0]); for (let k = 0; k < 4; k++) L.p(21, 13 - k * 3, k <= n ? C.gading[2] : C.batu[0]); L.r(12, 12 - n * 3, 10, 2, n === m && Math.floor(t * 3) % 2 ? C.emas[2] : C.kayu[2]); });
   },
 });
+// ---- Bab 6 ----
+C.hujan = ['#232332', '#3c3c50', '#5e5e78']; C.rambut = ['#2e282e', '#342826', '#4c444c']; C.tali = ['#8f7553', '#c9ad7f', '#e8d4a8'];
+// wajah 9x10: topeng ombak (gading, dua lengkung) atau wajah pendayung (kulit, rambut pendek); tudung kain hujan
+const MUKA = ['..hhhhh..', '.hhrrrhh.', 'hhrrrrrhh', 'hkkkkkkkh', 'hkeKkeKkh', 'hkkkkkkkh', 'hkkkKkkkh', 'hkkmmmkkh', '.hkkkkkh.', '..hhhhh..'];
+const MASK = ['..hhhhh..', '.hhgggghh', 'hhgbgbgbh', 'hgggggggh', 'hgeggegg.', 'hgggggggh', 'hgnggnggh', 'hgggggggh', '.hgggggh.', '..hhhhh..'];
+const wajah = (L, x, y, rows) => grid(L, x, y, rows, { h: C.hujan[1], r: C.rambut[1], k: C.kulit[1], K: C.kulit[2], e: OUT, m: C.kulit[0], g: C.gading[1], b: C.baju[2], n: C.baju2[1] });
+// surat lipat atuk: separuh gambar tuil dan anak panah; lipatan dicantum pada ukiran bibir perigi
+const lipat = (cantum) => (P, t) => {
+  P.r(0, 0, 24, 16, C.batu[0]); for (let y = 3; y < 16; y += 5) P.r(0, y, 24, 1, C.batu[1]);
+  layer(P, 24, 16, (L) => { L.r(2, 2, 10, 12, C.gading[1]); L.r(2, 2, 10, 1, C.gading[2]); for (let y = 4; y < 14; y += 3) L.p(11, y, C.gading[0]);
+    L.r(5, 5, 1, 7, C.kayu[1]); L.r(4, 4, 3, 2, C.kayu[2]); L.r(3, 11, 6, 2, C.batu[1]); L.r(7, 8, 4, 1, C.baju[2]); L.p(10, 7, C.baju[2]); L.p(10, 9, C.baju[2]); });
+  if (!cantum) return;
+  const ok = t > 0.4;
+  layer(P, 24, 16, (L) => { L.r(12, 2, 10, 12, C.batu[2]); L.r(12, 8, 7, 1, C.baju[2]); L.p(18, 7, C.baju[2]); L.p(18, 9, C.baju[2]); L.r(15, 3, 1, 5, C.baju[2]); L.p(14, 4, C.baju[2]); L.p(16, 4, C.baju[2]); });
+  if (ok && Math.floor(t * 3) % 2) { P.p(11, 8, C.emas[2]); P.p(12, 8, C.emas[2]); }
+};
+Object.assign(ART, {
+  // ukiran atuk di dinding perut bukit: sampan, tiga simpul dan mata air
+  ukiran(P, t) {
+    P.r(0, 0, 24, 16, C.batu[0]); for (let y = 2; y < 16; y += 4) for (let x = (y % 3) * 3; x < 24; x += 7) P.r(x, y, 3, 1, C.batu[1]);
+    layer(P, 24, 16, (L) => { L.r(4, 4, 16, 2, C.kayu[0]); L.r(6, 6, 12, 1, C.kayu[0]); L.r(15, 1, 1, 3, C.kayu[0]); });
+    for (const x of [5, 11, 17]) layer(P, 24, 16, (L) => { L.r(x, 9, 3, 1, C.tali[1]); L.r(x, 11, 3, 1, C.tali[1]); L.p(x, 10, C.tali[1]); L.p(x + 2, 10, C.tali[1]); });
+    const k = Math.floor(t * 2) % 3; P.r(10, 13, 4, 2, C.guaair[1]); P.p(11 + (k % 2), 13, C.guaair[2]);
+  },
+  lipat: lipat(false), lipat_cantum: lipat(true),
+  muka_topeng(P, t) { P.r(0, 0, 24, 16, C.guaair[0]); P.r(0, 13, 24, 3, C.batu[0]); layer(P, 24, 16, (L) => wajah(L, 7, 3, MASK)); },
+  // topeng terlepas: wajah sebenar Waris Tambang; topeng jatuh ke bawah bingkai
+  muka_waris(P, t) {
+    const u = Math.min(1, t / 0.5);
+    P.r(0, 0, 24, 16, C.guaair[0]); P.r(0, 13, 24, 3, C.batu[0]);
+    layer(P, 24, 16, (L) => wajah(L, 7, 3, MUKA));
+    layer(P, 24, 16, (L) => grid(L, 15, 3 + Math.round(u * 8), ['ggggg', 'gbgbg', 'gegeg', 'ggggg'], { g: C.gading[1], b: C.baju[2], e: OUT }));
+  },
+  // cap emas ditekan pada tapak tangan; air di salur tidak bergerak (garisan beku)
+  cap_tekan(P, t) {
+    const d = t < 0.4 ? 0 : 1;
+    P.r(0, 0, 24, 16, C.guaair[1]); for (let y = 3; y < 16; y += 4) P.r(2, y, 20, 1, C.guaair[2]);
+    layer(P, 24, 16, (L) => { L.r(4, 9 - d * 2, 9, 5, C.hujan[1]); L.r(13, 9 - d * 2, 6, 4, C.kulit[1]); L.r(13, 9 - d * 2, 6, 1, C.kulit[2]); });
+    layer(P, 24, 16, (L) => { grid(L, 13, 1 + d * 2, CAP.slice(0, 6).map((r) => r.slice(0, 7)), { L: C.emas[1] }); });
+    if (d && Math.floor(t * 4) % 2) P.p(19, 3, C.emas[2]);
+  },
+  // selepas kredit: lumpur disapu dari tanda mata air kedua pada papan terbalik
+  mata_air(P, t) {
+    P.r(0, 0, 24, 16, C.kayu[1]); for (let y = 0; y < 16; y += 5) { P.r(0, y, 24, 1, C.kayu[0]); P.r(0, y + 1, 24, 1, C.kayu[2]); }
+    layer(P, 24, 16, (L) => { L.r(7, 4, 10, 8, C.guaair[1]); L.r(9, 6, 6, 4, C.guaair[2]); L.r(11, 7, 2, 2, C.guaair[0]); });
+    const u = Math.min(1, Math.max(0, (t - 0.6) / 3.4)), w = Math.round((1 - u) * 14);
+    if (w > 0) { P.r(5 + 14 - w, 3, w, 10, C.lumpur[1]); for (let y = 4; y < 13; y += 3) P.r(5 + 14 - w, y, Math.max(1, w - 2), 1, C.lumpur[0]); }
+    if (u > 0 && u < 1) layer(P, 24, 16, (L) => { const x = 4 + 14 - w; L.r(x, 2, 3, 12, C.kayu[2]); L.r(x + 1, 2, 1, 12, C.kulit[1]); });
+  },
+});
 const SIZE = { serpih: [11, 8], rak: [40, 24] };
 // sisipan berpasangan dengan label tetap
 const SET = {

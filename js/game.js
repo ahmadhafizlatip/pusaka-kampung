@@ -19,6 +19,7 @@ const SOLID = {
   pam: { r: 7 }, acuan: { r: 6 }, rak_acuan: { hw: 18, hl: 4 }, pintu_pentas: { hw: 40, hl: 4 }, palang: { hw: 22, hl: 3 },
   pondok_tambang: { hw: 30, hl: 13 }, daftar: { r: 6 }, dulang: { r: 6 }, loceng: { r: 4 }, buritan: { hw: 20, hl: 7 }, tambat: { r: 4 }, tiang_jeti: { r: 4 }, // Bab 5
   air_pasang: { hw: 24, hl: 48 }, palang_gua: { r: 6 }, batu_takuk: { r: 6 }, batu_lumut: { r: 7 }, jeriji: { hw: 24, hl: 6 }, pintu_bukit: { hw: 20, hl: 6 },
+  ukiran_atuk: { hw: 16, hl: 5 }, penahan: { r: 7 }, pintu_utara: { hw: 26, hl: 6 }, tiang_arena: { r: 9 }, tuil_perigi: { r: 6 }, kulat: { r: 3 }, // Bab 6
 };
 const PEJAL = 'xXWBR'; // tile sempadan pejal, dinding jelapang (Bab 3), dinding kayu dan bata balai (Bab 4), dinding gua (Bab 5)
 // Kawasan untuk skrin peta dan suasana: peta, segi empat dalam peta (unit dunia) bagi sub-kawasan, langkah yang
@@ -34,6 +35,8 @@ export const KAWASAN = {
   kolam: { peta: 'jeti', nama: 'Kolam Belut', zon: 'kolam', selepas: 'aras_palang' },
   gua: { peta: 'jeti', nama: 'Gua Pasang Surut', zon: 'gua', selepas: 'sampan_lepas' },
   jeti: { peta: 'jeti', nama: 'Jeti Lama', selepas: 'din_pelan' },
+  perigi: { peta: 'bukit', nama: 'Dasar Perigi', zon: 'perigi', selepas: 'tiga_ikat' },
+  bukit: { peta: 'bukit', nama: 'Perut Bukit', selepas: 'turun_atuk' },
 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -48,7 +51,8 @@ export class Game {
       map,
       objects: map.objects.map((o) => ({ ...o, turn: ((o.turn || 0) * Math.PI) / 180, solid: o.r ? { r: o.r } : SOLID[o.type] })),
       npcs: [...map.npcs.map((n) => ({ ...n, ...story.npcs[n.id] })), ...extra.filter(([, n]) => n.map === id).map(([k, n]) => ({ id: k, ...n })),
-        ...Object.entries(story.npcs).filter(([k, n]) => n.peta === id && !map.npcs.some((m) => m.id === k)).map(([k, n]) => ({ id: k, ...n }))]
+        ...Object.entries(story.npcs).filter(([k, n]) => n.peta === id && !map.npcs.some((m) => m.id === k)).map(([k, n]) => ({ id: k, ...n })),
+        ...Object.entries(story.npcs).flatMap(([k, n]) => (n.lain || []).filter((l) => l.peta === id).map((l) => ({ id: k, ...n, lain: null, ...l })))]
         .map((n) => ({ ...n, ...(guru.guru?.[n.id] && { guru: guru.guru[n.id] }), face: n.face || [0, 1], solid: { r: 6 } })),
     };
     this.kampung = kampung ? new Kampung(this, kampung) : null; // gerai, jual beli, penduduk (data/kampung.json)
@@ -75,12 +79,13 @@ export class Game {
     });
   }
 
-  // NPC yang muncul atau hilang ikut langkah (Bab 5: Pendayung tutup kedai, peti bekal Din di paya). Senarai diubah
+  // NPC yang muncul atau hilang ikut langkah (Bab 5: Pendayung tutup kedai, peti bekal Din di paya; Bab 6: `keluar` [dari, hingga]
+  // untuk Tok yang turun ke galeri). Senarai diubah
   // di tempat supaya rujukan this.npcs kekal sah; `semua` disimpan sekali, selepas penduduk kampung ditambah.
   syncNpc() {
     for (const w of Object.values(this.worlds)) {
       w.semua ||= [...w.npcs];
-      const ada = w.semua.filter((n) => (!n.muncul || this.misi.done(n.muncul)) && !(n.hilang && this.misi.done(n.hilang)));
+      const ada = w.semua.filter((n) => (!n.muncul || this.misi.done(n.muncul)) && !(n.hilang && this.misi.done(n.hilang)) && !(n.keluar && this.misi.done(n.keluar[0]) && !this.misi.done(n.keluar[1])));
       if (ada.length !== w.npcs.length || ada.some((n, i) => w.npcs[i] !== n)) w.npcs.splice(0, w.npcs.length, ...ada);
     }
   }
@@ -138,6 +143,9 @@ export class Game {
     if (o.type === 'jeriji' && this.misi.done('belut_jatuh')) return 'jeriji_buka';
     if (o.type === 'buritan' && this.misi.done('nama_lap')) return 'buritan_bersih';
     if (o.type === 'loceng' && this.misi.done('baju_tali')) return 'loceng_tali';
+    if (o.type === 'penahan') { const st = this.misi.steps.tiga_ikat; return `penahan${this.misi.done('tiga_ikat') || this.misi.sasaranOf('tiga_ikat').includes(o.penahan) ? 0 : st.urai - (this.misi.aras[o.penahan] || 0)}`; } // Bab 6: serat terurai satu demi satu
+    if (o.type === 'tiang_arena' && this.tiangRata(o)) return 'tunggul';
+    if (o.type === 'pintu_bukit' && this.misi.reached('turun_atuk')) return 'pintu_bukit_buka';
     if (o.type === 'pintu_air' && this.misi.done('kait_elak') && !this.enemies.some((e) => this.bal.enemies[e.type].kait && !e.dead)) return 'pintu_air_tutup';
     return null;
   }
@@ -341,9 +349,11 @@ export class Game {
   }
 
   maybeSpawnBoss() {
-    const type = this.map.boss?.type;
-    if (type && (this.misi.find('kill', type).length || this.misi.find('bertahan', type).length) && !this.enemies.some((e) => e.type === type))
-      this.enemies.push(this.spawn(this.map.boss));
+    const type = this.map.boss?.type, b = type && this.bal.enemies[type], m = this.misi;
+    // Waris Tambang berdiri di batu mata air dari tiga_ikat (bertopeng, tidak menyerang) hingga adegan menang
+    const want = b?.waris ? m.done('tiga_ikat') && !m.done('perigi_pulang') : type && (m.find('kill', type).length || m.find('bertahan', type).length);
+    if (want && !this.enemies.some((e) => e.type === type)) { const e = this.spawn(this.map.boss); if (b.waris) { e.patah = []; if (m.done('cap_pecah')) e.fasa = 'kalah'; } this.enemies.push(e); }
+    if (b?.waris && !want) this.enemies = this.enemies.filter((e) => e.type !== type);
   }
 
   // beri item quest; pakai terus kalau slot kosong (Baju Melayu dikira kosong) atau senjatanya lebih kuat
@@ -361,7 +371,11 @@ export class Game {
     if (id === 'selak_buka') this.keluarT = this.time; // dua pekerja mula berjalan keluar
     if (r.reward?.gold) this.player.gold += r.reward.gold;
     if (r.reward?.item) this.award(r.reward.item);
+    if (r.reward && r.step.xp) this.gainXp(r.step.xp); // Bab 6: XP bos dibayar sekali pada cap_pecah (lawan tidak tumpas)
     if (id === 'belut_jatuh') this.hanyutT = this.time; // serpihan cincin hanyut dari jeriji ke dulang pondok
+    if (id === 'muka_buka') this.misi.dedah = true; // identiti direkod walaupun adegan dilangkau
+    if (id === 'cap_pecah') { const w = this.waris; if (w) Object.assign(w, { fasa: 'kalah', act: null, cap: null }); this.emit('capPecah', w || this.player); }
+    if (id === 'perigi_pulang') this.misi.penutup = 'kredit'; // kredit tertunda sehingga adegan selepas kredit tamat atau dilangkau
     this.syncChests(); this.syncNpc(); this.syncLiar(); this.maybeSpawnBoss();
     this.emit('quest', r);
   }
@@ -493,7 +507,7 @@ export class Game {
     }
     for (const list of [this.objects, this.npcs]) for (const o of list) {
       const s = o.solid;
-      if (!s || !this.active(o) || Math.abs(o.x - x) > 60 || Math.abs(o.y - y) > 60) continue;
+      if (!s || !this.active(o) || Math.abs(o.x - x) > 60 || Math.abs(o.y - y) > 60 || (o.type === 'tiang_arena' && this.tiangRata(o))) continue;
       if (s.r) { if (Math.hypot(o.x - x, o.y - y) < s.r + r) return true; continue; }
       const c = Math.cos(o.turn), n = Math.sin(o.turn), dx = x - o.x, dy = y - o.y;
       const lx = Math.abs(dx * c + dy * n), ly = Math.abs(-dx * n + dy * c);
@@ -598,6 +612,7 @@ export class Game {
     const p = this.player, b = this.bal.player;
     p.attackT = b.attackTime; p.cool = b.cooldown;
     this.emit('swing');
+    this.hayun = (this.hayun || 0) + 1; this.biasa = true; // Bab 6: cap hanya pecah oleh serangan biasa, satu kepingan setiap hayunan
     for (const e of this.enemies) {
       if (e.dead || this.bal.enemies[e.type].still) continue; // sasaran latihan hanya kena ilmu
       const r = this.bal.enemies[e.type].radius, d = dist(e, p);
@@ -606,11 +621,13 @@ export class Game {
       if (d > r + 6 && cos < Math.cos(b.arc)) continue;
       this.strike(e, 1);
     }
+    this.biasa = false;
   }
 
   strike(e, power, from = this.player) {
     if (this.bal.enemies[e.type].kebal) { e.hurt = 0.1; return this.emit('percik', e); } // Si Bertopeng: galah menepis, tiada kerosakan
     if (this.bal.enemies[e.type].belut && !this.belutTimbul(e)) return; // Belut Gergasi: tidak boleh diserang ketika menyelam
+    if (this.bal.enemies[e.type].waris && this.warisTepis(e)) return;
     const D = this.derive(), d = dist(e, from) || 1, crit = this.rand() < D.crit;
     const b = this.bal.enemies[e.type], weak = e.rest > 0 ? b.charge?.weak ?? 1 : e.lemah || 1; // lebih sakit semasa pening atau ikatan terjulur
     const dmg = Math.round((D.atk + this.rand() * 2) * power * weak * (crit ? D.critX : 1)), k = b.still || e.act?.fase === 'serang' ? 0 : b.knock ?? (b.boss ? 50 : 210);
@@ -618,6 +635,7 @@ export class Game {
     e.hp -= dmg; e.hurt = 0.18;
     e.kx = ((e.x - from.x) / d) * k; e.ky = ((e.y - from.y) / d) * k;
     this.emit('hit', { e, dmg, crit });
+    if (b.waris && e.hp <= 0) return this.wBabak2(e); // sempadan babak: baki kerosakan dihentikan
     if (e.hp <= 0) this.kill(e);
   }
 
@@ -760,7 +778,13 @@ export class Game {
     if (b.bahan && !e.temp) this.loot(e, ...b.bahan);
     if (b.liar && e.key) this.mati[e.key] = this.time;
     this.emit('kill', e);
-    p.xp += b.xp;
+    this.gainXp(b.xp);
+    this.notify('kill', e.type);
+  }
+
+  gainXp(n) {
+    const p = this.player;
+    p.xp += n;
     while (p.xp >= this.xpNeed) { // asas tahap kekal (+HP, +ATK); mata latihan bebas sehingga tahap had
       p.xp -= this.xpNeed; p.level++;
       p.maxHp += this.bal.level.hp; p.atk += this.bal.level.atk;
@@ -768,7 +792,6 @@ export class Game {
       p.mata += pts; p.hp = this.maxHp;
       this.emit('level', { mata: pts });
     }
-    this.notify('kill', e.type);
   }
 
   drop(type, e) {
@@ -790,6 +813,7 @@ export class Game {
     }
     e.hurt = Math.max(0, e.hurt - dt);
     if (b.belut) return this.updateBelut(e, b, dist(e, p), dt);
+    if (b.waris) return this.updateWaris(e, b, dist(e, p), dt);
     this.knock(e, dt, b.charge ? 10 : b.radius * 0.7); // mesti sama dengan radius gerakan
     const d = dist(e, p), far = dist(e, e.home);
     if (b.sekam) return this.updateSekam(e, b, d, dt);
@@ -955,7 +979,7 @@ export class Game {
   get bossNear() {
     const p = this.player, e = this.enemies.find((x) => this.bal.enemies[x.type].boss && !x.dead);
     const b = e && this.bal.enemies[e.type];
-    return e && b.bar !== false && Math.hypot(e.x - p.x, e.y - p.y) < 190 && (!(b.sekam || b.belut) || e.fasa) ? e : null;
+    return e && b.bar !== false && Math.hypot(e.x - p.x, e.y - p.y) < 190 && (!(b.sekam || b.belut || b.waris) || (e.fasa && e.fasa !== 'kalah')) ? e : null;
   }
   // Si Bertopeng sedang menyerang (lagu kait; tiada bar HP atau lapisan tempur)
   get tempur() { return this.enemies.some((e) => this.bal.enemies[e.type].kait && !e.dead && ['bidik', 'kunci', 'undur', 'sangkut'].includes(e.fasa)); }
@@ -1027,6 +1051,138 @@ export class Game {
       if (e.t < K.bidik + K.tiba + 0.3) a.t = e.t; else e.act = null;
       if (e.t < K.bidik + K.tiba + 0.8) walk(home.x, home.y - 22, b.speed); else walk(home.x, home.y, b.speed);
       if (e.t >= K.kitar) Object.assign(e, { fasa: 'bidik', t: 0, act: null });
+    }
+  }
+
+  // ---- Waris Tambang (Bab 6): dasar perigi, tiga babak ----
+  // Sebelum pengakuan: berdiri bertopeng di batu, tidak menyerang. Pertarungan bermula bila pemain masuk arena selepas muka_buka.
+  // Babak 1 (HP 360): bidik kait 1 s, kait menarik hingga 48 unit tanpa kerosakan (berhenti di halangan), bulatan hentak 46 dikunci,
+  //   dentum selepas 1 s (ATK 20), rehat 1.8 s. HP habis: baki kerosakan dihentikan, babak 2.
+  // Babak 2 (tiga simpul, galah_lumpuh 3): dari pusat garis terkam melalui pemain, kunci 0.75 s, derap, terkam 1.25 s pada 300
+  //   hingga tiang pertama di laluan (kait tersangkut, simpul putus, tiang jadi tunggul) atau tepi arena; kena pemain dahulu:
+  //   21 ATK dan terkam berhenti. Kembali ke pusat selepas 2 s. Dua kali gagal: petua.
+  // Babak 3 (cap_pecah 3): cap diangkat 2.8 s; satu serangan biasa = satu kepingan (paling banyak satu setiap hayunan). Masa tamat:
+  //   hentak babak 1 sekali, kemudian cap dibuka semula; retakan kekal. Kepingan ketiga: semua bahaya berhenti ('kalah').
+  // Titik sambung: sebelum galah (HP penuh, tiang tegak), selepas galah_lumpuh (babak 3, tunggul). Keluar arena = mula semula.
+  perigiArena(o) { const Z = this.map.zon?.perigi; return !!Z && o.x >= Z[0] && o.x < Z[2] && o.y >= Z[1] && o.y < Z[3]; }
+  get waris() { return this.enemies.find((e) => this.bal.enemies[e.type].waris && !e.dead) || null; }
+  get akhir() { const e = this.waris; return !!e && !!e.fasa && e.fasa !== 'kalah'; }
+  tiangRata(o) { return this.misi.done('galah_lumpuh') || !!this.waris?.patah?.includes(o.tiang); }
+  warisTepis(e) {
+    if (e.babak === 3 && e.fasa === 'cap' && this.biasa && e.capHayun !== this.hayun) { // cap: satu kepingan setiap hayunan
+      e.capHayun = this.hayun; e.hurt = 0.18;
+      const st = this.misi.find('bertahan', e.type)[0]?.step;
+      if (st?.id === 'cap_pecah') { const n = this.misi.count(st.id) + 1; this.emit('capRetak', { e, n, of: st.count }); this.advance(st.id); }
+      return true;
+    }
+    if (e.babak === 1 && e.fasa && e.fasa !== 'balik') return false; // babak 1: HP
+    e.hurt = 0.1; this.emit('percik', e); return true; // galah menepis
+  }
+  wMula(e) {
+    Object.assign(e, { babak: this.misi.done('galah_lumpuh') ? 3 : 1, fasa: 'balik', t: 0, act: null, hp: e.maxHp, patah: [], gagal: 0, petua: false, cap: null });
+    this.emit('warisMula', e);
+  }
+  wReset(e) {
+    Object.assign(e, this.spawn(this.map.boss), { patah: [] });
+    for (const id of ['galah_lumpuh', 'cap_pecah']) delete this.misi.kiraan[id];
+  }
+  wBabak2(e) { e.hp = 0; Object.assign(e, { babak: 2, fasa: 'balik', t: 0, act: null }); this.emit('babak', { e, n: 2 }); }
+  // panjang lorong terkam: tiang tegak pertama dalam laluan (kait tersangkut) atau tepi arena
+  wLorong(e, dir) {
+    const [x0, y0, x1, y1] = this.map.arena.tepi, W = this.bal.enemies[e.type].waris;
+    const ke = (v, a, b) => (v > 0 ? b / v : v < 0 ? a / v : Infinity);
+    let best = { jauh: Math.max(0, Math.min(ke(dir[0], x0 - e.x, x1 - e.x), ke(dir[1], y0 - e.y, y1 - e.y))), tiang: null };
+    for (const o of this.objects) if (o.type === 'tiang_arena' && !this.tiangRata(o)) {
+      const dx = o.x - e.x, dy = o.y - e.y, along = dx * dir[0] + dy * dir[1], side = Math.abs(-dx * dir[1] + dy * dir[0]);
+      if (along > 0 && side < W.lorong / 2 + W.tiang && along - W.tiang < best.jauh) best = { jauh: Math.max(0, along - W.tiang), tiang: o.tiang };
+    }
+    return best;
+  }
+  wGagal(e) {
+    const W = this.bal.enemies[e.type].waris;
+    e.gagal++; Object.assign(e, { fasa: 'pulih', t: 0 });
+    if (e.gagal >= W.petua && !e.petua) { e.petua = true; this.emit('petua', this.misi.steps.galah_lumpuh.petua); }
+  }
+  updateWaris(e, b, d, dt) {
+    const W = b.waris, p = this.player, m = this.misi, R = this.bal.player.radius;
+    const walk = (tx, ty, sp) => { const l = Math.hypot(tx - e.x, ty - e.y) || 1; if (l > 1) { e.face = [(tx - e.x) / l, (ty - e.y) / l]; this.move(e, e.face[0] * Math.min(l, sp * dt), e.face[1] * Math.min(l, sp * dt), 4); e.moving = true; e.walk += (dt * sp) / 7; } return l; };
+    e.moving = false;
+    if (e.fasa === 'kalah') return;
+    if (!e.fasa) { // menunggu di batu; boleh berundur sebelum bertarung
+      if (Math.hypot(e.x - e.home.x, e.y - e.home.y) > 3) walk(e.home.x, e.home.y, b.speed); else e.face = [0, 1];
+      if (m.done('muka_buka') && !m.done('cap_pecah') && this.perigiArena(p) && p.hp > 0 && !this.henti) this.wMula(e);
+      return;
+    }
+    if (!this.perigiArena(p) || p.hp <= 0) { this.wReset(e); this.emit('warisBalik', e); return; } // keluar arena: kembali ke titik simpan
+    e.t += dt;
+    const l = d || 1, aim = [(p.x - e.x) / l, (p.y - e.y) / l];
+    if (e.fasa === 'balik') {
+      e.act = null; if (m.done('galah_lumpuh')) e.babak = 3;
+      if (walk(e.home.x, e.home.y, b.speed * 1.4) < 3) { Object.assign(e, { fasa: e.babak === 1 ? 'bidik' : e.babak === 2 ? 'garis' : 'cap', t: 0, cap: null }); if (e.fasa === 'cap') this.emit('capNaik', e); }
+      return;
+    }
+    // babak 1: kait dan hentak (hentak juga diulang bila cap sempat diturunkan)
+    if (e.fasa === 'bidik') {
+      e.face = aim; e.act = { fase: 'bidik', dir: aim, from: { x: e.x, y: e.y }, panjang: W.panjang, t: e.t };
+      if (e.t >= W.bidik) { Object.assign(e, { fasa: 'kait', t: 0 }); e.act.fase = 'kunci'; this.emit('siul', e); }
+      return;
+    }
+    if (e.fasa === 'kait') {
+      if (e.t < W.tiba) return;
+      const a = e.act, dx = p.x - a.from.x, dy = p.y - a.from.y, along = dx * a.dir[0] + dy * a.dir[1], side = Math.abs(-dx * a.dir[1] + dy * a.dir[0]);
+      if (along > -R && along < a.panjang + R && side < W.lebar / 2 + R && p.ghost <= 0) { // ditarik ke arahnya tanpa kerosakan, berhenti di halangan (knock)
+        const k = Math.min(W.tarik, Math.max(0, along - b.radius - R - 6)); p.kx = -a.dir[0] * k * 9; p.ky = -a.dir[1] * k * 9; a.tarik = k; this.emit('tarik', e);
+      }
+      a.fase = 'tarik'; Object.assign(e, { fasa: 'angkat', t: 0 }); e.act = { fase: 'angkat', x: e.x, y: e.y, r: W.hentak, t: 0, dir: a.dir, from: a.from, panjang: a.panjang, tarikT: 0.25, tarik: a.tarik };
+      this.emit('angkat', e);
+      return;
+    }
+    if (e.fasa === 'angkat') {
+      e.act.t = e.t;
+      if (e.t < W.angkat) return;
+      this.emit('dentum', e);
+      if (Math.hypot(p.x - e.x, p.y - e.y) < W.hentak + R && p.ghost <= 0 && p.inv <= 0) { this.hurt(b.atk, e); if (!e.fasa) return; }
+      Object.assign(e, { fasa: 'rehat', t: 0 }); e.act = { fase: 'dentum', x: e.x, y: e.y, r: W.hentak, t: 0 };
+      return;
+    }
+    if (e.fasa === 'rehat') {
+      if (e.act) { e.act.t = e.t; if (e.t > 0.35) e.act = null; }
+      e.face = aim;
+      if (e.t >= W.rehat) { Object.assign(e, { fasa: e.babak === 3 ? 'cap' : 'bidik', t: 0, act: null }); if (e.fasa === 'cap') this.emit('capNaik', e); }
+      return;
+    }
+    // babak 2: tiga tiang
+    if (e.fasa === 'garis') {
+      if (e.t < W.kunci) e.face = aim;
+      const L = this.wLorong(e, e.face);
+      e.act = { fase: e.t < W.kunci ? 'garis' : 'kunci', dir: [...e.face], from: { x: e.x, y: e.y }, jauh: L.jauh, tiang: L.tiang, t: e.t, gone: 0 };
+      if (e.t >= W.kunci && !e.kunci) { e.kunci = true; this.emit('garisKunci', e); }
+      if (e.t >= W.terkam - 0.3 && !e.derap) { e.derap = true; this.emit('derap', e); }
+      if (e.t >= W.terkam) { Object.assign(e, { fasa: 'terkam', t: 0, kunci: false, derap: false }); e.act.fase = 'terkam'; this.emit('terkam', e); }
+      return;
+    }
+    if (e.fasa === 'terkam') {
+      const a = e.act, want = Math.min(a.jauh, W.laju * e.t), dx = p.x - a.from.x, dy = p.y - a.from.y, along = dx * a.dir[0] + dy * a.dir[1], side = Math.abs(-dx * a.dir[1] + dy * a.dir[0]);
+      if (p.ghost <= 0 && p.inv <= 0 && side < W.lorong / 2 + R && along > a.gone - R && along < want + b.radius + R) { // pemain di laluan dahulu
+        const g = Math.max(a.gone, Math.min(want, along - b.radius - R)); a.gone = g; e.x = a.from.x + a.dir[0] * g; e.y = a.from.y + a.dir[1] * g; a.fase = 'henti';
+        this.hurt(W.atkTerkam, e); if (!e.fasa) return;
+        this.wGagal(e); return;
+      }
+      a.gone = want; e.x = a.from.x + a.dir[0] * want; e.y = a.from.y + a.dir[1] * want;
+      if (want < a.jauh) return;
+      a.fase = 'henti';
+      if (a.tiang) { // kait tersangkut pada tiang: satu simpul putus, tiang jadi tunggul rata
+        e.patah.push(a.tiang); const o = this.objects.find((x) => x.tiang === a.tiang);
+        Object.assign(e, { fasa: 'sangkut', t: 0, gagal: 0 }); this.emit('tiangPatah', o || e);
+        const st = m.find('bertahan', e.type)[0]?.step; if (st?.id === 'galah_lumpuh') this.advance(st.id);
+      } else this.wGagal(e);
+      return;
+    }
+    if (e.fasa === 'sangkut' || e.fasa === 'pulih') { if (e.t > 0.5) e.act = null; if (e.t >= W.balik) Object.assign(e, { fasa: 'balik', t: 0 }); return; }
+    // babak 3: cap
+    if (e.fasa === 'cap') {
+      e.face = aim; e.act = null; e.cap = { t: e.t, n: m.count('cap_pecah') };
+      if (e.t >= W.cap) { e.cap = null; Object.assign(e, { fasa: 'angkat', t: 0 }); e.act = { fase: 'angkat', x: e.x, y: e.y, r: W.hentak, t: 0 }; this.emit('capTurun', e); }
     }
   }
 
@@ -1271,10 +1427,11 @@ export class Game {
     this.endLatihan();
     this.enemies = this.enemies.filter((e) => !e.temp); this.waves = []; this.shots = [];
     for (const e of this.enemies) if (e.act) { e.act = null; e.atkCd = 2; }
-    if (boss) Object.assign(boss, this.spawn(this.map.boss));
+    if (boss) Object.assign(boss, this.spawn(this.map.boss), this.bal.enemies[boss.type].waris ? { patah: [] } : {});
     for (const st of Object.values(this.misi.steps)) if (st.type === 'bertahan') delete this.misi.kiraan[st.id]; // pengsan: elakan bermula semula
     this.kaitTunggu = false;
-    this.emit('die', { lost });
+    const pilih = this.mapId === 'bukit' && this.misi.done('muka_buka') && !this.misi.done('cap_pecah'); // Bab 6: Cuba lagi di kaki jambatan, atau Pulang
+    this.emit('die', { lost, pilih });
   }
 
   // titik periksa/padan bagi langkah yang sedang berjalan, pada peta ini sahaja. Didahulukan atas NPC (andas di sebelah Pak Besi).
@@ -1325,10 +1482,11 @@ export class Game {
       if (t.salin) return { name: '', lines: st.lines, after: () => { if (!this.misi.salinan.has(st.id)) { this.misi.salinan.add(st.id); this.emit('salin', st); } } };
       if (st.adegan) return { adegan: st.adegan, step: st }; // adegan berskrip: main.js yang jalankan, kemudian advance
       if (st.aras) return this.tuil(st, k);
+      if (st.urai) return this.urai(st, k);
       if (st.type === 'aktifkan') return { name: '', lines: st.kiraanLines[this.misi.sasaranOf(st.id).length], after: () => this.advance(st.id, 1, k.id) };
       if (st.urut) return this.susun(st);
       if (st.kiraanLines && this.misi.count(st.id) < st.count - 1) return { name: '', lines: st.kiraanLines[this.misi.count(st.id)], after: () => this.advance(st.id) }; // putar pelan: satu suku setiap E
-      return { name: '', lines: st.lines, after: () => this.advance(st.id) };
+      return { name: '', lines: this.linesOf(st), after: () => this.advance(st.id) };
     }
     if (t.kind === 'chest') {
       const q = this.misi.find('open', t.o.id)[0]?.step;
@@ -1339,6 +1497,24 @@ export class Game {
     const toward = [(p.x - n.x) / d, (p.y - n.y) / d]; p.face = [-toward[0], -toward[1]];
     if (!n.tetap) n.face = toward; // Pak Man kekal duduk menghadap selatan
     return this.talkTo(n);
+  }
+
+  // Nama dalang dalam data ditulis {A} / {AS} (tiada di mana-mana permukaan sebelum topeng jatuh). Selepas misi.dedah:
+  // nama sebenar dari story.npcs.awang; sebelum itu "Si Bertopeng".
+  teks(t) {
+    if (typeof t !== 'string' || !t.includes('{A')) return t;
+    const a = this.story.npcs.awang, buka = this.misi.dedah;
+    return t.replace(/\{AS\}/g, buka ? a.penuh : 'Si Bertopeng').replace(/\{A\}/g, buka ? a.sebenar : 'Si Bertopeng');
+  }
+  namai(l) { return l && { ...l, who: this.teks(l.who), text: this.teks(l.text) }; }
+  // baris langkah ikut keadaan (pesan_akhir: sebelum atau selepas menang)
+  linesOf(st) { let out = st.lines; for (const [id, l] of st.linesJika || []) if (this.misi.done(id)) out = l; return out; }
+  // Penahan (Bab 6): setiap E meleraikan satu serat; serat terakhir melepaskan ikatan (bebas urutan). Serat disimpan dalam misi.aras.
+  urai(st, k) {
+    const m = this.misi, n = Math.min(st.urai, (m.aras[k.id] || 0) + 1);
+    m.aras[k.id] = n; this.emit('urai', { id: k.id, x: k.x, y: k.y, n, of: st.urai });
+    if (n < st.urai) return null;
+    return { name: '', lines: st.kiraanLines[m.sasaranOf(st.id).length], after: () => { delete m.aras[k.id]; this.advance(st.id, 1, k.id); } };
   }
 
   // Palang gua (Bab 5): setiap E menaikkan satu takuk 0 -> 1 -> 2 -> 3 -> 0, tanpa dialog. Takuk sama dengan tanda pada
@@ -1385,7 +1561,7 @@ export class Game {
   // daripada satu urusan. Langkah sampingan hanya maju bila dipilih.
   talkTo(n) {
     const p = this.player, main = this.misi.main, ms = main?.step;
-    if (ms?.type === 'talk' && ms.target === n.id) return { name: n.name, lines: ms.lines, after: () => this.advance(ms.id) };
+    if (ms?.type === 'talk' && ms.target === n.id) return { name: n.name, lines: this.linesOf(ms), after: () => this.advance(ms.id) };
     if (this.latihan?.guru === n.id) return { name: n.name, lines: [this.skills.find((s) => s.id === this.latihan.id).cuba], after: () => this.emit('latihan', this.latihan) };
     const kd = this.kampung?.dialog(n); // penduduk dan haiwan kampung: baris sendiri
     if (kd) return kd;
@@ -1393,7 +1569,7 @@ export class Game {
     const lines = [...(line ? [line] : n.lines), ...(n.heal && this.kampung?.sebutan(n) || [])], urusan = [];
     for (const c of this.misi.current()) if (c.misi.jenis === 'sampingan') {
       const st = c.step, k = this.story.titik?.[st.target];
-      if (st.type === 'talk' && st.target === n.id) urusan.push({ label: c.misi.tajuk, misi: c.misi.id, pick: () => ({ name: n.name, lines: st.lines, after: () => this.advance(st.id) }) });
+      if (st.type === 'talk' && st.target === n.id) urusan.push({ label: c.misi.tajuk, misi: c.misi.id, pick: () => ({ name: n.name, lines: this.linesOf(st), after: () => this.advance(st.id) }) });
       else if (st.type === 'padan' && k?.via === n.id) urusan.push({ label: `${c.misi.tajuk} · ${k.kata}`, misi: c.misi.id, pick: () => ({ name: '', lines: st.lines, after: () => this.advance(st.id) }) });
       else if (c.misi.pemberi === n.id) urusan.push({ label: c.misi.tajuk, misi: c.misi.id, pick: () => ({ name: n.name, lines: [st.objective] }) });
     }

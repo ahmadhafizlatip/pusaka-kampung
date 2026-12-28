@@ -84,16 +84,21 @@ export class UI {
     const eb = $('ebtn'), verb = (t?.kind === 'titik' || t?.kind === 'chest') && t.o.kata ? t.o.kata.split(' ')[0] : 'Cakap'; if (eb && eb.textContent !== verb) eb.textContent = verb; // butang sentuh ikut kata kerja
     const boss = game.bossNear, near = !!boss;
     $('boss').hidden = !near; if (near) set('bossname', game.bal.enemies[boss.type].name); if (near) $('bossfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+    // Waris Tambang: bar HP (babak 1), kemudian tiga simpul tiang (babak 2) dan tiga kepingan cap (babak 3)
+    const pip = near && boss.babak > 1 ? (boss.babak === 2 ? 3 - (boss.patah?.length || 0) : 3 - game.misi.count('cap_pecah')) : null, pb = $('bosspip');
+    pb.hidden = pip === null; $('bossfill').parentElement.hidden = pip !== null;
+    if (pip !== null && pb.dataset.k !== `${boss.babak}:${pip}`) { pb.dataset.k = `${boss.babak}:${pip}`; pb.replaceChildren(...[0, 1, 2].map((i) => el('i', i < pip ? '' : 'patah'))); pb.title = boss.babak === 2 ? 'Simpul tiang' : 'Kepingan cap'; }
   }
 
   // penamat sementara: bab utama terakhir yang selesai (sehingga bab seterusnya dipasang, pemain kembali meneroka)
   endText() {
     const m = this.game.misi, last = m.list.filter((q) => q.jenis === 'utama' && m.questDone(q)).at(-1), bab = last ? last.bab.split(' · ')[0] : 'Bab 2';
+    if (last && last === m.list.filter((q) => q.jenis === 'utama').at(-1)) return 'Cerita selesai · Bebas meneroka'; // bab terakhir (Bab 6)
     return m.sideLeft.length ? `${bab} selesai · Misi sampingan masih boleh dibuat` : `${bab} selesai · Bebas meneroka`;
   }
 
   open(d) { this.dialog = { ...d, i: 0 }; d.before?.(); $('dialog').hidden = false; this.show(); }
-  get line() { const d = this.dialog; return d ? lineOf(d.lines[d.i], d.name) : null; }
+  get line() { const d = this.dialog; return d ? this.game.namai(lineOf(d.lines[d.i], d.name)) : null; } // {A}: nama sebenar hanya selepas topeng jatuh
   get choosing() { const d = this.dialog; return !!(d?.choice && d.i === d.lines.length - 1); }
   show() {
     const d = this.dialog, l = this.line;
@@ -418,7 +423,7 @@ export class UI {
     if (this.tab === 'petunjuk') {
       for (const c of misi.clues.filter((x) => misi.petunjuk.has(x.id)).reverse()) {
         const r = el('div', `entry clue ${c.jenis}`);
-        r.append(el('span', 'tag', CLUE[c.jenis]), el('p', '', c.teks), el('span', 'note', `${c.tempat} · daripada ${c.dari} · ${misi.quests[c.misi].tajuk}`));
+        r.append(el('span', 'tag', CLUE[c.jenis]), el('p', '', this.game.teks(c.teks)), el('span', 'note', `${c.tempat} · daripada ${c.dari} · ${misi.quests[c.misi].tajuk}`));
         out.push(r);
       }
       if (!out.length) out.push(el('p', 'empty', 'Belum ada petunjuk. Dengar cerita orang kampung.'));
