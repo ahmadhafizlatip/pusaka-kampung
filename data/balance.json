@@ -34,6 +34,10 @@
     "bara_ukir": { "name": "Bara Ukir", "liar": true, "color": "#fc9650", "hp": 44, "atk": 12, "speed": 32, "sight": 50, "radius": 7, "xp": 12, "gold": [3, 3], "respawn": 38, "leash": 56, "knock": 150,
       "drops": [["air_kelapa", 0.12]], "serang": { "jenis": "letup", "bunyi": "retak", "wind": 1, "time": 0.16, "radius": 26, "arc": 360, "rest": 1.4, "every": 3, "reach": 16 } },
     "bertopeng": { "name": "Si Bertopeng", "boss": true, "bar": false, "kebal": true, "color": "#3c3c50", "hp": 999, "atk": 15, "speed": 42, "sight": 999, "radius": 8, "xp": 0, "gold": [0, 0], "respawn": 0, "knock": 0,
-      "drops": [], "kait": { "kitar": 3, "bidik": 1, "tiba": 0.6, "lebar": 16, "panjang": 144, "tarik": 16, "elak": 2 } }
+      "drops": [], "kait": { "kitar": 3, "bidik": 1, "tiba": 0.6, "lebar": 16, "panjang": 144, "tarik": 16, "elak": 2 } },
+    "ketam_gua": { "name": "Ketam Gua", "liar": true, "color": "#dcc8b2", "hp": 58, "atk": 13, "speed": 38, "sight": 52, "radius": 8, "xp": 14, "gold": [3, 3], "respawn": 40, "leash": 56, "knock": 90,
+      "drops": [["ubat_akar", 0.15]], "serang": { "jenis": "hempas", "bunyi": "sepit", "wind": 0.9, "time": 0.16, "radius": 32, "arc": 100, "rest": 1.2, "every": 3, "reach": 22, "tepis": true } },
+    "belut_gergasi": { "name": "Belut Gergasi", "boss": true, "color": "#285b73", "hp": 680, "atk": 21, "speed": 40, "sight": 999, "radius": 14, "xp": 95, "gold": [40, 40], "respawn": 0, "knock": 0,
+      "drops": [], "belut": { "riak": 1.2, "kunci": 0.7, "sambar": 176, "laju": 300, "lebar": 24, "terdampar": 2.5, "lemah": 1.5, "timbul": 1.5, "selam": 0.8, "renang": 150, "jarak": [140, 176] } }
   }
 }

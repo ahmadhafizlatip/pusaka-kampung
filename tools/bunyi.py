@@ -324,6 +324,41 @@ bunyi('patah', 'Kait tersangkut pada palang, cincin sisik terbelah',
       lambda: cut(reverb(mix((lp(K('impact-sounds/impactWood_heavy_002'), 3000), 0, -2), (hp(K('impact-sounds/impactMetal_light_003'), 600), 0.04, 0),
                              (hp(K('impact-sounds/impactBell_heavy_002'), 900), 0.05, -12), (hp(K('impact-sounds/impactGlass_light_001'), 1500), 0.06, -10)), 1.0, -16), 1.4, 0.6),
       v=0.75, p=0.3, kumpulan=BAB4)
+# --- Bab 5: Jeti Lama, gua pasang surut, kolam belut ---
+BAB5 = 'Bab 5: Jeti Lama'
+bunyi('putus', 'Tali tambatan menegang, putus, sampan terlepas ke air',
+      lambda: cut(mix((hp(trim(K('rpg-audio/creak1')), 200), 0, -2), (hp(trim(K('rpg-audio/cloth4')), 500), 0.34, 0), (hp(trim(F(877976)), 600), 0.36, -6),
+                      (lp(trim(F(841834)), 4000), 0.72, -6)), 1.3, 0.3), v=0.7, p=0.4, kumpulan=BAB5)
+bunyi('tuil', 'Palang gua dinaikkan satu takuk (kayu berkeriut, takuk berdetak)',
+      lambda: cut(mix((hp(trim(K('rpg-audio/creak2')), 250), 0, -4), (lp(K('impact-sounds/impactWood_light_002'), 5000), 0.12, 0)), 0.55, 0.15),
+      lambda: cut(mix((hp(trim(K('rpg-audio/creak3')), 250), 0, -4), (lp(K('impact-sounds/impactWood_light_003'), 5000), 0.1, 0)), 0.55, 0.15),
+      v=0.55, p=0.8, kumpulan=BAB5)
+bunyi('palang', 'Palang gua terkunci pada takuk yang betul (kayu berat dan selak besi)',
+      lambda: cut(reverb(mix((lp(K('impact-sounds/impactWood_heavy_001'), 3000), 0, 0), (hp(trim(K('rpg-audio/metalLatch')), 400), 0.05, -4)), 1.2, -14), 1.2, 0.5),
+      v=0.7, p=0.3, kumpulan=BAB5)
+bunyi('surut', 'Air pasang surut dari tangga gua (air mengalir keluar, berdeguk)',
+      lambda: cut(fade(lp(hp(F(336370, 0.9, 4.2), 120), 3500), 0.1, 1.0), 3.2, 1.0), v=0.6, p=0.2, kumpulan=BAB5)
+bunyi('sambar', 'Belut Gergasi menyambar dari air (air terbelah, desir)',
+      lambda: cut(mix((hp(trim(F(469608)), 150), 0, 0), (hp(trim(F(877977)), 200), 0, -6)), 0.9, 0.3), v=0.7, p=0.5, kumpulan=BAB5)
+bunyi('debur', 'Kepala belut terdampar di tepi pelantar (debur besar, hentaman lembap)',
+      lambda: cut(mix((hp(F(442773, 0, 1.3), 100), 0, 0), (lp(K('impact-sounds/impactSoft_heavy_002'), 1200), 0, -3)), 1.3, 0.5), v=0.75, p=0.4, kumpulan=BAB5)
+bunyi('selam', 'Belut menyelam semula (gelembung dan riak)',
+      lambda: cut(mix((lp(trim(F(683100)), 5000), 0, 0), (lp(hp(F(620648, 44.3, 45.3), 200), 3000), 0.1, -4)), 1.1, 0.4), v=0.5, p=0.5, kumpulan=BAB5)
+bunyi('sepit', 'Amaran ketam gua (sepit berdetak dua kali)',
+      lambda: cut(mix((hp(K('impact-sounds/impactPlate_light_001'), 1500), 0, 0), (hp(trim(K('rpg-audio/metalClick')), 1200), 0.02, -4), (hp(K('impact-sounds/impactPlate_light_003'), 1500), 0.22, -2)), 0.5, 0.15),
+      lambda: cut(mix((hp(K('impact-sounds/impactPlate_light_002'), 1500), 0, 0), (hp(K('impact-sounds/impactPlate_light_004'), 1500), 0.2, -2)), 0.5, 0.15),
+      v=0.5, p=1.0, kumpulan=BAB5)
+bunyi('loceng', 'Loceng jeti diuji selepas tali disambung',
+      lambda: cut(reverb(trim(F(452379)), 1.6, -16), 2.2, 1.0), v=0.6, p=0.2, kumpulan=BAB5)
+bunyi('lap', 'Lumpur dilap dari papan buritan (kain basah)',
+      lambda: cut(mix((hp(trim(K('rpg-audio/cloth1')), 300), 0, 0), (hp(trim(K('rpg-audio/cloth3')), 300), 0.3, -2), (hp(F(488068, 0.15, 0.6), 150), 0.05, -10)), 0.9, 0.3),
+      v=0.55, p=0.5, kumpulan=BAB5)
+bunyi('jeriji', 'Jeriji salur terangkat selepas belut tumpas (besi bergeser, air mengalir)',
+      lambda: cut(reverb(mix((lp(K('impact-sounds/impactMetal_heavy_001'), 4000), 0, 0), (lp(K('impact-sounds/impactMetal_medium_002'), 4000), 0.3, -4),
+                             (lp(hp(F(336370, 1.0, 2.6), 150), 3000), 0.45, -8)), 1.4, -14), 2.2, 0.8), v=0.65, p=0.3, kumpulan=BAB5)
+bunyi('cantum', 'Dua separuh cincin sisik bercantum (logam kecil berdetak)',
+      lambda: cut(reverb(mix((hp(K('impact-sounds/impactMetal_light_002'), 800), 0, 0), (hp(trim(K('rpg-audio/metalClick')), 1200), 0.04, -3)), 0.8, -18), 0.9, 0.4),
+      v=0.55, p=0.2, kumpulan=BAB5)
 
 # Naik tahap: frasa demung gamelan yang naik (rakaman demung sebenar, nota ~318, 351, 398 Hz, kemudian oktaf 636 Hz).
 # Calon lain hanya untuk halaman semakan (assets/audio/calon/), tidak dimuat game.
@@ -410,6 +445,9 @@ bunyi('langkah_kayu', 'Langkah di titi dan papan kayu', *[(lambda i=i: cut(trim(
 bunyi('langkah_lumpur', 'Langkah di lumpur paya dan sarang',
       *[(lambda i=i, a=a: cut(hp(trim(F(i, a, a + 0.6), -22), 120), 0.42)) for i, a in ((488068, 0.15), (488068, 3.18), (488068, 4.24), (488069, 1.0), (488069, 3.4))],
       v=0.22, p=1.0, vv=4, gap=0.12, max=2, kumpulan=KAKI, lama=False)
+bunyi('langkah_air', 'Langkah dalam air cetek kolam belut',
+      *[(lambda a=a: cut(hp(trim(F(861369, a, a + 0.55), -24), 150), 0.45)) for a in (0.7, 1.25, 2.3, 2.82, 3.48)],
+      v=0.22, p=1.0, vv=4, gap=0.12, max=2, kumpulan=KAKI, lama=False)
 
 
 # --- suasana (gelung) ---
@@ -462,6 +500,24 @@ def amb_balai_api():
     return loop(norm(hp(a, 80) * db(-4) + f, -25, -6), 4)
 
 
+def amb_jeti_tali():
+    a = src('f:838025', 10, 58, ch=2)                        # air menampar tiang jeti
+    t = hp(src('f:862995', 0, 48, ch=2), 150, 2)             # tali tambatan tegang berkeriut
+    return loop(norm(lp(hp(a, 80), 6000) + t * db(-4), -26, -6), 4)
+
+
+def amb_jeti():
+    a = src('f:838025', 10, 58, ch=2)                        # air menampar tiang jeti
+    d = src('f:607071', 0, 11.1, ch=2); d = np.vstack([d] * 5)[: len(a)]   # titisan dari bumbung pondok selepas hujan
+    return loop(norm(lp(hp(a, 80), 6000) + hp(d, 300) * db(-20), -26, -6), 4)
+
+
+def amb_gua():
+    a = src('f:553080', 0, 56, ch=2)                         # gua bergema
+    d = src('f:607071', 0, 11.1, ch=2); d = np.vstack([d] * 6)[: len(a)]   # titisan air pasang
+    return loop(norm(hp(a, 60) + hp(d, 300) * db(-16), -26, -6), 4)
+
+
 SUASANA_DEF = {
     'amb_kampung': (amb_kampung, 'Suasana Kampung siang (unggas, tekukur, cengkerik, hutan jauh)', None, 0.55),
     'amb_paya': (amb_paya, 'Suasana Paya senja (katak dan serangga)', 'paya', 0.6),
@@ -470,6 +526,9 @@ SUASANA_DEF = {
     'amb_jelapang': (amb_jelapang, 'Suasana Jelapang (angin dalam bangsal, papan berkeriut, dengung)', None, 0.65),
     'amb_balai': (amb_balai, 'Suasana Balai Lama (balai kayu, angin dan keriut, unggas jauh)', None, 0.55),
     'amb_balai_api': (amb_balai_api, 'Suasana Balai Lama semasa api (tikar terbakar di bilik acuan)', None, 0.6),
+    'amb_jeti_tali': (amb_jeti_tali, 'Suasana Jeti Lama sebelum tambatan putus (air menampar tiang, tali tegang berkeriut)', None, 0.55),
+    'amb_jeti': (amb_jeti, 'Suasana Jeti Lama selepas tambatan putus (air menampar tiang, titisan selepas hujan)', None, 0.55),
+    'amb_gua': (amb_gua, 'Suasana gua pasang surut dan kolam belut (gema, titisan)', None, 0.6),
 }
 
 

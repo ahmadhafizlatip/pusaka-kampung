@@ -10,11 +10,12 @@ const JUBIN = {
   g: '#a2a86c', d: '#c09a68', w: '#7b9ca4', p: '#8f7d6e',
   h: '#a9b95c', b: '#dcae6c', q: '#7ba3b4', j: '#e2ac54', x: '#7f8c54', X: '#512d25',
   u: '#d0a066', l: '#e2ac54', k: '#b98a72', W: '#584046', B: '#7a3029', t: '#91512d', c: '#8a6c6c', // Balai Lama (Bab 4)
+  e: '#b5764a', m: '#9a8068', r: '#a3958a', R: '#584046', a: '#7ba3b4', o: '#dcc8b2', z: '#91512d', // Jeti Lama, gua dan kolam (Bab 5)
 };
-const POKOK = /^(tree|palm|bakau|pisang|rumpun)/, RUMAH = /^house/, DINDING = /^(dinding_jelapang|pillar|fence)/;
-// susun atur dunia (piksel peta): Bendang di barat laut, Kampung di tengah, Paya di selatan, Balai Lama di timur laut
-export const SUSUN = { bendang: [6, 10], kampung: [64, 30], paya: [64, 90], balai: [122, 10] };
-const LEBAR = 176, TINGGI = 144, N = 48;
+const POKOK = /^(tree|palm|bakau|pisang|rumpun)/, RUMAH = /^(house|pondok)/, DINDING = /^(dinding_jelapang|pillar|fence)/;
+// susun atur dunia (piksel peta): Jeti Lama di utara, Bendang di barat, Kampung di tengah, Balai Lama di timur, Paya di selatan
+export const SUSUN = { jeti: [64, 8], bendang: [6, 46], kampung: [64, 66], balai: [122, 46], paya: [64, 124] };
+const LEBAR = 176, TINGGI = 178, N = 48;
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 
 export class Peta {

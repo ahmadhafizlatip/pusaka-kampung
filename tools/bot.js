@@ -1,4 +1,4 @@
-// Bot ujian: main quest dari mula sampai pelan_cantum (Bab 1-4) melalui input sebenar.
+// Bot ujian: main quest dari mula sampai cincin_padan (Bab 1-5) melalui input sebenar.
 // Guna: buka http://127.0.0.1:8123, mula game baru, kemudian: (await import('/tools/bot.js')).run()
 // run({ dodge: false }) main tanpa elak dan skill, untuk ukur kesukaran.
 // Masih di skrin tajuk (contoh selepas muat semula, bila pelayar automatik menolak confirm() "Mula semula?"): sedia() mula
@@ -100,6 +100,7 @@ export function run({ dodge = true, only = null } = {}) {
   const chest = (n) => { const v = go(() => G.objects.find((o) => o.type === 'chest'), 26); talk(); rec(n, v); };
   const travel = (to) => { const x = G.map.exits.find((q) => q.to === to), from = G.mapId; if (!x) throw new Error(`Bot di ${from}, bukan di peta sebelum ${to}\n${log.join('\n')}`); const v = go(() => (G.mapId === from ? x : null), 8); for (let i = 0; i < 90 && G.mapId === from; i++) step(x.x - P.x, x.y - P.y, false); rec(`ke ${to}`, G.mapId === to ? v : 'GAGAL'); };
   if (only === 'bab4') { bab4(); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); } // mula dari keadaan semasa (contoh prep acuan_mula)
+  if (only === 'bab5') { bab5(); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); } // contoh prep aras_palang
   if (only && only !== 'bab4') { rec(only, only === 'penjaga_sekam' ? sekam() : hunt(only)); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); }
   visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); learn('spin', 'pakbesi');
   if (P.mata) G.train({ str: P.mata }); visit('makkiah', 'Rawatan'); rec('raja', hunt('boss'));
@@ -122,11 +123,45 @@ export function run({ dodge = true, only = null } = {}) {
   visit('tok');
   // Bab 4: Pak Besi, jalan timur ke Balai Lama, selak, pam, acuan, Si Bertopeng (dua elakan di pentas), pelan, pulang
   bab4();
+  // Bab 5: jalan utara ke Jeti Lama, Din, tambatan, tiga palang, Belut Gergasi (berdiri di pelantar, pukul kepala terdampar), daftar, cincin
+  bab5();
   R.input.stick = [0, 0]; R.input.held = false; G.emit = emit;
   return log.join('\n');
+  function titik(id) { return () => { const k = G.story.titik[id]; return G.mapId === k.peta ? k : null; }; }
+  function buat(n, id, done, near = 14) { let v = 'ok'; for (let i = 0; i < 4 && !G.misi.done(done); i++) { v = go(titik(id), near); talk(); for (let t = 0; t < 20 && !G.misi.done(done); t++) step(0, 0, false); } rec(n, G.misi.done(done) ? v : `GAGAL (${v})`); }
+  function bab5() {
+    if (G.mapId !== 'jeti') travel('jeti');
+    if (!G.misi.done('din_pelan')) visit('din');
+    if (!G.misi.done('sampan_lepas')) buat('tambat', 'tambat', 'sampan_lepas');
+    for (const id of ['palang_kiri', 'palang_tengah', 'palang_kanan']) { // ketam di ceruk berdekatan ditumpaskan dahulu
+      const e = G.enemies.find((x) => x.type === 'ketam_gua' && !x.dead && Math.hypot(x.x - G.story.titik[id].x, x.y - G.story.titik[id].y) < 110); if (e) kill(e);
+      let v = 'ok'; for (let i = 0; i < 8 && !G.misi.done('aras_palang') && !G.misi.sasaranOf('aras_palang').includes(id); i++) { v = go(titik(id), 14); talk(); }
+      rec(id, G.misi.done('aras_palang') || G.misi.sasaranOf('aras_palang').includes(id) ? v : `GAGAL (${v})`);
+    }
+    for (let i = 0; i < 30 && R.ui.dialog; i++) talk();
+    rec('belut_gergasi', belut()); for (let i = 0; i < 60 && !R.ui.dialog; i++) step(0, 0, false); if (R.ui.dialog) talk();
+    buat('daftar', 'daftar', 'daftar_baca'); buat('cincin', 'dulang', 'cincin_padan');
+    travel('kampung');
+  }
+  // Belut Gergasi: tunggu di tengah pelantar tengah; bila kepala terdampar, berdiri di tepi pelantar dan pukul
+  function belut() {
+    const st = G.stage, [cx, cy] = G.map.pelantar.pusat[1], tengah = { x: cx, y: cy };
+    for (let t = 0; t < 20000 && G.stage === st; t++) {
+      if (R.ui.dialog) { talk(); continue; }
+      const e = G.enemies.find((x) => x.type === 'belut_gergasi' && !x.dead);
+      if (P.hp < G.maxHp * 0.4) G.use('kuih') || G.use('ubat_akar');
+      if (e && G.belutTimbul(e) && e.fasa === 'terdampar' || (e?.fasa === 'timbul' && e.t < 1.1)) {
+        const spot = { x: e.x + e.face[0] * 22, y: e.y + e.face[1] * 22 };
+        if (dist(spot) > 6 && dist(e) > 30) { const r = route(spot), n = r?.[1] ? { x: r[1][0] * 8 + 4, y: r[1][1] * 8 + 4 } : spot; step(n.x - P.x, n.y - P.y, false); }
+        else step(e.x - P.x, e.y - P.y, true);
+        continue;
+      }
+      if (dist(tengah) > 6) { const r = route(tengah), n = r?.[1] ? { x: r[1][0] * 8 + 4, y: r[1][1] * 8 + 4 } : tengah; step(n.x - P.x, n.y - P.y, false); }
+      else step(0, 0, false);
+    }
+    return G.stage > st ? 'ok' : 'TAMAT MASA';
+  }
   function bab4() {
-    const titik = (id) => () => { const k = G.story.titik[id]; return G.mapId === k.peta ? k : null; };
-    const buat = (n, id, done, near = 14) => { let v = 'ok'; for (let i = 0; i < 4 && !G.misi.done(done); i++) { v = go(titik(id), near); talk(); for (let t = 0; t < 20 && !G.misi.done(done); t++) step(0, 0, false); } rec(n, G.misi.done(done) ? v : `GAGAL (${v})`); };
     if (!G.misi.done('acuan_mula')) visit('pakbesi');
     if (G.mapId !== 'balai') travel('balai');
     buat('selak', 'selak', 'selak_buka'); buat('pam', 'pam', 'pam_air'); buat('acuan', 'acuan', 'acuan_lihat');

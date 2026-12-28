@@ -1,0 +1,607 @@
+{
+ "siang": true,
+ "name": "Jeti Lama",
+ "hari": 5,
+ "tile": 16,
+ "ground": [
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRxxxxxxxxx",
+  "xxxxxxxxxRaaaaaaaaaaaaaaaaaaaaaaaaaaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaaaaaaaaaaoooooaaaaaaaaaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaaaaaaaaaaoooooaaaaaaaaaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaaaaaaaaaaoooooaaaaaaaaaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaoooooaaaaoooooaaaaaaaaaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaoooooaaaaoooooaaaoooooaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaoooooaaaaaaaaaaaaoooooaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaoooooaaaaaaaaaaaaoooooaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaoooooaaaaaaaaaaaaoooooaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaaaaaaaaaaaaaaaaaaoooooaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaaaaaaaaaaaaaaaaaaaaaaaaaaRxxxxxxxxx",
+  "xxxxxxxxxRaaaaaaaaaaaaaaaaaaaaaaaaaaaaRxxxxxxxxx",
+  "xxxxRRRRRRRRRRRRRRRRRRRzzzRRRRRRRRRRRRRRRRRRxxxx",
+  "xxxxRRRrrrrrrrrrrrrrrrrzzzrrrrrrrrrrrrrrrRRRxxxx",
+  "xxxxRrrrrrrrrrrrrrrrrrrzzzrrrrrrrrrrrrrrrrrRxxxx",
+  "xxxxRrrrrrrrrrrrrrrrrrrzzzrrrrrrrrrrrrrrrrrRxxxx",
+  "xxxxRrrrrrrrrrrrrrrrrrrzzzrrrrrrrrrrrrrrrrrRxxxx",
+  "xxxxRrrrrrrrrrrrrrrrrrrzzzrrrrrrrrrrrrrrrrrRxxxx",
+  "xxxxRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRxxxx",
+  "xxxxRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRxxxx",
+  "xxxxRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRxxxx",
+  "xxxxRRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRxxxx",
+  "xxxxRRRRRRRRRRRRRRRRRRreeerRRRRRRRRRRRRRRRRRxxxx",
+  "xxxxx~~~~~~~~~~~~~~~~~~eee~~~~~~~~~~~~~~~~~xxxxx",
+  "xxxxx~~~~~~~~~~~~~~~~~~eee~~~~~~~~~~~~~~~~~xxxxx",
+  "xxxxx~~~~~~~~~~~~~~~~~~eee~~~~~~~~~~~~~~~~~xxxxx",
+  "xxxxx~~~~~~~~~~~~~~~~~~eee~~~~~~~~~~~~~~~~~xxxxx",
+  "xxxxx~~~~~~~~~~~~~~~~~~eee~~~~~~~~~~~~~~~~~xxxxx",
+  "xxxxx~~~~mmmmmmm~~~~~~~eee~~~~~~~~~~~~~~~~~xxxxx",
+  "xxxxx~~~~mmmmmmm~~~~~~~eee~~~~~~~~~~~~~~~~~xxxxx",
+  "xxxxxmmmmmmeeemmmmmmmmmeeemmmmmmmmmmmmmmmmmxxxxx",
+  "xxxxxmmmmmmeeemmmmmmmmmeeemmmmmmmmeeemmmmmmxxxxx",
+  "xxxxxmmmmmmeeemmmmmmmmmeeemmmmmmmmeeemmmmmmxxxxx",
+  "xxxxxmmeeeeeeeeeeeeeeeeeeeeemmmmmeeeeeeeeemxxxxx",
+  "xxxxxmmeeeeeeeeeeeeeeeeeeeeemmmmmeeeeeeeeemxxxxx",
+  "xxxxxmmeeeeeeeeeeeeeeeeeeeeemmmmmeeeeeeeeemxxxxx",
+  "xxxxxmmmmmmmmmmmmmmmmmm,,,mmmmmmmmmmmmmmmmmxxxxx",
+  "xxxxxmmmmmmmmmmmmmmmmmm,,,mmmmmmmmmmmmmmmmmxxxxx",
+  "xxxxxmmmmmmmmmmmmmmmmmm,,,mmmmmmmmmmmmmmmmmxxxxx",
+  "xxxxxmmmmmmmmmmmmmmmmmm,,,mmmmmmmmmmmmmmmmmxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx",
+  "xxxxxxxxxxxxxxxxxxxxxxx,,,xxxxxxxxxxxxxxxxxxxxxx"
+ ],
+ "spawn": {
+  "x": 392,
+  "y": 680
+ },
+ "masuk": {
+  "x": 392,
+  "y": 680
+ },
+ "larang": ",ez",
+ "zon": {
+  "kolam": [
+   160,
+   64,
+   608,
+   256
+  ],
+  "gua": [
+   80,
+   256,
+   688,
+   432
+  ]
+ },
+ "pelantar": {
+  "pusat": [
+   [
+    248,
+    168
+   ],
+   [
+    392,
+    120
+   ],
+   [
+    520,
+    184
+   ]
+  ],
+  "separuh": 40.0
+ },
+ "exits": [
+  {
+   "x": 392,
+   "y": 760,
+   "r": 18,
+   "to": "kampung",
+   "tx": 240,
+   "ty": 48
+  }
+ ],
+ "objects": [
+  {
+   "type": "papan",
+   "x": 350,
+   "y": 728,
+   "turn": 90
+  },
+  {
+   "type": "pondok_tambang",
+   "x": 200,
+   "y": 522
+  },
+  {
+   "type": "daftar",
+   "x": 200,
+   "y": 556
+  },
+  {
+   "type": "dulang",
+   "x": 234,
+   "y": 556
+  },
+  {
+   "type": "loceng",
+   "x": 508,
+   "y": 580
+  },
+  {
+   "type": "buritan",
+   "x": 568,
+   "y": 554
+  },
+  {
+   "type": "tambat",
+   "x": 366,
+   "y": 488
+  },
+  {
+   "type": "sampan",
+   "x": 392,
+   "y": 472,
+   "turn": 90,
+   "hilang": "sampan_lepas"
+  },
+  {
+   "type": "sampan",
+   "x": 504,
+   "y": 468,
+   "turn": 60,
+   "muncul": "sampan_lepas"
+  },
+  {
+   "type": "tiang_jeti",
+   "x": 366,
+   "y": 440
+  },
+  {
+   "type": "tiang_jeti",
+   "x": 366,
+   "y": 536
+  },
+  {
+   "type": "tiang_jeti",
+   "x": 418,
+   "y": 440
+  },
+  {
+   "type": "tiang_jeti",
+   "x": 418,
+   "y": 536
+  },
+  {
+   "type": "tiang_jeti",
+   "x": 114,
+   "y": 594
+  },
+  {
+   "type": "tiang_jeti",
+   "x": 670,
+   "y": 594
+  },
+  {
+   "type": "tiang_jeti",
+   "x": 178,
+   "y": 557
+  },
+  {
+   "type": "tiang_jeti",
+   "x": 594,
+   "y": 562
+  },
+  {
+   "type": "air_pasang",
+   "x": 392,
+   "y": 304,
+   "hide": true,
+   "hilang": "aras_palang"
+  },
+  {
+   "type": "palang_gua",
+   "x": 168,
+   "y": 342,
+   "palang": "palang_kiri"
+  },
+  {
+   "type": "batu_takuk",
+   "x": 168,
+   "y": 322,
+   "takuk": "palang_kiri"
+  },
+  {
+   "type": "palang_gua",
+   "x": 344,
+   "y": 342,
+   "palang": "palang_tengah"
+  },
+  {
+   "type": "batu_takuk",
+   "x": 344,
+   "y": 322,
+   "takuk": "palang_tengah"
+  },
+  {
+   "type": "palang_gua",
+   "x": 616,
+   "y": 342,
+   "palang": "palang_kanan"
+  },
+  {
+   "type": "batu_takuk",
+   "x": 616,
+   "y": 322,
+   "takuk": "palang_kanan"
+  },
+  {
+   "type": "batu_lumut",
+   "x": 120,
+   "y": 392,
+   "turn": 0
+  },
+  {
+   "type": "batu_lumut",
+   "x": 648,
+   "y": 392,
+   "turn": 90
+  },
+  {
+   "type": "batu_lumut",
+   "x": 248,
+   "y": 296,
+   "turn": 45
+  },
+  {
+   "type": "batu_lumut",
+   "x": 520,
+   "y": 296,
+   "turn": 0
+  },
+  {
+   "type": "batu_lumut",
+   "x": 456,
+   "y": 392,
+   "turn": 90
+  },
+  {
+   "type": "jeriji",
+   "x": 392,
+   "y": 62
+  },
+  {
+   "type": "pintu_bukit",
+   "x": 568,
+   "y": 62
+  },
+  {
+   "type": "batu_lumut",
+   "x": 200,
+   "y": 88,
+   "turn": 45
+  },
+  {
+   "type": "batu_lumut",
+   "x": 584,
+   "y": 232,
+   "turn": 45
+  },
+  {
+   "type": "batu_lumut",
+   "x": 312,
+   "y": 232,
+   "turn": 45
+  },
+  {
+   "type": "batu_lumut",
+   "x": 472,
+   "y": 88,
+   "turn": 45
+  },
+  {
+   "type": "bakau_tua",
+   "x": 77,
+   "y": 721,
+   "turn": 180
+  },
+  {
+   "type": "bakau",
+   "x": 550,
+   "y": 733,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 40,
+   "y": 182,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 217,
+   "y": 743,
+   "turn": 225
+  },
+  {
+   "type": "bakau",
+   "x": 13,
+   "y": 275,
+   "turn": 135
+  },
+  {
+   "type": "palm",
+   "x": 752,
+   "y": 269,
+   "turn": 315
+  },
+  {
+   "type": "palm",
+   "x": 17,
+   "y": 747,
+   "turn": 45
+  },
+  {
+   "type": "bush",
+   "x": 719,
+   "y": 163,
+   "turn": 0
+  },
+  {
+   "type": "bakau",
+   "x": 28,
+   "y": 575,
+   "turn": 0
+  },
+  {
+   "type": "bush",
+   "x": 757,
+   "y": 425,
+   "turn": 135
+  },
+  {
+   "type": "bush",
+   "x": 519,
+   "y": 20,
+   "turn": 135
+  },
+  {
+   "type": "palm",
+   "x": 752,
+   "y": 496,
+   "turn": 45
+  },
+  {
+   "type": "palm",
+   "x": 750,
+   "y": 89,
+   "turn": 0
+  },
+  {
+   "type": "tree_dark",
+   "x": 484,
+   "y": 727,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 344,
+   "y": 30,
+   "turn": 270
+  },
+  {
+   "type": "palm",
+   "x": 95,
+   "y": 56,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 723,
+   "y": 306,
+   "turn": 90
+  },
+  {
+   "type": "bakau",
+   "x": 586,
+   "y": 739,
+   "turn": 315
+  },
+  {
+   "type": "bakau",
+   "x": 704,
+   "y": 83,
+   "turn": 225
+  },
+  {
+   "type": "palm",
+   "x": 710,
+   "y": 595,
+   "turn": 135
+  },
+  {
+   "type": "bakau",
+   "x": 60,
+   "y": 23,
+   "turn": 270
+  },
+  {
+   "type": "tree_dark",
+   "x": 15,
+   "y": 544,
+   "turn": 180
+  },
+  {
+   "type": "tree_dark",
+   "x": 298,
+   "y": 747,
+   "turn": 180
+  },
+  {
+   "type": "palm",
+   "x": 38,
+   "y": 314,
+   "turn": 180
+  },
+  {
+   "type": "tree_dark",
+   "x": 134,
+   "y": 738,
+   "turn": 180
+  },
+  {
+   "type": "bush",
+   "x": 745,
+   "y": 679,
+   "turn": 225
+  },
+  {
+   "type": "palm",
+   "x": 747,
+   "y": 141,
+   "turn": 135
+  },
+  {
+   "type": "bakau_tua",
+   "x": 125,
+   "y": 217,
+   "turn": 45
+  },
+  {
+   "type": "bush",
+   "x": 749,
+   "y": 366,
+   "turn": 45
+  },
+  {
+   "type": "bakau",
+   "x": 28,
+   "y": 620,
+   "turn": 0
+  },
+  {
+   "type": "bakau_tua",
+   "x": 755,
+   "y": 622,
+   "turn": 180
+  },
+  {
+   "type": "bush",
+   "x": 733,
+   "y": 28,
+   "turn": 315
+  },
+  {
+   "type": "bush",
+   "x": 14,
+   "y": 446,
+   "turn": 45
+  },
+  {
+   "type": "bakau_tua",
+   "x": 31,
+   "y": 89,
+   "turn": 225
+  },
+  {
+   "type": "bush",
+   "x": 702,
+   "y": 200,
+   "turn": 270
+  },
+  {
+   "type": "bakau",
+   "x": 719,
+   "y": 738,
+   "turn": 270
+  },
+  {
+   "type": "palm",
+   "x": 688,
+   "y": 168,
+   "turn": 315
+  },
+  {
+   "type": "bush",
+   "x": 721,
+   "y": 388,
+   "turn": 0
+  },
+  {
+   "type": "palm",
+   "x": 752,
+   "y": 746,
+   "turn": 135
+  },
+  {
+   "type": "palm",
+   "x": 50,
+   "y": 693,
+   "turn": 270
+  },
+  {
+   "type": "bush",
+   "x": 103,
+   "y": 183,
+   "turn": 135
+  },
+  {
+   "type": "tree_dark",
+   "x": 80,
+   "y": 756,
+   "turn": 90
+  },
+  {
+   "type": "bakau_tua",
+   "x": 48,
+   "y": 382,
+   "turn": 270
+  },
+  {
+   "type": "palm",
+   "x": 123,
+   "y": 129,
+   "turn": 270
+  },
+  {
+   "type": "bush",
+   "x": 41,
+   "y": 149,
+   "turn": 315
+  },
+  {
+   "type": "bush",
+   "x": 45,
+   "y": 282,
+   "turn": 90
+  }
+ ],
+ "npcs": [
+  {
+   "id": "din",
+   "x": 368,
+   "y": 616
+  }
+ ],
+ "enemies": [
+  {
+   "type": "ketam_gua",
+   "x": 136,
+   "y": 296,
+   "selepas": "sampan_lepas"
+  },
+  {
+   "type": "ketam_gua",
+   "x": 648,
+   "y": 296,
+   "selepas": "sampan_lepas"
+  }
+ ],
+ "boss": {
+  "type": "belut_gergasi",
+  "x": 392,
+  "y": 200
+ }
+}

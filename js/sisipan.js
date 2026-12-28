@@ -284,6 +284,50 @@ Object.assign(ART, {
     if (n === 6 && Math.floor(t * 2) % 2) P.r(37, 3, 1, 5, C.emas[2]); // ruang ketujuh kosong
   },
 });
+// ---- Bab 5 ----
+DIGIT[0] = ['xxx', 'x.x', 'x.x', 'x.x', 'xxx']; DIGIT[8] = ['xxx', 'x.x', 'xxx', 'x.x', 'xxx'];
+C.lumpur = ['#4e3a32', '#6a5040', '#7d6048']; C.guaair = ['#18334c', '#285b73', '#609ca6'];
+// separuh cincin sisik 8x15 (kanan = dari jeriji, angka 7; kiri = yang disimpan Pewaris, angka 0); satu sisik di
+// hujung atas setiap muka patahan, jadi bersambung merentasi rekahan bila dicantum
+const separuh = (kanan) => Array.from({ length: 15 }, (_, j) => Array.from({ length: 8 }, (_, i) => {
+  const dx = kanan ? i + 0.5 : i - 7.5, dy = j - 7, r = Math.hypot(dx, dy), d = DIGIT[kanan ? 7 : 0], u = kanan ? i - 1 : i - 4, v = j - 5;
+  if (r >= 4.4 && r <= 7.4) return (kanan ? i === 0 : i === 7) && j <= 1 ? 's' : dy < -3 ? 'E' : dy > 4 ? 'S' : 'e';
+  return u >= 0 && u < 3 && v >= 0 && v < 5 && d[v][u] === 'x' ? 'd' : '.';
+}).join(''));
+const CINCIN_KIRI = separuh(false), CINCIN_KANAN = separuh(true);
+const cincin2 = (q) => (P, t) => {
+  P.r(0, 0, 24, 16, C.buluh[0]); for (let y = 1; y < 16; y += 3) for (let x = (y % 2) * 2; x < 24; x += 4) P.r(x, y, 2, 1, C.buluh[1]); // dulang anyaman
+  const map = { e: C.emas[1], E: C.emas[2], S: C.emas[0], s: C.emas[2], d: C.emas[0] };
+  layer(P, 24, 16, (L) => grid(L, 3, 1, CINCIN_KIRI, map));
+  const rows = putar(CINCIN_KANAN, q), ok = q === 0 && t > 0.4;
+  layer(P, 24, 16, (L) => grid(L, q ? (q === 3 ? 12 : 13) : 11, q === 3 ? 5 : 1, rows, { ...map, s: ok && Math.floor(t * 3) % 2 ? '#fff3d6' : C.emas[2] }));
+};
+Object.assign(ART, {
+  cincin_180: cincin2(2), cincin_270: cincin2(3), cincin_cantum: cincin2(0),
+  // daftar tambang: halaman kiri bertulis, kanan dua baris serahan cincin 07 dan 08
+  daftar(P, t) {
+    P.r(0, 0, 24, 16, C.kayu[0]);
+    layer(P, 24, 16, (L) => { L.r(1, 1, 11, 14, C.gading[1]); L.r(12, 1, 11, 14, C.gading[1]); L.r(11, 1, 2, 14, C.gading[0]); for (let y = 3; y < 14; y += 2) L.r(3, y, 7, 1, C.baju[1]); });
+    layer(P, 24, 16, (L) => {
+      [[0, 7, 2], [0, 8, 9]].forEach(([a, c, y]) => { grid(L, 14, y, DIGIT[a], { x: C.baju[0] }); grid(L, 18, y, DIGIT[c], { x: C.baju[0] }); });
+      if (Math.floor(t * 2) % 2) L.r(13, 7, 9, 1, C.emas[1]); // garis bawah pada 07
+    });
+  },
+  // dua jejak di lumpur: kasut basah (tumit bulat) lurus ke gua, selipar bertakuk menindihnya dan membelok ke loceng
+  jejak(P) {
+    P.r(0, 0, 24, 16, C.lumpur[1]); for (let i = 0; i < 18; i++) P.p((i * 7) % 24, (i * 5) % 16, i % 2 ? C.lumpur[2] : C.lumpur[0]);
+    layer(P, 24, 16, (L) => { for (let i = 0; i < 4; i++) { const x = 5 + (i % 2) * 3, y = 12 - i * 4; L.r(x, y, 2, 3, C.lumpur[0]); L.r(x, y - 1, 2, 1, C.getah[1]); } });
+    layer(P, 24, 16, (L) => { for (let i = 0; i < 4; i++) { const x = 6 + (i % 2) * 3 + Math.max(0, i - 1) * 4, y = 11 - i * 3; L.r(x, y, 3, 2, C.getah[1]); L.p(x + 1, y + 1, C.gading[0]); } });
+    P.r(20, 1, 2, 6, C.kayu[1]); P.r(19, 5, 4, 2, C.emas[1]); // kaki loceng
+  },
+  // palang dan batu takuk: argumen dua digit "n m" (aras palang, tanda batu)
+  aras(P, t, arg = '00') {
+    const n = +arg[0] || 0, m = +arg[1] || 0;
+    P.r(0, 0, 24, 16, C.guaair[0]); P.r(0, 13, 24, 3, C.guaair[1]);
+    layer(P, 24, 16, (L) => { L.r(2, 1, 7, 14, C.batu[1]); for (let k = 0; k < m; k++) L.r(3, 11 - k * 3, 5, 1, C.gading[2]); }); // batu takuk
+    layer(P, 24, 16, (L) => { L.r(13, 1, 1, 14, C.kayu[0]); L.r(20, 1, 1, 14, C.kayu[0]); for (let k = 0; k < 4; k++) L.p(21, 13 - k * 3, k <= n ? C.gading[2] : C.batu[0]); L.r(12, 12 - n * 3, 10, 2, n === m && Math.floor(t * 3) % 2 ? C.emas[2] : C.kayu[2]); });
+  },
+});
 const SIZE = { serpih: [11, 8], rak: [40, 24] };
 // sisipan berpasangan dengan label tetap
 const SET = {
