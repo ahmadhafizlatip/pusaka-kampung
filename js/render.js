@@ -50,10 +50,14 @@ export class Renderer {
 
   resize() {
     // piksel peranti penuh: saiz CSS kanvas = saiz sandaran / DPR, supaya tiada lajur diregang pada DPR 1.25/1.5
-    // Kualiti Rendah: piksel peranti dihadkan (js/kualiti.js), pelayar membesarkan kanvas dengan image-rendering: pixelated
-    const dpr = (this.dpr = kualiti.dpr()), W = Math.floor(layar.lebar * dpr), H = Math.floor(layar.tinggi * dpr);
+    // Kualiti Rendah: piksel peranti dihadkan (js/kualiti.js), pelayar membesarkan kanvas dengan image-rendering: pixelated.
+    // Skala seni dikira dari DPR penuh dahulu, kemudian Rendah pilih skala integer yang lebih kecil: kanvas seni (pandangan
+    // dunia) kekal sama saiz seperti Tinggi, hanya kanvas keluaran yang mengecil.
+    const full = window.devicePixelRatio || 1, k = Math.max(1, Math.round(Math.sqrt(Math.floor(layar.lebar * full) * Math.floor(layar.tinggi * full)) / 270));
+    const kr = Math.min(k, Math.max(1, Math.floor((k * kualiti.dpr()) / full)));
+    const dpr = (this.dpr = kr === k ? full : (full * kr) / k), W = Math.floor(layar.lebar * dpr), H = Math.floor(layar.tinggi * dpr);
     this.canvas.width = W; this.canvas.height = H; this.canvas.style.width = `${W / dpr}px`; this.canvas.style.height = `${H / dpr}px`;
-    this.scale = Math.max(1, Math.round(Math.sqrt(W * H) / 270));
+    this.scale = kr;
     for (const c of [this.low, this.shade]) { c.width = Math.ceil(W / this.scale) + 2; c.height = Math.ceil(H / this.scale) + 2; }
   }
 

@@ -45,8 +45,11 @@ export async function run() {
   // 3. Kualiti: Tinggi = piksel peranti penuh dan zarah penuh; Rendah = dihadkan, separuh zarah; Auto turun bila FPS rendah
   const asal = kualiti.pilihan, dpr = window.devicePixelRatio || 1;
   kualiti.pilih('tinggi'); ok(view.dpr === dpr && view.canvas.width === Math.floor(layar.lebar * dpr), `Tinggi: dpr ${view.dpr} kanvas ${view.canvas.width}`);
+  const seni = [view.low.width, view.low.height, view.scale];
   view.parts = []; view.burst(0, 0, '#fff', 10); ok(view.parts.length === 10, `Tinggi zarah ${view.parts.length}`);
   kualiti.pilih('rendah'); ok(view.dpr <= 1.5 && view.dpr <= dpr, `Rendah: dpr ${view.dpr}`);
+  // pandangan dunia sama: kanvas seni Rendah sama saiz dengan Tinggi (beza bundar 1 piksel), skala keluaran integer
+  ok(Math.abs(view.low.width - seni[0]) <= 1 && Math.abs(view.low.height - seni[1]) <= 1 && Number.isInteger(view.scale) && view.scale <= seni[2], `Rendah: kanvas seni ${view.low.width}x${view.low.height} skala ${view.scale}, Tinggi ${seni}`);
   view.parts = []; view.burst(0, 0, '#fff', 10); ok(view.parts.length === 5, `Rendah zarah ${view.parts.length}`);
   ok(document.querySelector('#kualiti [data-kualiti=rendah]').getAttribute('aria-checked') === 'true', 'butang Rendah tidak ditanda');
   document.querySelector('#kualiti [data-kualiti=tinggi]').click(); ok(kualiti.pilihan === 'tinggi' && localStorage.getItem('pusaka-kualiti') === 'tinggi', 'butang Tinggi tidak disimpan');

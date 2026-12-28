@@ -1,6 +1,6 @@
 // Kualiti grafik (Tetapan): Auto (lalai), Tinggi, Rendah. Disimpan dalam localStorage.
-// Tinggi: rupa asal sepenuhnya. Rendah: piksel peranti dihadkan (1.5 di telefon, 1 di desktop), separuh zarah dan
-// kelip-kelip, cahaya senja dari cap sedia dibakar, satu lagu sahaja disimpan dinyahkod.
+// Tinggi: rupa asal sepenuhnya. Rendah: kanvas keluaran lebih kecil (DPR dihadkan 1.5 di telefon, 1 di desktop; kanvas
+// seni dan pandangan dunia kekal sama), separuh zarah dan kelip-kelip, dua lagu sahaja disimpan dinyahkod.
 // Auto bermula Tinggi dan turun ke Rendah (sekali setiap sesi) bila purata FPS di bawah 40 selama 4 saat bermain.
 const KEY = 'pusaka-kualiti', PILIHAN = ['auto', 'tinggi', 'rendah'];
 const AMBANG = 40, TETINGKAP = 4000, TENANG = 3000; // FPS, ms diukur, ms diabaikan selepas mula/tukar peta (bakar sudut)
