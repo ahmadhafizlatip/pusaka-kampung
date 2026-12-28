@@ -77,6 +77,7 @@ export class Misi {
     if (!st || !this.current().some((c) => c.step === st)) return null; // hanya langkah yang sedang berjalan
     if (st.sasaran) { // satu kiraan bagi setiap sasaran unik
       if (!st.sasaran.includes(sasaran) || this.sasaranOf(id).includes(sasaran)) return null;
+      if (st.urut && st.sasaran[this.sasaranOf(id).length] !== sasaran) return null; // urut: hanya sasaran seterusnya
       this.sasaran[id] = [...this.sasaranOf(id), sasaran]; n = 1;
     }
     this.kiraan[id] = this.count(id) + n;
@@ -108,7 +109,9 @@ export class Misi {
     for (const id of s.petunjuk || []) if (this.clues.some((c) => c.id === id)) this.petunjuk.add(id);
     // sasaran unik: hanya ID sah dan tanpa pendua; kiraan langkah yang belum selesai ikut bilangan sasaran
     for (const [id, list] of Object.entries(s.sasaran || {})) {
-      const st = this.steps[id], ok = st?.sasaran && Array.isArray(list) ? [...new Set(list)].filter((x) => st.sasaran.includes(x)) : [];
+      const st = this.steps[id];
+      let ok = st?.sasaran && Array.isArray(list) ? [...new Set(list)].filter((x) => st.sasaran.includes(x)) : [];
+      if (st?.urut) { const n = ok.findIndex((x, i) => x !== st.sasaran[i]); if (n >= 0) ok = ok.slice(0, n); } // urut: awalan yang betul sahaja
       if (!ok.length) continue;
       this.sasaran[id] = ok;
       if (!this.done(id)) this.kiraan[id] = ok.length;

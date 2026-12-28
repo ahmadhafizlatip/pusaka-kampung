@@ -13,6 +13,7 @@ const TONA = new Map([
   ['854824', 'c47d38', 'f0b65d'], ['231e25', '40343a', '655256'], ['434322', '858331', 'c5bc59'], ['2e4228', '4a6834', '6e8c44'], ['22625f', '3a9692', '6cc4b4'], // guru dan haiwan liar
   ['56647a', '8c9cb0', 'c4d0dc'], ['165456', '288c84', '60beaa'], // kelengkapan: keluli baju besi, kain paya (tools/rupa.py)
   ['a3864a', 'd8bc72', 'f2dc9c'], ['8f7553', 'c9ad7f', 'e8d4a8'], ['5a4636', '8c6e52', 'b89a78'], // Bab 3: kain kuning pudar Salmah, guni, bulu tikus padi (tools/make_bab3.py)
+  ['7a3029', 'be502c', 'fc9650'], ['322632', '584046', '926050'], ['232332', '3c3c50', '5e5e78'], ['be502c', 'fc9650', 'ffe481'], // Bab 4: bata balai, kayu hangus, kain hujan Si Bertopeng, bara (tools/make_bab4.py)
 ].map((t) => { const v = t.map((x) => { const n = parseInt(x, 16); return [n >> 16, (n >> 8) & 255, n & 255]; }); if (t[1] === 'c75c41' || t[1] === '4e748e') v.atap = true; return [parseInt(t[1], 16), v]; })); // atap: satah besar kekal tona asas
 
 export class Stack {
@@ -137,8 +138,8 @@ export class Stack {
 const VARIAN = ['well1', 'well2', 'pisang1', 'pisang2', 'pisangb1', 'pisangb2']; // bingkai gerak: dibakar masa main
 
 export async function loadStacks(onProgress, lazy = () => false) { // lazy: tidak dibakar semasa muat (contoh hero_*, dibina semula ikut kelengkapan)
-  // sprites.json (make_sprites.py) + bab12.json (make_bab12.py: prop misi Bab 1-2) + bab3.json (make_bab3.py: Bendang dan Jelapang)
-  const meta = Object.assign({}, ...await Promise.all(['sprites', 'bab12', 'bab3'].map(async (n) => (await fetch(`assets/sprites/${n}.json`)).json()))), out = {}, names = Object.keys(meta), queue = [];
+  // sprites.json (make_sprites.py) + bab12.json (make_bab12.py: prop misi Bab 1-2) + bab3.json (make_bab3.py: Bendang dan Jelapang) + bab4.json (make_bab4.py: Balai Lama)
+  const meta = Object.assign({}, ...await Promise.all(['sprites', 'bab12', 'bab3', 'bab4'].map(async (n) => (await fetch(`assets/sprites/${n}.json`)).json()))), out = {}, names = Object.keys(meta), queue = [];
   await Promise.all(names.map(async (n) => { const im = new Image(); im.src = `assets/sprites/${n}.png`; await im.decode(); out[n] = new Stack(im, meta[n], queue); }));
   const early = names.filter((n) => !meta[n].late && !VARIAN.includes(n) && !lazy(n)), all = (n, light) => Array.from({ length: ANGLES }, (_, i) => [out[n], i, light]);
   const late = [...VARIAN.flatMap((n) => all(n, OPEN)), ...names.filter((n) => meta[n].late).flatMap((n) => all(n, LEGACY))];

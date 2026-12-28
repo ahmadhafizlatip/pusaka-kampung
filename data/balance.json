@@ -30,6 +30,10 @@
       "drops": [["kuih", 0.15]], "serang": { "jenis": "terjah", "bunyi": "cicit", "wind": 0.7, "time": 0.22, "length": 36, "width": 10, "rest": 1, "every": 2.6, "reach": 34 } },
     "penjaga_sekam": { "name": "Penjaga Sekam", "boss": true, "color": "#c9ad7f", "hp": 560, "atk": 14, "speed": 34, "sight": 180, "radius": 14, "xp": 80, "gold": [35, 35], "respawn": 0, "knock": 0,
       "drops": [], "serang": { "jenis": "hempas", "bunyi": "desir", "wind": 0.85, "time": 0.18, "radius": 48, "arc": 130, "rest": 1 },
-      "sekam": { "sapu": 2, "kejar": 2.5, "jaga": 96, "lingkar": 1.6, "denyut": 19, "ikatan": 2.6, "lemah": 1.6, "tiang": 12 } }
+      "sekam": { "sapu": 2, "kejar": 2.5, "jaga": 96, "lingkar": 1.6, "denyut": 19, "ikatan": 2.6, "lemah": 1.6, "tiang": 12 } },
+    "bara_ukir": { "name": "Bara Ukir", "liar": true, "color": "#fc9650", "hp": 44, "atk": 12, "speed": 32, "sight": 50, "radius": 7, "xp": 12, "gold": [3, 3], "respawn": 38, "leash": 56, "knock": 150,
+      "drops": [["air_kelapa", 0.12]], "serang": { "jenis": "letup", "bunyi": "retak", "wind": 1, "time": 0.16, "radius": 26, "arc": 360, "rest": 1.4, "every": 3, "reach": 16 } },
+    "bertopeng": { "name": "Si Bertopeng", "boss": true, "bar": false, "kebal": true, "color": "#3c3c50", "hp": 999, "atk": 15, "speed": 42, "sight": 999, "radius": 8, "xp": 0, "gold": [0, 0], "respawn": 0, "knock": 0,
+      "drops": [], "kait": { "kitar": 3, "bidik": 1, "tiba": 0.6, "lebar": 16, "panjang": 144, "tarik": 16, "elak": 2 } }
   }
 }

@@ -15,10 +15,10 @@ const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) 
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storan disekat */ } } };
 
 async function boot() {
-  const [kampung, paya, bendang, story, balance, items, skills, guru, hidup, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('map_bendang'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), json('kampung'),
+  const [kampung, paya, bendang, balai, story, balance, items, skills, guru, hidup, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('map_bendang'), json('map_balai'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), json('kampung'),
     loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; }, (n) => n.startsWith('hero_'))]);
   const pakaian = await loadRupa(stacks);
-  const game = new Game({ maps: { kampung, paya, bendang }, story, balance, items, skills, guru, kampung: hidup }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
+  const game = new Game({ maps: { kampung, paya, bendang, balai }, story, balance, items, skills, guru, kampung: hidup }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
   input.toWorld = (x, y) => view.unproject(x, y); // klik tetikus: hadap titik di bawah kursor
   const light = () => (view.map.siang ? lightOf(view.cam.a) : LEGACY);
   const dress = () => pakaian.wear(game.player.equip, light()); // rupa hero ikut kelengkapan semasa
@@ -26,10 +26,12 @@ async function boot() {
   let playing = false, target = 0, saveT = 0;
   let intro = null, talking = false;
   const insets = new Sisipan(), adegan = new Adegan({ game, view, ui, play });
-  ui.onLine = (l) => { insets.set(l?.sisipan || null); adegan.line(l); if (l?.bunyi) play(l.bunyi); }; // sisipan, fasa adegan dan bunyi ikut baris dialog
+  ui.onLine = (l) => { insets.set(l?.sisipan || null); adegan.line(l); if (l?.bunyi) [].concat(l.bunyi).forEach(play); }; // sisipan, fasa adegan dan bunyi ikut baris dialog
   $('langkauadegan').onclick = (e) => { e.stopPropagation(); e.currentTarget.blur(); adegan.finish(); };
   // Bendang: rebana pincang di jelapang sehingga ikatan Penjaga Sekam putus
-  const lagu = () => (game.mapId === 'paya' ? 'paya' : game.mapId === 'bendang' ? (game.pelantar(game.player) && !game.misi.done('sekam_jatuh') ? 'jelapang' : 'bendang') : 'kampung');
+  // Balai: serunai persembahan sehingga palang jatuh (acuan_lihat), kemudian pentas tanpa serunai; rentak titi semasa kait
+  const lagu = () => (game.mapId === 'paya' ? 'paya' : game.mapId === 'bendang' ? (game.pelantar(game.player) && !game.misi.done('sekam_jatuh') ? 'jelapang' : 'bendang')
+    : game.mapId === 'balai' ? (!game.misi.done('acuan_lihat') ? 'balai' : game.tempur ? 'kait' : 'pentas') : 'kampung');
   const persist = () => store.set(game.save());
 
   const raung = (type) => ({ buaya: 'buaya', penjaga_sekam: 'sekam' })[type] || 'raung'; // bos mengamuk atau tumpas
@@ -53,6 +55,15 @@ async function boot() {
     if (ev === 'dizzy') { play('pening'); view.shake = 5; view.burst(d.x, d.y, '#857a72', 16, 2); view.text(d.x, d.y, 'Pening!', '#ffd34d', 30); }
     if (ev === 'spit') play('spit');
     if (ev === 'amaran') { play(balance.enemies[d.type].serang.bunyi); duck(0.4, 0.5); } // haiwan liar: amaran berbentuk di tanah + satu bunyi
+    if (ev === 'liarSerang' && d.type === 'bara_ukir') { play('letup'); view.shake = 3; view.ring(d.x, d.y, balance.enemies.bara_ukir.serang.radius, '#fc9650', 0.35); view.burst(d.x, d.y, '#fc9650', 14, 3); view.burst(d.x, d.y, '#ffe481', 6, 2); }
+    // Si Bertopeng (Bab 4): siulan bila lorong dikunci, percikan bila dipukul, kiraan elak, kait tersangkut pada palang
+    if (ev === 'siul') { play('siul'); duck(0.5, 0.4); }
+    if (ev === 'percik') { play('percik'); view.burst(d.x + d.face[0] * 6, d.y + d.face[1] * 6, '#ffe481', 6, 4); view.text(d.x, d.y, 'Tertepis', '#cfe6f2', 34); }
+    if (ev === 'elak') view.text(p.x, p.y, `Elak ${d.n}/${d.of}`, '#ffd34d', 36);
+    if (ev === 'sangkut') { play('patah'); view.shake = 4; view.burst(d.x, d.y, '#ebaf2c', 12, 3); view.burst(d.x, d.y, '#dcc8b2', 8, 2); }
+    if (ev === 'lolos') { play('pintu'); view.burst(d.x, d.y, '#7bd9cb', 10, 2); }
+    if (ev === 'kaitAdegan') { p.moving = false; adegan.mula('palang', { focus: d, onDone: () => game.mulaKait() }); play('talk'); }
+    if (ev === 'salahSusun') play('no');
     if (ev === 'liarSerang' && d.type === 'beruang_liar') { play('hentak'); view.shake = 4; view.burst(d.x + d.face[0] * 20, d.y + d.face[1] * 20, '#857a72', 12, 2); }
     if (ev === 'bahan') { play('bahan'); view.burst(d.x, d.y, '#fff3d6', 8); ui.toast(`Dapat ${items[d.id].name}${d.n > 1 ? ` ×${d.n}` : ''} (Beg → Bahan)`); }
     if (ev === 'petunjuk') { play('petunjuk'); ui.toast('Petunjuk baharu'); persist(); }
@@ -88,13 +99,14 @@ async function boot() {
     if (ev === 'makanTamat') { ui.toast(`Kesan ${d.name} tamat`); persist(); }
     if (ev === 'bunyi' && !ui.busy) play(d);
     if (ev === 'quest') { // selepas dialog tutup: petunjuk baharu, kemudian ganjaran sebenar
-      if (d?.step.type === 'aktifkan') { play('pintu'); view.burst(p.x + p.face[0] * 14, p.y + p.face[1] * 14, '#7bd9cb', 10, 2); }
-      if (d?.done && d.step.type === 'kill' && d.step.lines && !ui.dialog) { game.player.moving = false; ui.open({ name: '', lines: d.step.lines }); } // contoh sekam_jatuh: narasi selepas tumbang
+      if (d?.step.type === 'aktifkan') { if (!d.step.senyap) play('pintu'); view.burst(p.x + p.face[0] * 14, p.y + p.face[1] * 14, '#7bd9cb', 10, 2); }
+      if (d?.done && (d.step.type === 'kill' || d.step.type === 'bertahan') && d.step.lines && !ui.dialog) { game.player.moving = false; ui.open({ name: '', lines: d.step.lines }); } // contoh sekam_jatuh: narasi selepas tumbang
       if (d?.done) {
         play('quest');
         const msg = [d.clues?.length && clueToast(d.clues), d.reward?.item && `Dapat ${items[d.reward.item].name}`, d.reward?.gold && `+${d.reward.gold} syiling`];
         const next = game.misi.main?.misi; // tamat Bab 2: tajuk bab seterusnya; bab terakhir yang dipasang: penamat sementara
         msg.push(d.step.id === 'tamat' ? (next ? next.bab : ui.endText()) : d.finished?.jenis === 'utama' && !next ? ui.endText() : d.finished ? `Misi selesai: ${d.finished.tajuk}` : !msg.some(Boolean) && 'Quest dikemas kini');
+        if (d.step.id !== 'tamat' && d.finished?.jenis === 'utama' && next) msg.push(next.bab); // bab seterusnya sudah dipasang: tajuknya
         ui.toasts(msg);
       }
       persist();
@@ -120,8 +132,8 @@ async function boot() {
     if (n !== jejak && p.moving) { const T = game.map.tile; langkah(game.map.ground[Math.floor(p.y / T)]?.[Math.floor(p.x / T)]); }
     jejak = n;
   }
-  // suasana: Kampung siang, Paya senja, Sarang Buaya (tanah sarang di selatan paya), Bendang dan Jelapang (Bab 3)
-  const kawasan = () => game.kawasan;
+  // suasana: Kampung siang, Paya senja, Sarang Buaya (tanah sarang di selatan paya), Bendang dan Jelapang (Bab 3), Balai Lama (Bab 4)
+  const kawasan = () => { const k = game.kawasan; return game.mapId === 'balai' ? (game.misi.done('pam_air') ? 'balai' : 'balai_api') : k; }; // Balai Lama: api sehingga pam ditarik
   const peta = new Peta(game, $('peta'), $('petacv'), $('petaket'));
   $('petatutup').onclick = (e) => { e.stopPropagation(); peta.close(); };
 
