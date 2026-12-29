@@ -40,6 +40,13 @@ buat browser terus guna fail JS lama sehingga muat semula paksa Ctrl+F5)
 | Belut Gergasi: selam, riak (kunci 0.7 s), sambar dalam air sahaja, terdampar di tepi pelantar (x1.5), timbul (x1), keluar kolam kembali ke sarang; ketam gua | `data/balance.json` (`belut_gergasi.belut`, `ketam_gua`), `js/game.js` (`updateBelut`, `tepiPelantar`), `js/render.js` (`belutMark`, `jeti`) |
 | Seni Bab 5 (Din, ketam, belut, pondok, daftar, dulang, loceng, buritan, palang, batu takuk, jeriji, peti bekal) dan sisipan `cincin_*`, `daftar`, `jejak`, `aras:nm` | `tools/make_bab5.py` (menulis `assets/sprites/bab5.json`), `js/sisipan.js` |
 | Ujian penerimaan Bab 5 dan kit tanpa latihan palang hingga cincin | `tools/test_bab5.js` (`run`, `belut`) |
+| Bab 6 Bayang Hari Ketujuh: peta Perut Bukit (ukiran atuk, tiga cabang penahan, penunggu batu) dan dasar perigi (tiga tiang, tuil, sampan, galeri Tok dan Din), pintu jeti berpalang hingga amaran Tok, jeti asing selepas kredit (adegan sahaja, tiada di skrin peta) | `tools/make_map_bukit.py` (menulis `data/map_bukit.json`, `data/map_asing.json`), `js/game.js` (`KAWASAN`, NPC `lain` dan `keluar`) |
+| Penahan: langkah `aktifkan` dengan `urai` (E menguraikan satu serat, tiga serat setiap penahan, bebas urutan, serat disimpan `misi.aras`) | `data/story.json` (`tiga_ikat`), `js/game.js` (`urai`), `js/misi.js` |
+| Pengakuan: nama sebenar hanya selepas baris topeng jatuh (token `{A}` / `{AS}` dalam data, `misi.dedah` disimpan; langkau merekod identiti sama) | `data/story.json` (`adegan.dedah`, `npcs.*.sebenar`, `penuh`), `js/game.js` (`teks`, `namai`), `js/adegan.js` (`skrip`) |
+| Waris Tambang: babak 1 kait (tarik hingga 48) dan hentak (bulatan 46, 1 s), babak 2 terkam ke tiang (garis dikunci 0.75 s, terkam 1.25 s, tiang jadi tunggul), babak 3 cap (satu serangan biasa satu kepingan, 2.8 s); pengsan: Cuba lagi di kaki jambatan atau Pulang | `data/balance.json` (`waris_tambang.waris`), `js/game.js` (`updateWaris`, `warisTepis`), `js/render.js` (`warisMark`, `warisAtas`, `bukit`) |
+| Kemenangan (tuil, tali, sampan membelok, simpang perigi), kredit dan jeti selepas kredit; penutup tertunda disimpan `misi.penutup` | `js/adegan.js` (`skrip`, `pasca`), `js/kredit.js`, `js/main.js` (`mulaKredit`, `mulaPasca`) |
+| Seni Bab 6 (Waris Tambang, topeng ombak, ukiran, penahan, tiang dan tunggul, tuil, batu mata air, kulat, penunggu batu, corong, papan terbalik) dan sisipan `ukiran`, `lipat`, `lipat_cantum`, `muka_topeng`, `muka_waris`, `cap_tekan`, `mata_air` | `tools/make_bab6.py` (menulis `assets/sprites/bab6.json`), `js/sisipan.js` |
+| Ujian penerimaan Bab 6 | `tools/test_bab6.js` |
 | Ujian skrin peta, jelajah dan laluan pintu | `tools/test_peta.js` |
 | Telefon dan tablet: sentiasa landskap (skrin penuh + `screen.orientation.lock('landscape')` bila disokong; telefon dipegang tegak tanpa kunci, contoh iOS Safari: `#layar` dipusing 90° dengan CSS dan sentuhan dipetakan semula), kayu bedik terapung dengan zon mati di ibu jari kiri, gugusan Serang/Elak/Cakap/ilmu 1-3/Pulih dengan gelang sela di ibu jari kanan, menu Beg/Jurnal/Peta/Tetapan di bar atas, getar (Tetapan), inset selamat. Semua UI dalam `#layar` (`container-type: size`): guna `cqw`/`cqh` dan `@container`, bukan `vw`/`vh`/`@media` saiz | `js/layar.js` (`layar.titik`/`kotak`, `skrinPenuh`, `getar`), `js/input.js`, `style.css` (blok `#layar` dan "skrin sentuh"), ujian `tools/test_sentuh.js` |
 | Darah, serangan, harga, XP | `data/balance.json` |
@@ -133,7 +140,8 @@ memburu (`game.fighting`) dan penuh bila bos (`game.bossNear`), turun selepas 3.
 (lapis bos Penjaga Sekam), `balai` (Balai Lama sebelum acuan dilihat), `pentas` (selepas acuan, satu lapis), `kait`
 (Si Bertopeng menyerang, satu lapis), `jeti`, `gua`, `kolam` (lapis bos Belut Gergasi, kemudian lagu gua); detik `menang`,
 `misi` (misi selesai), `petunjuk`, `pengsan`. Slot Bab 6 (`perigi`, `akhir`, `dedah`, `kredit`, `kampung_malam`) sudah ada dalam `js/lagu.js` dengan `ganti` (lagu yang
-dimainkan sehingga digubah). Fail gagal dimuat: lagu prosedur `js/muzik.js` dimainkan (`sandaran`).
+dimainkan sehingga digubah); game memanggil `perigi` di Perut Bukit dan dasar perigi, `dedah` semasa pengakuan, `akhir`
+semasa Waris Tambang bertarung dan `kredit` semasa kredit serta jeti selepas kredit. Fail gagal dimuat: lagu prosedur `js/muzik.js` dimainkan (`sandaran`).
 
 **Tetapan.** Muzik, Kesan bunyi dan Suasana berasingan (Tetapan, kekunci O), disimpan dalam `localStorage`
 `pusaka-tetapan`; butang Bunyi dalam Tetapan senyap semua (M kini membuka peta).

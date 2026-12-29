@@ -359,6 +359,48 @@ bunyi('jeriji', 'Jeriji salur terangkat selepas belut tumpas (besi bergeser, air
 bunyi('cantum', 'Dua separuh cincin sisik bercantum (logam kecil berdetak)',
       lambda: cut(reverb(mix((hp(K('impact-sounds/impactMetal_light_002'), 800), 0, 0), (hp(trim(K('rpg-audio/metalClick')), 1200), 0.04, -3)), 0.8, -18), 0.9, 0.4),
       v=0.55, p=0.2, kumpulan=BAB5)
+BAB6 = 'Bab 6: Perut Bukit dan dasar perigi'
+bunyi('urai', 'Satu serat penahan terurai (tali bergeser, gesekan kain)',
+      lambda: cut(mix((hp(F(444332, 0, 0.6), 300), 0, 0), (hp(trim(K('rpg-audio/cloth2')), 400), 0.08, -4)), 0.6, 0.2),
+      lambda: cut(mix((hp(F(444332, 0.6, 1.2), 300), 0, 0), (hp(trim(K('rpg-audio/cloth4')), 400), 0.06, -4)), 0.6, 0.2),
+      v=0.55, p=0.6, kumpulan=BAB6)
+bunyi('gemuruh', 'Penunggu Batu mengangkat bahu (batu bergeser, gemuruh rendah)',
+      lambda: cut(reverb(mix((lp(rate(K('impact-sounds/impactMining_001'), 0.6), 900), 0, 0), (lp(rate(trim(F(345736)), 1.3), 500), 0, -8)), 1.0, -14), 1.2, 0.4),
+      lambda: cut(reverb(mix((lp(rate(K('impact-sounds/impactMining_003'), 0.6), 900), 0, 0), (lp(rate(trim(F(222523)), 1.2), 500), 0, -8)), 1.0, -14), 1.2, 0.4),
+      v=0.6, p=0.5, kumpulan=BAB6)
+bunyi('gemuruh_air', 'Air menolak pintu utara perut bukit (batu bergeser, air memancut)',
+      lambda: cut(reverb(mix((lp(rate(K('impact-sounds/impactMining_002'), 0.5), 800), 0, 0), (lp(hp(F(443870, 2, 5.5), 100), 4000), 0.3, -2), (hp(F(442773, 0, 1.3), 100), 0.5, -8)), 1.6, -12), 3.2, 1.2),
+      v=0.7, p=0.2, kumpulan=BAB6)
+bunyi('logam', 'Cap emas diangkat (logam bergetar, gema perigi)',
+      lambda: cut(reverb(mix((hp(K('impact-sounds/impactBell_heavy_003'), 500), 0, 0), (hp(K('impact-sounds/impactMetal_light_004'), 900), 0.05, -6)), 1.8, -12), 1.8, 0.9),
+      v=0.55, p=0.3, kumpulan=BAB6)
+bunyi('jatuh', 'Topeng ombak jatuh ke lantai batu (kayu ringan berdetak dua kali)',
+      lambda: cut(reverb(mix((lp(K('impact-sounds/impactWood_light_001'), 6000), 0, 0), (lp(K('impact-sounds/impactWood_light_004'), 6000), 0.16, -6)), 1.2, -16), 1.0, 0.5),
+      v=0.6, p=0.2, kumpulan=BAB6)
+bunyi('tarik', 'Kait Waris Tambang menarik pemain (tali menyentap, desir)',
+      lambda: cut(mix((hp(F(444332, 0.2, 0.9), 250), 0, 0), (hp(trim(F(877976)), 500), 0, -4)), 0.55, 0.2), v=0.6, p=0.6, kumpulan=BAB6)
+bunyi('dentum', 'Galah dihentak ke lantai perigi (dentum berat bergema)',
+      lambda: cut(reverb(mix((K('impact-sounds/impactWood_heavy_003'), 0, -2), (lp(rate(trim(F(504626)), 0.6), 900), 0, 0), (lp(rate(K('impact-sounds/impactPunch_heavy_004'), 0.5), 350), 0, -2)), 1.8, -10), 1.8, 0.7),
+      v=0.8, p=0.4, kumpulan=BAB6)
+bunyi('derap', 'Derap kaki sebelum terkam (tiga langkah pantas di batu)',
+      lambda: cut(mix((K('impact-sounds/footstep_concrete_000'), 0, 0), (K('impact-sounds/footstep_concrete_001'), 0.1, 0), (K('impact-sounds/footstep_concrete_002'), 0.2, 2)), 0.45, 0.1),
+      v=0.6, p=0.4, kumpulan=BAB6)
+bunyi('terkam', 'Waris Tambang menerkam (desir galah, kain hujan)',
+      lambda: cut(mix((hp(trim(F(855844)), 250), 0, 0), (hp(trim(K('rpg-audio/cloth1')), 400), 0, -6)), 0.5, 0.2), v=0.7, p=0.5, kumpulan=BAB6)
+bunyi('runtuh', 'Tiang perigi patah menjadi tunggul (kayu berat terbelah, serpih)',
+      lambda: cut(reverb(mix((K('impact-sounds/impactWood_heavy_004'), 0, 0), (lp(K('impact-sounds/impactPlank_medium_002'), 4000), 0.04, -2), (lp(rate(trim(F(346695)), 0.8), 1500), 0.1, -4)), 1.4, -12), 1.6, 0.6),
+      v=0.75, p=0.3, kumpulan=BAB6)
+bunyi('retak_logam', 'Tepi cap emas retak (logam nipis berdetik)',
+      lambda: cut(reverb(mix((hp(K('impact-sounds/impactMetal_light_001'), 1200), 0, 0), (hp(K('impact-sounds/impactGlass_light_002'), 1800), 0.01, -6)), 0.8, -16), 0.7, 0.3),
+      lambda: cut(reverb(mix((hp(K('impact-sounds/impactMetal_light_003'), 1200), 0, 0), (hp(K('impact-sounds/impactGlass_light_004'), 1800), 0.01, -6)), 0.8, -16), 0.7, 0.3),
+      v=0.6, p=0.6, kumpulan=BAB6)
+bunyi('pecah', 'Cap emas pecah (logam berkecai, gong kecil menjawab)',
+      lambda: cut(reverb(mix((hp(K('impact-sounds/impactGlass_heavy_002'), 600), 0, 0), (hp(K('impact-sounds/impactMetal_heavy_003'), 400), 0, -4), (trim(F(375556)), 0.25, -8)), 2.0, -10), 2.6, 1.2),
+      v=0.75, p=0.1, kumpulan=BAB6)
+bunyi('naik', 'Air perigi naik setapak demi setapak (air mengalir dan berdeguk)',
+      lambda: cut(fade(lp(hp(F(443870, 6, 10), 100), 3500), 0.4, 1.2), 4.0, 1.2), v=0.6, p=0.1, kumpulan=BAB6)
+bunyi('dayung', 'Sampan berdayung pergi (dayung mencecah air dua kali)',
+      lambda: cut(mix((hp(trim(F(841834)), 200), 0, 0), (hp(trim(F(398039)), 200), 0.9, -4), (lp(F(838025, 12, 14.5), 3000), 0, -10)), 2.4, 0.8), v=0.6, p=0.2, kumpulan=BAB6)
 
 # Naik tahap: frasa demung gamelan yang naik (rakaman demung sebenar, nota ~318, 351, 398 Hz, kemudian oktaf 636 Hz).
 # Calon lain hanya untuk halaman semakan (assets/audio/calon/), tidak dimuat game.
@@ -512,6 +554,18 @@ def amb_jeti():
     return loop(norm(lp(hp(a, 80), 6000) + hp(d, 300) * db(-20), -26, -6), 4)
 
 
+def amb_bukit():
+    a = src('f:553080', 0, 56, ch=2)                         # perut bukit: gua bergema, tiada pasang
+    d = src('f:607071', 0, 11.1, ch=2); d = np.vstack([d] * 6)[: len(a)]   # titis air di setiap cabang
+    return loop(norm(lp(hp(a, 50), 3000) + hp(d, 300) * db(-12), -27, -6), 4)
+
+
+def amb_perigi():
+    a = src('f:553080', 0, 56, ch=2)                         # dasar perigi: gema luas, air salur mengalir perlahan
+    w = src('f:443870', 0, None, ch=2); w = np.vstack([w] * 2)[: len(a)]
+    return loop(norm(hp(a, 60) * db(-3) + lp(hp(w, 120), 2500) * db(-14), -27, -6), 4)
+
+
 def amb_gua():
     a = src('f:553080', 0, 56, ch=2)                         # gua bergema
     d = src('f:607071', 0, 11.1, ch=2); d = np.vstack([d] * 6)[: len(a)]   # titisan air pasang
@@ -529,6 +583,8 @@ SUASANA_DEF = {
     'amb_jeti_tali': (amb_jeti_tali, 'Suasana Jeti Lama sebelum tambatan putus (air menampar tiang, tali tegang berkeriut)', None, 0.55),
     'amb_jeti': (amb_jeti, 'Suasana Jeti Lama selepas tambatan putus (air menampar tiang, titisan selepas hujan)', None, 0.55),
     'amb_gua': (amb_gua, 'Suasana gua pasang surut dan kolam belut (gema, titisan)', None, 0.6),
+    'amb_bukit': (amb_bukit, 'Suasana Perut Bukit (gema batu, titis air di cabang penahan)', None, 0.6),
+    'amb_perigi': (amb_perigi, 'Suasana dasar perigi (gema luas, air salur perlahan)', None, 0.6),
 }
 
 

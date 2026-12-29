@@ -55,7 +55,7 @@ export function run() {
   prep({ done: upto('khabar') }); ok(g.pintuKe('paya') === null, 'pintu paya berkunci tiada laluan');
 
   // 5. susun atur: setiap peta dunia ada tempat; tiada nama dalang pada nama kawasan dan keterangan
-  ok(Object.keys(g.worlds).every((id) => SUSUN[id]), `susun atur ${Object.keys(g.worlds)}`);
+  ok(Object.keys(g.worlds).every((id) => SUSUN[id] || g.worlds[id].map.adegan), `susun atur ${Object.keys(g.worlds)}`);
   ok(Object.values(KAWASAN).every((k) => g.worlds[k.peta]), 'kawasan ikut peta');
   prep({ done: upto('bab3.surat'), map: 'bendang' }); press('KeyM'); frames(2);
   ok(!SECRET.test(JSON.stringify(KAWASAN) + el('petaket').textContent + el('peta').textContent), 'tiada nama dalang');

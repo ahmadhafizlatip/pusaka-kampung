@@ -139,8 +139,8 @@ export class Stack {
 const VARIAN = ['well1', 'well2', 'pisang1', 'pisang2', 'pisangb1', 'pisangb2']; // bingkai gerak: dibakar masa main
 
 export async function loadStacks(onProgress, lazy = () => false) { // lazy: tidak dibakar semasa muat (contoh hero_*, dibina semula ikut kelengkapan)
-  // sprites.json (make_sprites.py) + bab12.json (make_bab12.py: prop misi Bab 1-2) + bab3.json (make_bab3.py: Bendang dan Jelapang) + bab4.json (make_bab4.py: Balai Lama) + bab5.json (make_bab5.py: Jeti Lama)
-  const meta = Object.assign({}, ...await Promise.all(['sprites', 'bab12', 'bab3', 'bab4', 'bab5'].map(async (n) => (await fetch(`assets/sprites/${n}.json`)).json()))), out = {}, names = Object.keys(meta), queue = [];
+  // sprites.json (make_sprites.py) + bab12.json (make_bab12.py: prop misi Bab 1-2) + bab3.json (make_bab3.py: Bendang dan Jelapang) + bab4.json (make_bab4.py: Balai Lama) + bab5.json (make_bab5.py: Jeti Lama) + bab6.json (make_bab6.py: Perut Bukit dan dasar perigi)
+  const meta = Object.assign({}, ...await Promise.all(['sprites', 'bab12', 'bab3', 'bab4', 'bab5', 'bab6'].map(async (n) => (await fetch(`assets/sprites/${n}.json`)).json()))), out = {}, names = Object.keys(meta), queue = [];
   await Promise.all(names.map(async (n) => { const im = new Image(); im.src = `assets/sprites/${n}.png`; await im.decode(); out[n] = new Stack(im, meta[n], queue); }));
   const early = names.filter((n) => !meta[n].late && !VARIAN.includes(n) && !lazy(n)), all = (n, light) => Array.from({ length: ANGLES }, (_, i) => [out[n], i, light]);
   const late = [...VARIAN.flatMap((n) => all(n, OPEN)), ...names.filter((n) => meta[n].late).flatMap((n) => all(n, LEGACY))];

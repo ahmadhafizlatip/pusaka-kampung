@@ -101,6 +101,16 @@
    "to": "kampung",
    "tx": 240,
    "ty": 48
+  },
+  {
+   "x": 568,
+   "y": 72,
+   "r": 14,
+   "to": "bukit",
+   "tx": 392,
+   "ty": 680,
+   "needs": "turun_atuk",
+   "kunci": "Pintu ke bukit berpalang dari dalam."
   }
  ],
  "objects": [

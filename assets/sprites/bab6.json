@@ -1,0 +1,212 @@
+{
+ "waris_tambang": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "waris_tambang_walk0": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "waris_tambang_walk1": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "waris_tambang_bidik": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "waris_tambang_angkat": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "waris_tambang_terkam": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "waris_tambang_cap": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "waris_tambang_potong": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "waris_tambang_duduk": {
+  "w": 30,
+  "l": 40,
+  "h": 36,
+  "tona": 1,
+  "late": 1
+ },
+ "batu_hidup": {
+  "w": 22,
+  "l": 22,
+  "h": 20,
+  "tona": 1,
+  "late": 1
+ },
+ "batu_hidup_walk0": {
+  "w": 22,
+  "l": 22,
+  "h": 20,
+  "tona": 1,
+  "late": 1
+ },
+ "batu_hidup_walk1": {
+  "w": 22,
+  "l": 22,
+  "h": 20,
+  "tona": 1,
+  "late": 1
+ },
+ "batu_hidup_warn": {
+  "w": 22,
+  "l": 22,
+  "h": 20,
+  "tona": 1,
+  "late": 1
+ },
+ "batu_hidup_attack": {
+  "w": 22,
+  "l": 22,
+  "h": 20,
+  "tona": 1,
+  "late": 1
+ },
+ "batu_hidup_squash": {
+  "w": 22,
+  "l": 22,
+  "h": 20,
+  "tona": 1,
+  "late": 1
+ },
+ "penahan0": {
+  "w": 16,
+  "l": 16,
+  "h": 28,
+  "tona": 2,
+  "late": 1
+ },
+ "penahan1": {
+  "w": 16,
+  "l": 16,
+  "h": 28,
+  "tona": 2,
+  "late": 1
+ },
+ "penahan2": {
+  "w": 16,
+  "l": 16,
+  "h": 28,
+  "tona": 2,
+  "late": 1
+ },
+ "penahan3": {
+  "w": 16,
+  "l": 16,
+  "h": 28,
+  "tona": 2,
+  "late": 1
+ },
+ "topeng_ombak": {
+  "w": 12,
+  "l": 10,
+  "h": 4,
+  "tona": 2,
+  "late": 1
+ },
+ "ukiran_atuk": {
+  "w": 34,
+  "l": 12,
+  "h": 32,
+  "tona": 2,
+  "late": 1
+ },
+ "pintu_utara": {
+  "w": 54,
+  "l": 14,
+  "h": 30,
+  "tona": 2,
+  "late": 1
+ },
+ "tiang_arena": {
+  "w": 18,
+  "l": 18,
+  "h": 34,
+  "tona": 2,
+  "late": 1
+ },
+ "tunggul": {
+  "w": 18,
+  "l": 18,
+  "h": 6,
+  "tona": 2,
+  "late": 1
+ },
+ "tuil_perigi": {
+  "w": 14,
+  "l": 14,
+  "h": 26,
+  "tona": 2,
+  "late": 1
+ },
+ "batu_mata_air": {
+  "w": 28,
+  "l": 24,
+  "h": 6,
+  "tona": 2,
+  "late": 1
+ },
+ "kulat": {
+  "w": 10,
+  "l": 10,
+  "h": 7,
+  "tona": 2,
+  "late": 1
+ },
+ "papan_terbalik": {
+  "w": 20,
+  "l": 10,
+  "h": 4,
+  "tona": 2,
+  "late": 1
+ },
+ "corong": {
+  "w": 14,
+  "l": 14,
+  "h": 26,
+  "tona": 2,
+  "late": 1
+ },
+ "pintu_bukit_buka": {
+  "w": 40,
+  "l": 8,
+  "h": 28,
+  "tona": 2,
+  "late": 1
+ }
+}

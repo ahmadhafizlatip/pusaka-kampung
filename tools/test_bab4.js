@@ -130,7 +130,7 @@ export function run() {
   ok(m.done('pelan_cantum') && sis.includes('pelan_cantum') && m.petunjuk.has('p.laluan'), `cantum: ${[...new Set(sis)]}`);
   ok(m.main?.step.id === 'din_pelan' && /^Bab 4 selesai/.test(ui.endText()) && !g.props().some((o) => o.id === 'pelan'), `hujung sementara: ${ui.endText()}`);
   Object.assign(g.player, { x: W.spawn.x, y: W.spawn.y }); upd(30, { y: 1 }); ok(!g.blocked(g.player.x, g.player.y, 5), 'bebas meneroka selepas tamat');
-  stand(npc('inah')); press('KeyE'); ok(ui.line?.text === S.reaksi.inah.at(-1)[1], `reaksi Inah ${ui.line?.text}`); through();
+  stand(npc('inah')); press('KeyE'); ok(ui.line?.text === g.reaksi('inah'), `reaksi Inah ${ui.line?.text}`); through();
 
   // 6. sampingan: Saksi (selepas selak), Topeng ketujuh (selepas api padam): rak berurutan, salah kekal, peti sekali
   prep({ done: upto('acuan_lihat') });

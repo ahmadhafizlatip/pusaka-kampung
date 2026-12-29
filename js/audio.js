@@ -256,7 +256,7 @@ export function play(name) {
   prosedur(ctx, sfxBus, name, t); catat(name, 'prosedur');
 }
 // langkah kaki ikut jubin tanah di bawah hero
-const TANAH = { '.': 'rumput', g: 'rumput', x: 'rumput', ',': 'tanah', s: 'tanah', b: 'tanah', '#': 'batu', '=': 'kayu', j: 'kayu', X: 'kayu', d: 'lumpur', p: 'lumpur', h: 'lumpur', u: 'kayu', l: 'kayu', c: 'kayu', t: 'kayu', k: 'batu', e: 'kayu', m: 'lumpur', r: 'batu', z: 'batu', o: 'batu', a: 'air' }; // u/l papan serambi, c pentas, t tangga, k lantai bata (Bab 4) // h sawah, b batas, j/X lantai jelapang
+const TANAH = { '.': 'rumput', g: 'rumput', x: 'rumput', ',': 'tanah', s: 'tanah', b: 'tanah', '#': 'batu', '=': 'kayu', j: 'kayu', X: 'kayu', d: 'lumpur', p: 'lumpur', h: 'lumpur', u: 'kayu', l: 'kayu', c: 'kayu', t: 'kayu', k: 'batu', e: 'kayu', m: 'lumpur', r: 'batu', z: 'batu', o: 'batu', O: 'batu', a: 'air' }; // u/l papan serambi, c pentas, t tangga, k lantai bata (Bab 4) // h sawah, b batas, j/X lantai jelapang
 export const langkah = (jubin) => play(`langkah_${TANAH[jubin] || 'tanah'}`);
 
 // ---- suasana berulang setiap kawasan (pudar silang 2.5 s). Fail gagal: paya/sarang guna suasana prosedur lama ----

@@ -19,8 +19,10 @@ const SIANG = { ...PAL, '.': ['#85ad48', '#96b94e', '#749c41'], ',': ['#e6ad68',
   t: ['#91512d', '#cb8450', '#512d25'], c: ['#584046', '#926050', '#322632'], W: ['#512d25', '#91512d', '#302023'],
   // Bab 5 (Jeti Lama): papan jeti lembap, lumpur tebing, lantai dan dinding gua berlumut, air cetek kolam, pelantar kering, tangga batu
   e: ['#7a4630', '#91512d', '#512d25'], m: ['#6a5040', '#7d6048', '#4e3a32'], r: ['#655e64', '#7a7078', '#4c444c'], R: ['#3a343c', '#4c444c', '#262028'],
-  a: ['#285b73', '#609ca6', '#18334c'], o: ['#a3958a', '#dcc8b2', '#655e64'], z: ['#a3958a', '#dcc8b2', '#655e64'] };
-const LURUS = '=#bqjxXulkBtcWeRoz'; // tepi buatan manusia: tidak digoyang (batas, parit, lantai jelapang, bangunan balai)
+  a: ['#285b73', '#609ca6', '#18334c'], o: ['#a3958a', '#dcc8b2', '#655e64'], z: ['#a3958a', '#dcc8b2', '#655e64'],
+  // Bab 6 (dasar perigi): papak batu disusun dalam gelang sepusat di sekeliling batu mata air
+  O: ['#8c8078', '#a3958a', '#4c444c'] };
+const LURUS = '=#bqjxXulkBtcWeRozO'; // tepi buatan manusia: tidak digoyang (batas, parit, lantai jelapang, bangunan balai)
 const GERAK = { api: ['api', 'api1', 'api2'], well: ['well', 'well1', 'well2'], pisang: ['pisang', 'pisang1', 'pisang2'], pisangb: ['pisangb', 'pisangb1', 'pisangb2'], roda: ['roda2', 'roda1', 'roda'], padi: ['padi', 'padi1'] }; // roda: berpusing terbalik
 const hash = (x, y) => { let n = (x * 374761393 + y * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 const ATAP = { gerai_kuih: 'gerai_kuih_atap', gerai_nasi: 'gerai_nasi_atap' }; // gerai: meja dan kanopi berasingan
@@ -145,6 +147,11 @@ export class Renderer {
       if (k === 'a') { const q = smooth(x + 30, y + 3, 5); col = beside(1, 'o') || beside(1, 'R') || beside(1, 'z') ? p[2] : q > 0.72 ? p[1] : q < 0.28 ? p[2] : p[0]; } // air cetek: tebing gelap
       if (k === 'o') { const q = hash(((X / T | 0) + (Y / T & 1)) >> 1, (Y / T | 0) + 70); col = X % T === 0 || Y % T === 0 ? p[2] : q < 0.6 ? p[0] : q < 0.85 ? p[1] : '#8a8078'; } // pelantar papak batu kering
       if (k === 'z') col = Y % 4 === 0 ? p[2] : Y % 4 === 1 ? p[1] : p[0];
+      if (k === 'O') { // gelang 20 px, papak sama panjang (kira-kira 26 px) dalam setiap gelang, sambungan gelap
+        const [cx, cy] = this.map.arena?.pusat || [S / 2, S / 2], dx = X - cx, dy = Y - cy, r = Math.hypot(dx, dy), ring = Math.floor(r / 20), n = Math.max(1, Math.round((2 * Math.PI * r) / 26));
+        const u = ((Math.atan2(dy, dx) / (2 * Math.PI) + 1 + ring * 0.37) % 1) * n, seg = Math.floor(u), arc = ((u - seg) * 2 * Math.PI * r) / n;
+        col = r % 20 < 2 || arc < 2 ? p[2] : hash(seg, ring + 40) > 0.78 ? p[1] : hash(seg + 7, ring) < 0.12 ? '#7a7078' : p[0];
+      }
       if (k === '~' && beside(1, 's')) col = smooth(x, y + 31, 2) > 0.42 ? '#7bd9cb' : p[1]; // buih cetek terputus-putus
       else if (k === '~' && beside(2, 's') && hash(x, y) < 0.5) col = p[1];
       g.fillStyle = col; g.fillRect(X, Y, 2, 2);
@@ -259,13 +266,13 @@ export class Renderer {
     for (const n of game.npcs) if (!n.hide) push(K && n.pose ? K.pose(n, game.time, this.talk === n) : game.npcSprite(n), n, this.npcTurn(n, a), 0, { npc: true, mark: game.markOf('npc', n.id) });
     this.marks = []; // prop misi Bab 1-2 dan salinan adegan (tiada perlanggaran); tanpa sprite = tanda sahaja
     for (const e of [...game.props(), ...(this.scene?.props() || [])]) if (e.name) push(e.name, e, e.turn || 0, e.z || 0, { still: true, mark: !this.scene && e.mark, markZ: 18 }); else if (e.mark && !this.scene) this.marks.push(e);
-    for (const e of game.enemies) if (!e.dead && !(game.bal.enemies[e.type].belut && !this.belutNampak(e))) push((game.bal.enemies[e.type].sprite || e.type) + (game.bal.enemies[e.type].still ? '' : game.bal.enemies[e.type].belut ? this.belutPose(e) : game.bal.enemies[e.type].sekam ? this.sekamPose(e) : game.bal.enemies[e.type].kait ? this.kaitPose(e) : game.bal.enemies[e.type].serang ? this.liarPose(e) : game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
+    for (const e of game.enemies) if (!e.dead && !e.hide && !(game.bal.enemies[e.type].belut && !this.belutNampak(e))) push(game.bal.enemies[e.type].waris ? this.warisPose(e, game) : (game.bal.enemies[e.type].sprite || e.type) + (game.bal.enemies[e.type].still ? '' : game.bal.enemies[e.type].belut ? this.belutPose(e) : game.bal.enemies[e.type].sekam ? this.sekamPose(e) : game.bal.enemies[e.type].kait ? this.kaitPose(e) : game.bal.enemies[e.type].serang ? this.liarPose(e) : game.bal.enemies[e.type].charge ? (e.charge || e.rest > 0 ? '_open' : Math.floor(e.walk) % 2 ? '_walk' : '') : e.aim ? '_squash' : e.slam && !e.slam.from ? '_squash' : e.z > 0 ? '' : e.hop < 0.18 || e.hop > 0.9 ? '_squash' : ''), e, turnOf(e.face), e.z, { white: e.hurt > 0.06, bar: e.hp < e.maxHp && !game.bal.enemies[e.type].boss ? e.hp / e.maxHp : 0 });
     // bayang dodge/tikaman
     if (p.dash) for (const k of [3, 2, 1]) push('hero_walk0', { x: p.x - p.dash.dir[0] * k * 9, y: p.y - p.dash.dir[1] * k * 9 }, turnOf(p.face), 0, { alpha: 0.5 - k * 0.12, noShadow: true });
     for (const c of game.pickups) push(c.type, c, game.time * 3, 2 + Math.abs(Math.sin(game.time * 4 + c.x)) * 3 + Math.max(0, 0.35 - c.t) * 30);
     const spin = p.spinT > 0 ? (p.spinT / 0.34) * Math.PI * 4 : 0;
     const pose = p.pose || p.attackT > 0 || spin || p.dash?.hit ? 'hero_attack' : p.moving ? ['hero_walk0', 'hero_idle', 'hero_walk1', 'hero_idle'][step] : game.time % 2 > 1.1 ? 'hero_nafas' : 'hero_idle';
-    push(pose, p, turnOf(p.face) - spin, p.moving && step % 2 ? 1 : 0, { hero: true, hide: p.inv > 0 && Math.floor(game.time * 14) % 2 === 0 });
+    if (!p.sembunyi) push(pose, p, turnOf(p.face) - spin, p.moving && step % 2 ? 1 : 0, { hero: true, hide: p.inv > 0 && Math.floor(game.time * 14) % 2 === 0 }); // selepas kredit: tiada hero
     return list.sort((q, r) => q.y - r.y);
   }
 
@@ -323,18 +330,20 @@ export class Renderer {
     if (game.mapId === 'bendang') this.bendang(game);
     if (game.mapId === 'balai') this.balai(game);
     if (game.mapId === 'jeti') this.jeti(game);
+    if (game.mapId === 'bukit') this.bukit(game);
     const list = this.sprites(game);
     sg.clearRect(0, 0, W, H);
     for (const o of list) if (!o.noShadow) sg.drawImage(o.f.shadow, Math.round(o.x) + o.f.sx, Math.round(o.y) + o.f.sy);
     g.globalAlpha = 0.27; g.drawImage(shade, 0, 0); g.globalAlpha = 1;
     if (this.map.siang) { this.uncover(list, Math.min(0.1, Math.max(0, game.time - (this.seen ?? game.time)))); this.seen = game.time; }
-    for (const e of game.enemies) { if (e.fasa === 'lingkar' && !e.dead) this.lingkar(e, game); if (e.slam && !e.dead) this.telegraph(e.slam, game); if (e.charge && !e.dead) this.lane(e, game); if (game.bal.enemies[e.type].belut && !e.dead) this.belutMark(e, game); else if (e.act && !e.dead) (game.bal.enemies[e.type].kait ? this.kaitMark(e, game) : this.liarMark(e, game)); }
+    for (const e of game.enemies) { if (e.fasa === 'lingkar' && !e.dead) this.lingkar(e, game); if (e.slam && !e.dead) this.telegraph(e.slam, game); if (e.charge && !e.dead) this.lane(e, game); if (game.bal.enemies[e.type].belut && !e.dead) this.belutMark(e, game); else if (game.bal.enemies[e.type].waris) { if (!e.dead && !e.hide) this.warisMark(e, game); } else if (e.act && !e.dead) (game.bal.enemies[e.type].kait ? this.kaitMark(e, game) : this.liarMark(e, game)); }
     for (const q of this.rings) this.circle(q.x, q.y, q.r * (0.35 + 0.65 * q.t), q.col, q.t < 0.5 ? 3 : 2);
     this.slash(game);
     for (const w of game.waves) this.wave(w);
     g.fillStyle = '#1e182866'; for (const s of game.shots) { const [x, y] = this.project(s.x, s.y); g.fillRect(Math.round(x) - 2, Math.round(y), 5, 2); }
     for (const o of list) this.blit(o, game);
     for (const e of game.enemies) if (e.act && !e.dead && game.bal.enemies[e.type].kait) this.kaitTali(e, game);
+    for (const e of game.enemies) if (!e.dead && !e.hide && game.bal.enemies[e.type].waris) this.warisAtas(e, game);
     if (game.mapId === 'balai') this.asap(game);
     this.lamps = this.map.siang ? list.filter((o) => o.o.type === 'pelita').map((o) => { const t = o.o.turn + cam.a; return { o, x: Math.round(o.x - Math.cos(t) * 7), y: Math.round(o.y - Math.sin(t) * 7 * SQUASH) - 14, dim: 0 }; }) : [];
     for (const o of list) if (o.mark) this.markAt(o, game);
@@ -585,6 +594,70 @@ export class Renderer {
       if (u < 1) { const [x, y] = at(u); px(x - 1, y - 2, 3, 3, '#302023'); px(x - 1, y - 3, 3, 2, Math.floor(t * 8) % 2 ? '#ffe481' : '#ebaf2c'); }
     }
   }
+  // ---- Perut Bukit dan dasar perigi (Bab 6) ----
+  // Titisan air di kepala setiap cabang penahan; kon cahaya gading bertangga dari mulut perigi atas batu mata air; bayang
+  // bibir perigi tetap sehingga menang (kemudian beralih); air naik setapak demi setapak semasa tuil ditahan (adegan).
+  bukit(game) {
+    const { g } = this, t = game.time, T = this.map.tile, m = game.misi, W = (v) => v * T + 8;
+    const px = (x, y, w, h, col) => { const [X, Y] = this.project(x, y); g.fillStyle = col; g.fillRect(Math.round(X), Math.round(Y), w, h); };
+    const disk = (cx, cy, r, col, a) => { const [X, Y] = this.project(cx, cy); g.globalAlpha = a; g.fillStyle = col; for (let y = -Math.floor(r * SQUASH); y <= r * SQUASH; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - (y / SQUASH) ** 2))); g.fillRect(Math.round(X) - w, Math.round(Y) + y, w * 2, 1); } g.globalAlpha = 1; };
+    for (const x of [9, 24, 39]) { // titis air: jatuh dari siling, gelang kecil di lantai
+      const k = (t * 0.7 + hash(x, 5)) % 1, X = W(x) + 10, Y = W(28) + 2;
+      if (k < 0.6) { const [a, b] = this.project(X, Y); g.fillStyle = '#9fd4ea'; g.fillRect(Math.round(a), Math.round(b - 30 + k * 50), 1, 2); }
+      else this.circle(X, Y, 2 + (k - 0.6) * 12, '#609ca6', 1);
+    }
+    const [cx, cy] = this.map.arena.pusat, menang = m.done('perigi_pulang');
+    // bayang bibir perigi: lengkung gelap di utara arena; selepas menang beralih ke timur
+    const sx = menang ? 70 : 0, sy = menang ? 30 : 0;
+    g.globalAlpha = 0.22; g.fillStyle = '#18141f';
+    g.beginPath(); for (let i = 0; i <= 24; i++) { const a = Math.PI + (i / 24) * Math.PI; g.lineTo(...this.project(cx + sx + Math.cos(a) * 190, cy + sy - 40 + Math.sin(a) * 95)); }
+    for (let i = 24; i >= 0; i--) { const a = Math.PI + (i / 24) * Math.PI; g.lineTo(...this.project(cx + sx + Math.cos(a) * 190, cy + sy - 70 + Math.sin(a) * 70)); }
+    g.closePath(); g.fill(); g.globalAlpha = 1;
+    for (const [r, a] of [[78, 0.07], [58, 0.08], [38, 0.1], [20, 0.12]]) disk(cx + sx * 0.3, cy + sy * 0.3, r, '#fff3d6', a); // kon cahaya gading bertangga
+    const naik = this.scene?.air || (menang ? 4 : 0); // air naik setapak demi setapak (empat tangga)
+    if (naik) { for (let i = 1; i <= naik; i++) disk(cx, cy, 22 + i * 26, '#285b73', 0.16); for (let i = 0; i < 18; i++) { const a = hash(i, 9) * 6.3, r = 20 + ((t * 18 + i * 9) % (naik * 26)); px(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3, 1, i % 3 ? '#7bd9cb' : '#fff3d6'); } }
+  }
+  // Waris Tambang: topeng sehingga pengakuan (sprite Si Bertopeng), kemudian wajah terbuka; pose ikut fasa
+  warisPose(e, game) {
+    if (!game.misi.dedah) return 'bertopeng' + (e.moving ? (Math.floor(e.walk) % 2 ? '_walk1' : '_walk0') : '');
+    const f = e.fasa;
+    return 'waris_tambang' + (f === 'bidik' ? '_bidik' : f === 'kait' || f === 'terkam' || f === 'sangkut' ? '_terkam' : f === 'angkat' ? '_angkat' : f === 'cap' ? '_cap' : f === 'garis' ? '_bidik' : e.moving ? (Math.floor(e.walk) % 2 ? '_walk1' : '_walk0') : '');
+  }
+  // tanda di tanah: lorong kait (bidik putus-putus, kunci merah), bulatan hentak 46 (cincin dalam mengecil ke dentum),
+  // garis terkam putus-putus lanjut hingga tiang pertama (merah bila dikunci), lorong pudar selepas terkam
+  warisMark(e, game) {
+    const { g } = this, Wb = game.bal.enemies[e.type].waris, a = e.act;
+    if (!a) return;
+    const dot = (x, y, col, k = 2) => { const [X, Y] = this.project(x, y); g.fillStyle = '#302023'; g.fillRect(Math.round(X), Math.round(Y) + 1, k, k); g.fillStyle = col; g.fillRect(Math.round(X), Math.round(Y), k, k); };
+    const lane = (L, w, al) => { const [dx, dy] = a.dir, o = a.from; g.beginPath(); for (const [u, v] of [[0, -w], [L, -w], [L, w], [0, w]]) g.lineTo(...this.project(o.x + dx * u - dy * v, o.y + dy * u + dx * v)); g.closePath(); g.fillStyle = '#e8303c'; g.globalAlpha = al; g.fill(); g.globalAlpha = 1; };
+    const along = (u, v = 0) => [a.from.x + a.dir[0] * u - a.dir[1] * v, a.from.y + a.dir[1] * u + a.dir[0] * v];
+    if (a.jauh === undefined && a.fase === 'bidik') { const blink = Math.floor(game.time * (6 + a.t * 10)) % 2; for (let u = 10; u < a.panjang; u += 6) dot(...along(u), blink ? '#fff3d6' : '#cbb28c'); return; }
+    if (a.jauh === undefined && (a.fase === 'kunci' || a.fase === 'tarik')) { lane(a.panjang, Wb.lebar / 2, a.fase === 'kunci' ? 0.3 : 0.12); for (let u = 0; u <= a.panjang; u += 3) { dot(...along(u, -Wb.lebar / 2), '#fff3d6', 1); dot(...along(u, Wb.lebar / 2), '#fff3d6', 1); } return; }
+    if (a.fase === 'angkat' || a.fase === 'dentum') {
+      const u = a.fase === 'angkat' ? Math.min(1, a.t / Wb.angkat) : 1, [X, Y] = this.project(a.x, a.y), R = a.r;
+      for (const [r, al] of [[R, a.fase === 'dentum' ? Math.max(0, 0.4 - a.t) : 0.2], [R * (1 - u) + 4 * u, 0.36]]) { if (al <= 0) continue; g.globalAlpha = al; g.fillStyle = '#e8303c'; for (let y = -Math.floor(r * SQUASH); y <= r * SQUASH; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - (y / SQUASH) ** 2))); g.fillRect(Math.round(X) - w, Math.round(Y) + y, w * 2, 1); } }
+      g.globalAlpha = 1; this.circle(a.x, a.y, R, '#fff3d6', 2); return;
+    }
+    // babak 2: garis terkam
+    const L = a.jauh + (a.tiang ? Wb.tiang : 0), w = Wb.lorong / 2;
+    if (a.fase === 'garis') { const blink = Math.floor(game.time * 8) % 2; for (let u = 10; u < L; u += 7) dot(...along(u), blink ? '#fff3d6' : '#cbb28c'); if (a.tiang) dot(...along(L), '#ffe481', 3); return; }
+    if (a.fase === 'kunci') { lane(L, w, 0.32); for (let u = 0; u <= L; u += 3) { dot(...along(u, -w), '#fff3d6', 1); dot(...along(u, w), '#fff3d6', 1); } for (let v = -w; v <= w; v += 2.5) dot(...along(L, v), a.tiang ? '#ffe481' : '#fff3d6'); return; }
+    if (a.fase === 'terkam' || a.fase === 'henti') lane(L, w, Math.max(0, 0.28 - e.t * 0.5));
+  }
+  // atas sprite: tali kait semasa tarikan; cap emas dalam bingkai bergerigi yang membesar pada sisi yang menghadap pemain
+  warisAtas(e, game) {
+    const { g } = this, t = game.time;
+    if (e.act?.tarikT && e.t < e.act.tarikT && e.act.tarik) { const p = game.player, [x0, y0] = this.project(e.x, e.y), [x1, y1] = this.project(p.x, p.y), n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.5); for (let i = 0; i <= n; i++) { const u = i / n; g.fillStyle = i % 4 ? '#302023' : '#584046'; g.fillRect(Math.round(x0 + (x1 - x0) * u), Math.round(y0 + (y1 - y0) * u - 16 * (1 - u) - 6 * u), 1, 1); } }
+    if (e.fasa !== 'cap' || !e.cap) return;
+    const W = game.bal.enemies[e.type].waris, u = Math.min(1, e.t / 0.5), left = 1 - e.t / W.cap, [X0, Y0] = this.project(e.x + e.face[0] * 9, e.y + e.face[1] * 9), X = Math.round(X0), Y = Math.round(Y0) - 24;
+    const r = Math.round(3 + u * 4), n = 3 - e.cap.n;
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, k = i % 2 ? r + 3 : r + 5; g.fillStyle = '#302023'; g.fillRect(X + Math.round(Math.cos(a) * k) - 1, Y + Math.round(Math.sin(a) * k) - 1, 3, 3); } // bingkai bergerigi
+    for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); g.fillStyle = y < -r / 3 ? '#ffe481' : y > r / 3 ? '#a76218' : '#ebaf2c'; g.fillRect(X - w, Y + y, w * 2 + 1, 1); }
+    for (let i = 0; i < 3; i++) if (i >= n) { const a = -Math.PI / 2 + (i * Math.PI * 2) / 3; g.fillStyle = '#73ffe4'; for (let k = 0; k < r; k++) g.fillRect(X + Math.round(Math.cos(a) * k), Y + Math.round(Math.sin(a) * k), 1, 1); } // retakan kekal
+    g.fillStyle = '#302023'; g.fillRect(X - 9, Y + r + 6, 19, 3); g.fillStyle = left > 0.3 ? '#ffe481' : '#e8303c'; g.fillRect(X - 8, Y + r + 7, Math.round(17 * Math.max(0, left)), 1); // baki masa cap
+    if (Math.floor(t * 6) % 2 && u === 1) { g.fillStyle = '#fff3d6'; g.fillRect(X - 2, Y - r + 1, 2, 1); }
+  }
+
   // Belut Gergasi: hanya kepala (sambar, terdampar) dan badan (timbul) dilukis; ketika menyelam cuma riak
   belutNampak(e) { return e.fasa === 'sambar' || e.fasa === 'terdampar' || e.fasa === 'timbul'; }
   belutPose(e) { return e.fasa === 'timbul' ? '' : '_kepala'; }

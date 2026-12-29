@@ -66,6 +66,13 @@
       "Air dah jernih. Binatang pun tenang sikit.",
       "Kalau kau jumpa tapak baru, tunjuk arahnya dulu. Aku tak suka teka."
      ]
+    },
+    {
+     "selepas": "perigi_pulang",
+     "lines": [
+      "Perigi penuh, bendang pun dapat air. Binatang tak turun ke kampung lagi.",
+      "Orang dah tak berbisik pasal jeti tu. Tapi aku tetap tengok tapak yang menghala ke air."
+     ]
     }
    ],
    "periksa": {
@@ -127,6 +134,13 @@
      "selepas": "bab3.surat",
      "lines": [
       "Kalau nak belajar Paut Akar, bawa bahan latihan."
+     ]
+    },
+    {
+     "selepas": "perigi_pulang",
+     "lines": [
+      "Bubu aku menghadap hilir semula, ikut arus.",
+      "Simpul yang kau leraikan di bawah bukit tu, atuk kau yang ikat dulu. Simpul baik boleh dibuka."
      ]
     }
    ]

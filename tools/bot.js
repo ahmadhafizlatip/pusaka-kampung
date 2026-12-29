@@ -101,7 +101,8 @@ export function run({ dodge = true, only = null } = {}) {
   const travel = (to) => { const x = G.map.exits.find((q) => q.to === to), from = G.mapId; if (!x) throw new Error(`Bot di ${from}, bukan di peta sebelum ${to}\n${log.join('\n')}`); const v = go(() => (G.mapId === from ? x : null), 8); for (let i = 0; i < 90 && G.mapId === from; i++) step(x.x - P.x, x.y - P.y, false); rec(`ke ${to}`, G.mapId === to ? v : 'GAGAL'); };
   if (only === 'bab4') { bab4(); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); } // mula dari keadaan semasa (contoh prep acuan_mula)
   if (only === 'bab5') { bab5(); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); } // contoh prep aras_palang
-  if (only && only !== 'bab4') { rec(only, only === 'penjaga_sekam' ? sekam() : hunt(only)); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); }
+  if (only === 'bab6') { bab6(); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); } // contoh prep tiga_ikat
+  if (only && !['bab4', 'bab6'].includes(only)) { rec(only, only === 'penjaga_sekam' ? sekam() : hunt(only)); R.input.stick = [0, 0]; R.input.held = false; G.emit = emit; return log.join('\n'); }
   visit('tok'); rec('lendir', hunt('slime')); visit('tok'); visit('pakbesi'); G.buy('baju_kulit'); G.use('baju_kulit'); R.ui.closePanel(); learn('spin', 'pakbesi');
   if (P.mata) G.train({ str: P.mata }); visit('makkiah', 'Rawatan'); rec('raja', hunt('boss'));
   chest('peti'); visit('tok'); if (G.player.equip.baju !== 'baju_besi') G.use('baju_besi'); G.use('azimat_darah'); visit('tok'); learn('dash', 'limah');
@@ -125,6 +126,8 @@ export function run({ dodge = true, only = null } = {}) {
   bab4();
   // Bab 5: jalan utara ke Jeti Lama, Din, tambatan, tiga palang, Belut Gergasi (berdiri di pelantar, pukul kepala terdampar), daftar, cincin
   bab5();
+  // Bab 6: amaran Tok, jalan kaki ke Perut Bukit melalui jeti, ukiran, tiga penahan, pengakuan, Waris Tambang, tuil, kredit
+  bab6();
   R.input.stick = [0, 0]; R.input.held = false; G.emit = emit;
   return log.join('\n');
   function titik(id) { return () => { const k = G.story.titik[id]; return G.mapId === k.peta ? k : null; }; }
@@ -142,6 +145,53 @@ export function run({ dodge = true, only = null } = {}) {
     rec('belut_gergasi', belut()); for (let i = 0; i < 60 && !R.ui.dialog; i++) step(0, 0, false); if (R.ui.dialog) talk();
     buat('daftar', 'daftar', 'daftar_baca'); buat('cincin', 'dulang', 'cincin_padan');
     travel('kampung');
+  }
+  function bab6() {
+    if (!G.misi.reached('turun_atuk')) { if (G.mapId !== 'kampung') travel('kampung'); visit('tok'); }
+    if (G.mapId === 'kampung') travel('jeti');
+    if (G.mapId === 'jeti') travel('bukit');
+    if (!G.misi.done('turun_atuk')) buat('ukiran', 'ukiran', 'turun_atuk');
+    for (const id of ['penahan_barat', 'penahan_timur', 'penahan_pusat']) { // penunggu batu di ceruk ditumpaskan dahulu
+      const k = G.story.titik[id], e = G.enemies.find((x) => x.type === 'batu_hidup' && !x.dead && Math.hypot(x.x - k.x, x.y - k.y) < 110); if (e) kill(e);
+      let v = 'ok'; for (let i = 0; i < 12 && !G.misi.done('tiga_ikat') && !G.misi.sasaranOf('tiga_ikat').includes(id); i++) { v = go(titik(id), 14); talk(); }
+      rec(id, G.misi.done('tiga_ikat') || G.misi.sasaranOf('tiga_ikat').includes(id) ? v : `GAGAL (${v})`);
+    }
+    if (!G.misi.done('muka_buka')) { const v = go(titik('batu'), 14); talk(); for (let i = 0; i < 10 && R.adegan.on; i++) talk(); rec('pengakuan', G.misi.done('muka_buka') && G.misi.dedah && !R.adegan.on ? v : `GAGAL (${v})`); }
+    rec('waris_tambang', waris());
+    for (let i = 0; i < 120 && !R.adegan.on; i++) { if (R.ui.dialog) talk(); else step(0, 0, false); } // baris cap pecah, kemudian adegan tuil bermula sendiri
+    for (let i = 0; i < 10 && R.adegan.on; i++) talk();
+    rec('perigi_pulang', G.misi.done('perigi_pulang') && G.mapId === 'kampung' ? 'ok' : `GAGAL di ${G.mapId}`);
+    let t = 0; for (; t < 60 * 40 && R.kredit.on; t++) step(0, 0, false); // kredit bergulung sampai habis
+    rec('kredit', t > 60 * 20 && !R.kredit.on ? `ok ${(t / 60).toFixed(1)}s` : `GAGAL ${t}`);
+    for (t = 0; t < 60 * 15 && R.adegan.on; t++) step(0, 0, false);
+    rec('jeti asing', !R.adegan.on && G.mapId === 'kampung' && G.misi.penutup === null && t > 60 * 7 ? `ok ${(t / 60).toFixed(1)}s` : `GAGAL ${G.mapId} ${G.misi.penutup}`);
+    rec('tamat', R.ui.endText());
+  }
+  // Waris Tambang: babak 1 pukul ketika bidik dan rehat, keluar bulatan semasa angkat; babak 2 berdiri antara dia dengan
+  // tiang tegak (atau di belakang tiang utara), melangkah ke tepi bila garis dikunci; babak 3 pukul cap pada sisi menghadap
+  function waris() {
+    const W = G.bal.enemies.waris_tambang.waris, R0 = G.bal.player.radius;
+    for (let t = 0; t < 30000 && !G.misi.done('cap_pecah'); t++) {
+      if (R.ui.dialog) { talk(R.ui.dialog.choice ? 'Cuba lagi' : undefined); continue; }
+      const e = G.waris; if (!e) return 'GAGAL tiada lawan';
+      if (G.mapId !== 'bukit') return `GAGAL di ${G.mapId}`;
+      if (P.hp < G.maxHp * 0.45) G.use('kuih') || G.use('ubat_akar') || G.use('air_kelapa');
+      const a = e.act, d = dist(e), lari = (r) => { const l = d || 1; step((P.x - e.x) / l, (P.y - e.y) / l, false); return r; };
+      if (!e.fasa) { const k = G.map.arena.kaki; step(k[0] - P.x, k[1] - 40 - P.y, false); continue; } // masuk dasar perigi
+      if (a && (a.fase === 'angkat' || (a.fase === 'dentum' && a.t < 0.1)) && d < W.hentak + R0 + 10) { lari(); continue; }
+      if (e.babak === 2) {
+        if ((e.fasa === 'garis' && a?.fase === 'kunci') || e.fasa === 'terkam') { const side = -(P.x - a.from.x) * a.dir[1] + (P.y - a.from.y) * a.dir[0], sd = side < 0 ? -1 : 1; step(-a.dir[1] * sd, a.dir[0] * sd, false); continue; }
+        const o = G.objects.filter((x) => x.type === 'tiang_arena' && !G.tiangRata(x)).sort((p, q) => Math.hypot(p.x - e.home.x, p.y - e.home.y) - Math.hypot(q.x - e.home.x, q.y - e.home.y)).reverse()[0];
+        if (!o) { step(0, 0, false); continue; }
+        const dx = o.x - e.home.x, dy = o.y - e.home.y, l = Math.hypot(dx, dy), k = l > 60 ? l - 34 : l + 22, spot = { x: e.home.x + (dx / l) * k, y: e.home.y + (dy / l) * k };
+        if (dist(spot) > 4) { const r = route(spot), n = r?.[1] ? { x: r[1][0] * 8 + 4, y: r[1][1] * 8 + 4 } : spot; step(n.x - P.x, n.y - P.y, false); } else step(0, 0, false);
+        continue;
+      }
+      const spot = e.fasa === 'cap' ? { x: e.x + e.face[0] * 16, y: e.y + e.face[1] * 16 } : e;
+      if (dist(spot) > (e.fasa === 'cap' ? 6 : 20)) step(spot.x - P.x, spot.y - P.y, false);
+      else step(e.x - P.x, e.y - P.y, P.cool <= 0);
+    }
+    return G.misi.done('cap_pecah') ? 'ok' : 'TAMAT MASA';
   }
   // Belut Gergasi: tunggu di tengah pelantar tengah; bila kepala terdampar, berdiri di tepi pelantar dan pukul
   function belut() {

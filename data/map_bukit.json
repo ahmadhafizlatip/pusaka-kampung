@@ -1,0 +1,294 @@
+{
+ "siang": true,
+ "name": "Perut Bukit",
+ "hari": 7,
+ "tile": 16,
+ "ground": [
+  "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRrrrrrrrrrrrrrrrrrrrrrrrrrRRRRRRRRRRR",
+  "RRRRRRRRRRRRrrrrrrrrrrrrrrrrrrrrrrrrrRRRRRRRRRRR",
+  "RRRRRRRRRR~~~~~~~~~~~~~~~~~~~~~~~~~~~~~RRRRRRRRR",
+  "RRRRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOORR~~RRRRRRRRR",
+  "RRRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOR~~RRRRRRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOO~~RRRRRRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOO~~~~~~RRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOO~~~~~~RRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOO~~~~~~RRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOO~~RRRRRRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOO~~RRRRRRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOO~~RRRRRRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOO~~RRRRRRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOORRRRRRRRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOORRRRRRRRRRR",
+  "RRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOOOORRRRRRRRRRR",
+  "RRRRRRRRRRROOOOOOOOOOOOOOOOOOOOOOOOORRRRRRRRRRRR",
+  "RRRRRRRRRRRROOOOOOOOOOOeeeOOOOOOOOORRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRR~~~eee~~~RRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRR~~~eee~~~RRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRR~~~eee~~~RRRRRRRRRRRRRRRRRRR",
+  "RRRRRRrrrrrrrRRRRRRR~~~eee~~~RRRRRRRrrrrrrrRRRRR",
+  "RRRRRrrrrrrrrrRRRRRR~~~eee~~~RRRRRRrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrRRRRRR~~~eee~~~RRRRRRrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrRRRRRR~~~eee~~~RRRRRRrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrRRRRRR~~~eee~~~RRRRRRrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrRRRRRRRRReeeRRRRRRRRRrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrRRRRrrrrrrrrrrrrrRRRRrrrrrrrrrRRRR",
+  "RRRRRrrrrrrrrrRRRrrrrrrrrrrrrrrrRRRrrrrrrrrrRRRR",
+  "RRRRRRrrrrrrrRRRRrrrrrrrrrrrrrrrRRRRrrrrrrrRRRRR",
+  "RRRRRRRRRRRRRRRRRrrrrrrrrrrrrrrrRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRrrrrrrrrrrrrrrrRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRrrrrrrrrrrrrrrrRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRrrrrrrrrrrrrrrrRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRrrrrrrrrrrrrrrrRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRrrrrrrrrrrrrrrrRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRrrrrrrrrrrrrrrrRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRrrrrrrrrrrrrrRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRRRRRrrrRRRRRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRRRRRrrrRRRRRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRRRRRrrrRRRRRRRRRRRRRRRRRRRRRR",
+  "RRRRRRRRRRRRRRRRRRRRRRRrrrRRRRRRRRRRRRRRRRRRRRRR"
+ ],
+ "spawn": {
+  "x": 392,
+  "y": 680
+ },
+ "masuk": {
+  "x": 392,
+  "y": 680
+ },
+ "larang": ",e",
+ "zon": {
+  "perigi": [
+   160,
+   80,
+   592,
+   320
+  ],
+  "perut": [
+   64,
+   352,
+   704,
+   704
+  ]
+ },
+ "arena": {
+  "pusat": [
+   392,
+   168
+  ],
+  "kaki": [
+   392,
+   310
+  ],
+  "tepi": [
+   166,
+   86,
+   586,
+   314
+  ]
+ },
+ "exits": [
+  {
+   "x": 392,
+   "y": 760,
+   "r": 18,
+   "to": "jeti",
+   "tx": 568,
+   "ty": 88
+  }
+ ],
+ "objects": [
+  {
+   "type": "ukiran_atuk",
+   "x": 392,
+   "y": 596
+  },
+  {
+   "type": "penahan",
+   "x": 152,
+   "y": 484,
+   "penahan": "penahan_barat"
+  },
+  {
+   "type": "penahan",
+   "x": 392,
+   "y": 484,
+   "penahan": "penahan_pusat"
+  },
+  {
+   "type": "penahan",
+   "x": 632,
+   "y": 484,
+   "penahan": "penahan_timur"
+  },
+  {
+   "type": "pintu_utara",
+   "x": 392,
+   "y": 454,
+   "hilang": "tiga_ikat"
+  },
+  {
+   "type": "batu_lumut",
+   "x": 120,
+   "y": 536,
+   "turn": 0
+  },
+  {
+   "type": "batu_lumut",
+   "x": 184,
+   "y": 440,
+   "turn": 45
+  },
+  {
+   "type": "batu_lumut",
+   "x": 600,
+   "y": 440,
+   "turn": 90
+  },
+  {
+   "type": "batu_lumut",
+   "x": 664,
+   "y": 536,
+   "turn": 45
+  },
+  {
+   "type": "batu_lumut",
+   "x": 312,
+   "y": 568,
+   "turn": 0
+  },
+  {
+   "type": "batu_lumut",
+   "x": 472,
+   "y": 664,
+   "turn": 90
+  },
+  {
+   "type": "batu_lumut",
+   "x": 344,
+   "y": 504,
+   "turn": 45
+  },
+  {
+   "type": "batu_lumut",
+   "x": 456,
+   "y": 504,
+   "turn": 0
+  },
+  {
+   "type": "kulat",
+   "x": 104,
+   "y": 504,
+   "turn": 45
+  },
+  {
+   "type": "kulat",
+   "x": 200,
+   "y": 472,
+   "turn": 180
+  },
+  {
+   "type": "kulat",
+   "x": 584,
+   "y": 520,
+   "turn": 270
+  },
+  {
+   "type": "kulat",
+   "x": 680,
+   "y": 472,
+   "turn": 135
+  },
+  {
+   "type": "kulat",
+   "x": 296,
+   "y": 648,
+   "turn": 315
+  },
+  {
+   "type": "kulat",
+   "x": 488,
+   "y": 584,
+   "turn": 180
+  },
+  {
+   "type": "kulat",
+   "x": 232,
+   "y": 520,
+   "turn": 180
+  },
+  {
+   "type": "kulat",
+   "x": 552,
+   "y": 472,
+   "turn": 45
+  },
+  {
+   "type": "batu_mata_air",
+   "x": 392,
+   "y": 168
+  },
+  {
+   "type": "tiang_arena",
+   "x": 264,
+   "y": 232,
+   "tiang": "tiang_barat"
+  },
+  {
+   "type": "tiang_arena",
+   "x": 392,
+   "y": 104,
+   "tiang": "tiang_utara"
+  },
+  {
+   "type": "tiang_arena",
+   "x": 520,
+   "y": 232,
+   "tiang": "tiang_timur"
+  },
+  {
+   "type": "tuil_perigi",
+   "x": 196,
+   "y": 184
+  },
+  {
+   "type": "sampan",
+   "x": 604,
+   "y": 152,
+   "turn": 0,
+   "hilang": "perigi_pulang"
+  },
+  {
+   "type": "topeng_ombak",
+   "x": 360,
+   "y": 52,
+   "muncul": "muka_buka",
+   "hilang": "perigi_pulang"
+  }
+ ],
+ "npcs": [],
+ "enemies": [
+  {
+   "type": "batu_hidup",
+   "x": 136,
+   "y": 408,
+   "selepas": "amaran"
+  },
+  {
+   "type": "batu_hidup",
+   "x": 648,
+   "y": 408,
+   "selepas": "amaran"
+  }
+ ],
+ "boss": {
+  "type": "waris_tambang",
+  "x": 392,
+  "y": 136
+ }
+}

@@ -329,7 +329,190 @@ Object.assign(ART, {
     layer(P, 24, 16, (L) => { L.r(13, 1, 1, 14, C.kayu[0]); L.r(20, 1, 1, 14, C.kayu[0]); for (let k = 0; k < 4; k++) L.p(21, 13 - k * 3, k <= n ? C.gading[2] : C.batu[0]); L.r(12, 12 - n * 3, 10, 2, n === m && Math.floor(t * 3) % 2 ? C.emas[2] : C.kayu[2]); });
   },
 });
+// ---- Bab 6 ---- sisipan 48x32: saiz fizikal sama dengan 24x16, piksel separuh (SIZE di bawah)
+C.hujan = ['#232332', '#3c3c50', '#5e5e78']; C.rambut = ['#2e282e', '#342826', '#4c444c']; C.tali = ['#8f7553', '#c9ad7f', '#e8d4a8'];
+C.kuning = ['#b0843a', '#e8be5c', '#f8dc8c']; // baju kuning pendayung
+const BASAH = C.guaair[2]; // kilau air pada kain hujan yang basah
+// tona ikut cahaya dunia dari kiri atas; nx, ny = kedudukan dalam bentuk (-1..1)
+const tona = (ramp, nx, ny) => { const d = -0.6 * nx - 0.8 * ny; return d > 0.42 ? ramp[2] : d < -0.3 ? ramp[0] : ramp[1]; };
+// bujur berlorek; isi(x, y, nx, ny) boleh pulangkan false (kosong), true (tona biasa) atau warna lain
+const bujur = (L, cx, cy, rx, ry, ramp, isi) => {
+  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+    const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry;
+    if (nx * nx + ny * ny > 1) continue;
+    const c = isi ? isi(x, y, nx, ny) : true;
+    if (c) L.p(x, y, c === true ? tona(ramp, nx, ny) : c);
+  }
+};
+// titik garis lurus dan lingkaran untuk ukiran
+const garis = (...pts) => { const o = []; for (let k = 0; k + 3 < pts.length; k += 2) { const [x0, y0, x1, y1] = pts.slice(k, k + 4), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) o.push([Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n)]); } return o; };
+const gelang = (cx, cy, rx, ry) => { const o = []; for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) if (Math.abs(Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry) - 1) < 0.62 / ry) o.push([x, y]); return o; };
+const lingkar = (cx, cy, r, w = 0.62) => { const o = []; for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) if (Math.abs(Math.hypot(x + 0.5 - cx, y + 0.5 - cy) - r) < w) o.push([x, y]); return o; };
+// kepala anak panah di hujung (x, y) menghala (dx, dy)
+const panah = (x, y, dx, dy) => { const n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, o = [[x, y]]; for (const s of [1, -1]) for (let i = 1; i <= 2; i++) o.push([Math.round(x - (ux - s * uy) * i * 0.75), Math.round(y - (uy + s * ux) * i * 0.75)]); return o; };
+// ukiran pada batu/kayu: alur gelap, tepi kanan bawah alur kena cahaya
+const ukir = (P, pts, ramp = C.batu) => { const s = new Set(pts.map(([x, y]) => `${x},${y}`)); for (const [x, y] of pts) if (!s.has(`${x + 1},${y + 1}`)) P.p(x + 1, y + 1, ramp[2]); for (const [x, y] of pts) P.p(x, y, ramp[0]); };
+// tanda mata air seperti pada batu perigi: cakera batu, gelang biru tua, pusat biru dengan kilau kiri atas
+const tanda = (L, cx, cy, R, redup = false) => bujur(L, cx, cy, R, R, C.batu, (x, y, nx, ny) => {
+  const d = Math.hypot(nx, ny) * R;
+  if (d < R * 0.4) return !redup && Math.hypot(x + 0.5 - (cx - R * 0.15), y + 0.5 - (cy - R * 0.15)) < 0.8 ? C.guaair[2] : C.guaair[1];
+  return Math.abs(d - R * 0.68) < 0.72 ? C.guaair[0] : true;
+});
+const BUSUK = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0; // hingar tetap ikut piksel
+
+// topeng ombak: gading, lengkung ombak nila di dahi, lubang mata, lengkung biru di pipi (sama seperti sprite topeng_ombak)
+const topengOmbak = (L, cx, cy, a = 0) => {
+  const c = Math.cos(a), s = Math.sin(a);
+  for (let y = Math.floor(cy - 9); y <= cy + 9; y++) for (let x = Math.floor(cx - 9); x <= cx + 9; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, lx = c * dx + s * dy, ly = -s * dx + c * dy;
+    if ((lx / 6.4) ** 2 + (ly / 7.8) ** 2 > 1) continue;
+    const w = Math.sin(lx * 1.1) * 1.2, ombak1 = Math.abs(ly - (-4.4 + w)) < 0.95, ombak2 = Math.abs(ly - (3.4 + w)) < 0.95; // dua ombak selari
+    const mata = ly > -2.2 && ly < 0 && Math.abs(Math.abs(lx) - 2.5) < 1.25;
+    L.p(x, y, mata ? OUT : ombak1 ? C.baju[1] : ombak2 ? C.baju2[1] : tona(C.gading, dx / 6.4, dy / 7.8));
+  }
+};
+// Waris Tambang dada ke atas di gua: kain hujan bertampal putih di bahu kiri, kolar baju kuning pendayung,
+// rambut pendek gelap. buka = tudung basah jatuh ke belakang dan wajah terbuka; jika tidak, tudung menutup kepala.
+function waris6(P, t, buka, sungai) {
+  P.r(0, 0, 48, 32, C.guaair[0]);
+  for (let i = 0; i < 5; i++) P.r((i * 17 + 5) % 46, (i * 7 + 3) % 22, 1, 2, C.guaair[1]); // titis pada dinding gua
+  if (sungai) { P.r(0, 22, 48, 10, C.guaair[1]); for (let i = 0; i < 6; i++) P.r((i * 19 + Math.floor(t * 6)) % 46, 23 + ((i * 5) % 8), 3, 1, C.guaair[2]); } // air sungai di selekoh
+  else { P.r(0, 28, 48, 4, C.batu[0]); P.r(0, 28, 48, 1, C.batu[1]); }
+  layer(P, 48, 32, (L) => {
+    bujur(L, 21, 35, 17, 11, C.hujan, (x, y) => (y === 30 && x % 5 === 2 ? C.hujan[0] : true));
+    L.r(7, 26, 6, 4, C.gading[1]); L.r(7, 26, 6, 1, C.gading[2]); L.r(7, 27, 1, 3, C.gading[2]); L.r(12, 27, 1, 3, C.gading[0]); L.r(8, 29, 4, 1, C.gading[0]); // tampalan putih bahu
+    L.p(9, 26, C.gading[0]); L.p(11, 28, C.gading[0]); // jahitan
+    L.p(30, 27, BASAH);
+    if (buka) { // tudung jatuh, bergulung di belakang tengkuk
+      bujur(L, 21, 23.5, 11, 4.2, C.hujan, (x, y) => (y === 24 && x > 12 && x < 30 && x % 3 ? C.hujan[0] : true));
+      L.p(14, 21, BASAH); L.p(15, 21, BASAH); L.p(29, 22, BASAH);
+    } else { bujur(L, 21, 12.5, 10.5, 12, C.hujan); L.p(14, 3, BASAH); L.p(13, 4, BASAH); L.p(12, 8, BASAH); } // tudung menutup kepala
+  });
+  for (let k = 0; k < 2; k++) { const y = 26 + ((t * 7 + k * 3) % 6); if (buka) P.p(k ? 31 : 11, Math.floor(y), BASAH); } // titis dari tudung
+  layer(P, 48, 32, (L) => { // leher dan kolar baju kuning dalam bukaan kain hujan
+    L.r(18, 18, 7, 6, C.kulit[1]); L.r(22, 18, 3, 6, C.kulit[0]); L.r(18, 18, 7, 1, C.kulit[0]);
+    for (let j = 0; j < 5; j++) { const h = 5 - j, y = 23 + j; L.r(21 - h, y, 2 * h + 1, 1, C.kuning[1]); L.p(21 - h, y, C.kuning[2]); L.p(21 + h, y, C.kuning[0]); if (h > 2) L.r(23 - h, y, 2 * h - 3, 1, j < 2 ? C.kulit[0] : C.kuning[0]); }
+  });
+  if (!buka) { layer(P, 48, 32, (L) => { bujur(L, 21, 12.5, 7.4, 8.6, null, () => C.hujan[0]); topengOmbak(L, 21, 12.6); }); return; }
+  layer(P, 48, 32, (L) => { // kepala: rambut pendek, kening turun ke tengah, mulut terkatup rapat
+    L.r(12, 12, 1, 3, C.kulit[1]); L.p(12, 12, C.kulit[2]); L.r(29, 12, 1, 3, C.kulit[0]); // telinga
+    bujur(L, 21, 12, 7.5, 8.8, C.kulit, (x, y, nx, ny) => {
+      const tepi = Math.abs(x + 0.5 - 21) > 5.2 ? 11 : 8;
+      return y < tepi - (x % 3 === 0 ? 1 : 0) ? tona(C.rambut, nx, ny) : true;
+    });
+    L.p(17, 5, BASAH); L.p(18, 4, BASAH); // rambut basah
+    for (const [x, y] of [[16, 10], [17, 10], [18, 11], [19, 11], [23, 11], [24, 11], [25, 10], [26, 10]]) L.p(x, y, C.rambut[0]); // kening tegang
+    L.p(21, 10, C.kulit[0]); L.p(21, 11, C.kulit[0]); // kerut antara kening
+    L.p(16, 12, C.gading[2]); L.p(17, 12, OUT); L.p(18, 12, OUT); L.p(23, 12, OUT); L.p(24, 12, OUT); L.p(25, 12, C.gading[1]); // mata memandang ke kiri
+    for (const x of [17, 18, 24, 25]) L.p(x, 13, C.kulit[0]); // lingkar penat bawah mata
+    L.p(20, 13, C.kulit[2]); L.p(20, 14, C.kulit[2]); L.p(22, 14, C.kulit[0]); L.p(22, 15, C.kulit[0]); L.p(20, 16, C.kulit2[0]); L.p(22, 16, C.kulit2[0]); // hidung
+    L.r(19, 18, 5, 1, C.kulit2[0]); L.p(18, 19, C.kulit[0]); L.p(24, 19, C.kulit[0]); // mulut rapat, hujung turun
+  });
+}
+// surat lipat atuk (dakwat nila): tuil dengan dua batang anak panah yang terputus di tepi koyak.
+// cantum: lipatan diletak pada ukiran bibir perigi, kepala panah ke gua (bawah) dan naik ke perigi (atas).
+const lipat = (cantum) => (P, t) => {
+  P.r(0, 0, 48, 32, C.batu[1]); P.r(0, 30, 48, 2, C.batu[0]);
+  for (let i = 0; i < 26; i++) { const x = BUSUK(i, 3) % 48, y = BUSUK(i, 7) % 32; P.p(x, y, i % 2 ? C.batu[0] : C.batu[2]); }
+  if (cantum) {
+    const tebal = (pts) => [...pts, ...pts.map(([x, y]) => [x, y + 1])];
+    ukir(P, tebal([...garis(25, 12, 31, 12, 38, 7), ...panah(39, 6, 1, -1)]));
+    ukir(P, tebal([...garis(25, 20, 31, 20, 38, 25), ...panah(39, 26, 1, 1)]));
+    ukir(P, [...garis(41, 5, 41, 9, 47, 9), ...lingkar(44, 4.5, 2.6, 0.5).filter(([, y]) => y < 6)]); // perigi kecil
+    ukir(P, garis(41, 31, 41, 26, 43, 24, 46, 24));
+    P.r(42, 26, 5, 6, C.batu[0]); P.r(43, 25, 3, 1, C.batu[0]); // mulut gua
+  }
+  layer(P, 48, 32, (L) => {
+    L.r(3, 3, 22, 26, C.gading[1]); L.r(3, 3, 22, 1, C.gading[2]); L.r(3, 3, 1, 26, C.gading[2]); L.r(3, 28, 22, 1, C.gading[0]);
+    for (let y = 3; y < 29; y++) { const e = BUSUK(1, y) % 3; L.r(25, y, e - 1 > 0 ? 1 : 0, 1, C.gading[1]); if (e === 0) L.p(24, y, C.gading[0]); } // tepi koyak
+    L.r(13, 4, 1, 24, C.gading[0]); L.r(14, 4, 1, 24, C.gading[2]); L.r(4, 15, 20, 1, C.gading[0]); // kesan lipatan
+    const ink = C.baju[1];
+    L.r(6, 24, 7, 2, ink); L.r(9, 9, 1, 15, ink); L.r(8, 6, 3, 3, ink); L.p(9, 7, C.gading[1]); // tuil: tiang, tombol, tapak
+    for (const [x, y] of garis(10, 16, 15, 16, 18, 12, 25, 12)) L.p(x, y, ink);
+    for (const [x, y] of garis(15, 16, 18, 20, 25, 20)) L.p(x, y, ink);
+    L.p(10, 21, ink); L.p(11, 21, ink); L.p(11, 22, ink); // pemberat
+  });
+  if (cantum && t > 0.4 && Math.floor(t * 3) % 2) for (const y of [12, 20]) { P.p(24, y, C.emas[2]); P.p(25, y, C.emas[2]); }
+};
+Object.assign(ART, {
+  // ukiran atuk di dinding perut bukit: enam garis hari dan matahari ketujuh, perigi, sampan dengan tiga tali bersimpul
+  // masuk ke batu, tanda mata air pada batu itu dan air merembes di bawahnya
+  ukiran(P, t) {
+    P.r(0, 0, 48, 32, C.batu[1]);
+    for (let i = 0; i < 40; i++) { const x = BUSUK(i, 11) % 48, y = BUSUK(i, 5) % 32; P.p(x, y, i % 3 ? C.batu[0] : C.batu[2]); }
+    P.r(0, 30, 48, 2, C.batu[0]);
+    const pts = [];
+    for (let i = 0; i < 6; i++) pts.push(...garis(3 + i * 2, 3, 3 + i * 2, 7));
+    pts.push(...lingkar(18, 5, 2), ...garis(18, 1, 18, 1, 21, 2, 21, 2, 22, 5, 22, 5)); // matahari hari ketujuh
+    pts.push(...gelang(11, 15, 6, 2.2), ...garis(5, 16, 5, 24, 17, 24, 17, 16), ...gelang(11, 24, 6, 2.2).filter(([, y]) => y > 24)); // perigi: bibir bujur dan dinding
+    pts.push(...garis(8, 19, 14, 19).filter(([x]) => x % 2)); // susunan batu perigi
+    pts.push(...garis(19, 9, 14, 14)); // bayang sampai ke bibir perigi
+    pts.push(...garis(23, 5, 26, 8, 40, 8, 43, 5), ...garis(23, 5, 43, 5)); // sampan
+    pts.push(...garis(31, 1, 33, 5)); // dayung
+    for (const [x0, x1] of [[28, 30], [33, 33], [38, 36]]) pts.push(...garis(x0, 9, Math.round((x0 + x1) / 2), 15, x1, 20), ...lingkar(Math.round((x0 + x1) / 2) + 0.5, 15.5, 1.2, 0.5)); // tiga tali bersimpul
+    pts.push(...garis(25, 21, 41, 21, 41, 29, 25, 29, 25, 21)); // batu
+    ukir(P, pts);
+    layer(P, 48, 32, (L) => tanda(L, 33, 25.5, 3.4));
+    const k = Math.floor(t * 2.5) % 4;
+    P.r(30, 30, 7, 1, C.guaair[1]); P.r(31, 31, 5, 1, C.guaair[0]); P.p(31 + k, 30, C.guaair[2]); // air merembes
+  },
+  lipat: lipat(false), lipat_cantum: lipat(true),
+  muka_topeng(P, t) { waris6(P, t, false); },
+  // topeng terlepas: wajah sebenar Waris Tambang; topeng jatuh berpusing ke lantai (0.5 s).
+  // arg 'selekoh': wajah yang Din nampak dari tebing semasa sampan membelok (tiada topeng, air di belakang)
+  muka_waris(P, t, arg) {
+    if (arg === 'selekoh') return waris6(P, t, true, true);
+    const u = Math.min(1, t / 0.5), x = 21 + 19 * u, y = 12.6 + 12.4 * u * u, a = -0.45 * u;
+    waris6(P, t, true);
+    if (u === 1) P.r(34, 30, 13, 1, C.hujan[0]); // bayang topeng di lantai
+    layer(P, 48, 32, (L) => topengOmbak(L, x, y, a));
+  },
+  // tangan berlengan kain hujan menekan cap emas ke tanda mata air; air di salur kekal beku
+  cap_tekan(P, t) {
+    const d = t < 0.4 ? -3 : 0;
+    P.r(0, 0, 48, 32, C.batu[0]); for (let i = 0; i < 30; i++) P.p(BUSUK(i, 2) % 48, BUSUK(i, 9) % 32, C.batu[1]);
+    P.r(36, 0, 12, 32, C.guaair[1]); P.r(36, 0, 1, 32, C.guaair[0]); for (let y = 3; y < 32; y += 5) P.r(39, y, 6, 1, C.guaair[2]); // salur: garis beku
+    layer(P, 48, 32, (L) => tanda(L, 21, 18, 11, true));
+    layer(P, 48, 32, (L) => {
+      CAP.forEach((row, j) => [...row].forEach((ch, i) => {
+        const luar = (j === 0 && i >= 7) || (j === 1 && i === 9);
+        if (ch === 'L') L.p(16 + i, 14 + j + d, j === 0 || i === 0 ? C.emas[2] : j === 7 || i === 9 ? C.emas[0] : C.emas[1]);
+        else if (!luar) L.p(16 + i, 14 + j + d, C.emas[0]);
+      }));
+    });
+    layer(P, 48, 32, (L) => {
+      for (let i = 0; i < 4; i++) bujur(L, 3 + i * 2.6, 2 + i * 2.6 + d, 4, 3.4, C.hujan);
+      bujur(L, 14, 14 + d, 3.6, 3.2, C.kulit);
+      for (let k = 0; k < 3; k++) { L.r(15, 12 + k * 2 + d, 4, 1, C.kulit[1]); L.p(18, 12 + k * 2 + d, C.kulit[0]); } // jari di tepi cap
+      L.r(13, 17 + d, 3, 1, C.kulit[0]);
+    });
+    if (!d && Math.floor(t * 4) % 2) P.p(25, 15, C.gading[2]);
+  },
+  // selepas kredit: papan terbalik berukir peta dua tanda mata air. Tanda pertama (perigi) jelas; jari menyapu
+  // lumpur dari tanda kedua yang sama rupanya.
+  mata_air(P, t) {
+    planks(P, 48, 32, false);
+    for (const [x, y] of [[2, 3], [45, 3], [2, 28], [45, 28]]) { P.p(x, y, C.besi[1]); P.p(x + 1, y + 1, C.besi[0]); } // paku
+    ukir(P, garis(17, 13, 20, 15, 23, 15, 27, 17, 29, 19).filter((_, i) => i % 3 !== 2), C.kayu); // laluan bertitik
+    ukir(P, [...lingkar(11, 11, 6.6, 0.5), ...lingkar(35, 19, 6.6, 0.5)], C.kayu); // alur bulat tempat tanda
+    layer(P, 48, 32, (L) => { tanda(L, 11, 11, 5.6); tanda(L, 35, 19, 5.6); });
+    const u = Math.min(1, Math.max(0, (t - 0.6) / 3.4)), sapu = 24 + Math.round(u * 21);
+    for (let y = 9; y < 30; y++) for (let x = 24; x < 47; x++) {
+      const nx = (x + 0.5 - 35) / 10.5, ny = (y + 0.5 - 19) / 9, r = nx * nx + ny * ny + (BUSUK(x, y) % 7) * 0.03;
+      if (r > 1) continue;
+      if (x >= sapu) P.p(x, y, BUSUK(x, y) % 11 === 0 ? C.lumpur[2] : tona(C.lumpur, nx, ny));
+      else if (r > 0.82 && BUSUK(y, x) % 3 === 0) P.p(x, y, C.lumpur[0]); // calit di tepi
+    }
+    if (u > 0 && t < 4.6) layer(P, 48, 32, (L) => { // lengan kain hujan dari bawah kanan, telunjuk di hujung sapuan
+      const fx = sapu, fy = 18 + Math.round(Math.sin(t * 9) * 2) + (u === 1 ? Math.round((t - 4) * 20) : 0);
+      for (let i = 0; i < 5; i++) bujur(L, fx + 3 + i * 1.6, fy + 4 + i * 2.6, 3.2, 3, C.hujan);
+      bujur(L, fx + 2, fy + 1.5, 2.6, 2.2, C.kulit); L.r(fx - 1, fy, 3, 1, C.kulit[1]); L.p(fx - 1, fy, C.lumpur[0]);
+    });
+    if (u === 1 && Math.floor(t * 3) % 2) P.p(33, 17, C.gading[2]);
+  },
+});
 const SIZE = { serpih: [11, 8], rak: [40, 24] };
+for (const n of ['ukiran', 'lipat', 'lipat_cantum', 'muka_topeng', 'muka_waris', 'cap_tekan', 'mata_air']) SIZE[n] = [48, 32];
 // sisipan berpasangan dengan label tetap
 const SET = {
   dua_simpul: [['simpul_rawat', 'Rawatan'], ['simpul', 'Sumpah']],

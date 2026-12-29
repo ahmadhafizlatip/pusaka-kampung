@@ -10,29 +10,41 @@ import { play, unlock, toggleMute, isMuted, song, combat, sting, duck, volume, s
 import { Intro } from './intro.js';
 import { Peta } from './peta.js';
 import { layar, skrinPenuh, getar } from './layar.js';
+import { Kredit } from './kredit.js';
 
 const $ = (id) => document.getElementById(id), KEY = 'pusaka-kampung-save';
 const json = async (n) => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw new Error(`data/${n}.json: ${r.status}`); return r.json(); };
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storan disekat */ } } };
 
 async function boot() {
-  const [kampung, paya, bendang, balai, jeti, story, balance, items, skills, guru, hidup, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('map_bendang'), json('map_balai'), json('map_jeti'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), json('kampung'),
+  const [kampung, paya, bendang, balai, jeti, bukit, asing, story, balance, items, skills, guru, hidup, { stacks, bakeNext }] = await Promise.all([json('map'), json('map_paya'), json('map_bendang'), json('map_balai'), json('map_jeti'), json('map_bukit'), json('map_asing'), json('story'), json('balance'), json('items'), json('skills'), json('guru'), json('kampung'),
     loadStacks((p) => { $('loadfill').style.width = `${p * 100}%`; }, (n) => n.startsWith('hero_'))]);
   const pakaian = await loadRupa(stacks);
-  const game = new Game({ maps: { kampung, paya, bendang, balai, jeti }, story, balance, items, skills, guru, kampung: hidup }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
+  const game = new Game({ maps: { kampung, paya, bendang, balai, jeti, bukit, asing }, story, balance, items, skills, guru, kampung: hidup }, (ev, d) => on(ev, d)), view = new Renderer($('game'), stacks, kampung), input = new Input(), ui = new UI(game, stacks, pakaian);
   input.toWorld = (x, y) => view.unproject(x, y); // klik tetikus: hadap titik di bawah kursor
   const light = () => (view.map.siang ? lightOf(view.cam.a) : LEGACY);
   const dress = () => pakaian.wear(game.player.equip, light()); // rupa hero ikut kelengkapan semasa
   dress();
   let playing = false, target = 0, saveT = 0;
   let intro = null, talking = false;
-  const insets = new Sisipan(), adegan = new Adegan({ game, view, ui, play });
+  const insets = new Sisipan(), adegan = new Adegan({ game, view, ui, play, insets, onEnd: (key) => { if (key === 'menang') mulaKredit(); } });
+  const kredit = new Kredit($('kredit'), game);
+  // Bab 6 penutup: kredit (lagu kredit), kemudian adegan jeti asing; keadaan tertunda disimpan (misi.penutup) supaya muat semula menyambung
+  function mulaKredit() { game.player.moving = false; song('kredit'); kredit.mula(() => { game.misi.penutup = 'pasca'; persist(); mulaPasca(); }); }
+  function mulaPasca() {
+    $('kredit').hidden = false; $('kredit').classList.add('pasca'); $('kredit').style.opacity = '1';
+    adegan.pasca(() => { game.misi.penutup = null; $('kredit').hidden = true; $('kredit').classList.remove('pasca'); dress(); persist(); song(lagu()); ui.toast('Cerita selesai · Bebas meneroka'); });
+  }
+  $('langkaukredit').onclick = (e) => { e.stopPropagation(); e.currentTarget.blur(); if (kredit.on) kredit.tamat(); else if (adegan.key === 'pasca') adegan.finish(); };
   ui.onLine = (l) => { insets.set(l?.sisipan || null); adegan.line(l); if (l?.bunyi) [].concat(l.bunyi).forEach(play); }; // sisipan, fasa adegan dan bunyi ikut baris dialog
   $('langkauadegan').onclick = (e) => { e.stopPropagation(); e.currentTarget.blur(); adegan.finish(); };
   // lagu ikut kawasan (Sarang Buaya dan Kolam Belut ada lagu sendiri, lapis tempur ialah lapis bos); jelapang tegang sehingga ikatan Penjaga Sekam putus
   // Balai: serunai persembahan sehingga palang jatuh (acuan_lihat), kemudian pentas tanpa serunai; rentak titi semasa kait
   // Jeti Lama: gambus dayung; gua bergema; kolam tegang sehingga Belut Gergasi tumpas, kemudian lagu gua
+  // Bab 6: perut bukit dan dasar perigi = slot perigi, pengakuan = dedah, pertarungan akhir = akhir; jeti asing = kredit
   const lagu = () => {
+    if (game.mapId === 'bukit') return adegan.key === 'dedah' ? 'dedah' : game.akhir ? 'akhir' : 'perigi';
+    if (game.mapId === 'asing') return 'kredit';
     if (game.mapId === 'balai') return !game.misi.done('acuan_lihat') ? 'balai' : game.tempur ? 'kait' : 'pentas';
     const k = game.kawasan; return k === 'jelapang' && game.misi.done('sekam_jatuh') ? 'bendang' : k === 'kolam' && game.misi.done('belut_jatuh') ? 'gua' : k;
   };
@@ -83,7 +95,7 @@ async function boot() {
     if (ev === 'exitLocked') play('kunci');
     if (ev === 'exitLocked') ui.toast(d?.kunci || 'Jalan ini belum boleh dilalui.');
     if (ev === 'jumpa') { ui.toast(`${d.zon ? d.nama : game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name} · peta dikemas kini (M)`); persist(); }
-    if (ev === 'map') { pakaian.forget(); scene(); play('pagar'); ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(lagu()); persist(); }
+    if (ev === 'map') { pakaian.forget(); scene(); play('pagar'); if (game.map.name) ui.toast(game.map.hari ? `${game.map.name} · Hari ${game.map.hari}` : game.map.name); song(kredit.on ? 'kredit' : lagu()); persist(); }
     if (ev === 'tired') { play('no'); view.text(p.x, p.y, 'Penat', '#9fd4ea', 32); }
     if (ev === 'locked') { play('no'); ui.toast(`${d.name}: belajar daripada ${ui.guruName(d)}`); }
     if (ev === 'guru') ui.openPanel('guru', d);
@@ -111,7 +123,7 @@ async function boot() {
     if (ev === 'bunyi' && !ui.busy) play(d);
     if (ev === 'quest') { // selepas dialog tutup: petunjuk baharu, kemudian ganjaran sebenar
       if (d?.step.type === 'aktifkan') { if (!d.step.senyap) play('pintu'); view.burst(p.x + p.face[0] * 14, p.y + p.face[1] * 14, '#7bd9cb', 10, 2); }
-      if (d?.done && (d.step.type === 'kill' || d.step.type === 'bertahan') && d.step.lines && !ui.dialog) { game.player.moving = false; ui.open({ name: '', lines: d.step.lines }); } // contoh sekam_jatuh: narasi selepas tumbang
+      if (d?.done && (d.step.type === 'kill' || d.step.type === 'bertahan') && d.step.lines && !ui.dialog) { game.player.moving = false; ui.open({ name: '', lines: d.step.lines, after: d.step.papar ? () => ui.toast(d.step.papar) : null }); } // contoh sekam_jatuh: narasi selepas tumbang
       if (d?.done) {
         if (d.finished) sting('misi'); else play('quest'); // misi selesai: detik muzik
         const msg = [d.clues?.length && clueToast(d.clues), d.reward?.item && `Dapat ${items[d.reward.item].name}`, d.reward?.gold && `+${d.reward.gold} syiling`];
@@ -127,6 +139,29 @@ async function boot() {
     if (ev === 'lingkar') play('beras');
     if (ev === 'denyut') { play('denyut'); view.shake = 6; view.ring(d.e.x, d.e.y, 120, '#ffe481', 0.45); view.burst(d.e.x, d.e.y, '#ebaf2c', 24, 3); if (!d.kena) view.text(p.x, p.y, 'Terlindung', '#fff3d6', 32); view.text(d.e.x, d.e.y, 'Lemah!', '#ffd34d', 40); }
     if (ev === 'die') { play('pengsan'); sting('pengsan'); ui.toast(d.lost ? `Kau pengsan. Hilang ${d.lost} syiling.` : 'Kau pengsan. Orang kampung bawa balik.'); view.cam.x = p.x; view.cam.y = p.y; persist(); }
+    if (ev === 'die' && d.pilih) { // Bab 6: sambung di kaki jambatan tanpa ulang pengakuan, atau pulang membeli bekal
+      const A = game.map.arena, S = game.worlds.kampung.map.spawn; p.moving = false;
+      ui.open({ name: '', lines: ['Kau pengsan di dasar perigi. Air masih belum naik.'], choice: [
+        { label: 'Cuba lagi', pick: () => { Object.assign(p, { x: A.kaki[0], y: A.kaki[1], face: [0, -1] }); view.cam.x = p.x; view.cam.y = p.y; return null; } },
+        { label: 'Pulang', pick: () => { game.enter('kampung', S.x, S.y); return null; }, back: true }] });
+    }
+    // Bab 6: penahan berurai, Waris Tambang (kait, tarik, hentak, tiga tiang, cap), kemenangan
+    if (ev === 'urai') { play(d.n < d.of ? 'urai' : 'putus'); view.text(d.x, d.y - 12, `Serat ${d.n}/${d.of}`, d.n < d.of ? '#fff3d6' : '#ffd34d', 30); view.burst(d.x, d.y, '#e2ac54', 5, 6); }
+    if (ev === 'warisMula') { play('logam'); duck(0.5, 0.6); }
+    if (ev === 'warisBalik') ui.toast('Dia kembali ke batu. Masuk semula ke dasar perigi bila sedia.');
+    if (ev === 'tarik') { play('tarik'); view.text(p.x, p.y, 'Ditarik!', '#cfe6f2', 32); }
+    if (ev === 'angkat') { play('desir'); duck(0.4, 0.5); }
+    if (ev === 'dentum') { play('dentum'); view.shake = 7; view.ring(d.x, d.y, balance.enemies.waris_tambang.waris.hentak, '#e0c4f4', 0.4); view.burst(d.x, d.y, '#a3958a', 22, 2); }
+    if (ev === 'babak') { play('logam'); game.player.moving = false; ui.open({ name: '', lines: story.adegan.tiang }); }
+    if (ev === 'garisKunci') play('desis');
+    if (ev === 'derap') play('derap');
+    if (ev === 'terkam') { play('terkam'); view.burst(d.x, d.y, '#dcc8b2', 8, 1); }
+    if (ev === 'tiangPatah') { play('runtuh'); play('patah'); view.shake = 6; view.burst(d.x, d.y, '#a3958a', 22, 3); view.burst(d.x, d.y, '#e2ac54', 8, 4); view.text(d.x, d.y, 'Simpul putus!', '#ffd34d', 40); }
+    if (ev === 'petua') ui.toast(d);
+    if (ev === 'capNaik') { play('logam'); duck(0.5, 0.5); }
+    if (ev === 'capRetak') { play('retak_logam'); view.shake = 3; view.burst(d.e.x, d.e.y, '#ebaf2c', 10, 18); view.ring(d.e.x, d.e.y, 26, '#ffd34d', 0.3); } // kiraan pada pip bos (tanpa teks terapung)
+    if (ev === 'capTurun') { play('no'); ui.toast('Cap diturunkan. Elak hentakan, dia akan angkat semula.'); }
+    if (ev === 'capPecah') { play('pecah'); combat(false); sting('menang'); view.shake = 8; view.burst(d.x, d.y, '#73ffe4', 30, 20); view.burst(d.x, d.y, '#ffe481', 24, 16); view.ring(d.x, d.y, 60, '#73ffe4', 0.6); }
   }
   function scene() { // tukar peta: kamera terus ke hero, skrin pudar masuk
     view.setMap(game.map); view.cam.x = game.player.x; view.cam.y = game.player.y;
@@ -145,7 +180,8 @@ async function boot() {
   }
   // suasana: Kampung siang, Paya senja, Sarang Buaya (tanah sarang di selatan paya), Bendang dan Jelapang (Bab 3), Balai Lama (Bab 4)
   // Balai Lama: api sehingga pam ditarik. Jeti Lama: tali tambatan tegang berkeriut sehingga putus, kemudian titisan; gua dan kolam bergema
-  const kawasan = () => { const k = game.kawasan; return game.mapId === 'balai' ? (game.misi.done('pam_air') ? 'balai' : 'balai_api') : k === 'jeti' ? (game.misi.done('sampan_lepas') ? 'jeti' : 'jeti_tali') : k === 'kolam' ? 'gua' : k; };
+  // Perut Bukit: titisan gua dan air di balik pintu; dasar perigi: gema air dari atas. Jeti asing (selepas kredit): jeti.
+  const kawasan = () => { const k = game.kawasan; return game.mapId === 'balai' ? (game.misi.done('pam_air') ? 'balai' : 'balai_api') : k === 'jeti' ? (game.misi.done('sampan_lepas') ? 'jeti' : 'jeti_tali') : k === 'kolam' ? 'gua' : game.mapId === 'asing' ? 'jeti' : k; };
   const peta = new Peta(game, $('peta'), $('petacv'), $('petaket'));
   $('petatutup').onclick = (e) => { e.stopPropagation(); peta.close(); };
 
@@ -154,6 +190,7 @@ async function boot() {
     if (setting && input.hit('Escape', 'KeyO')) closeSettings();
     else if (setting) { /* permainan berhenti semasa tetapan dibuka */ }
     else if (peta.on) { if (input.hit('KeyM', 'Escape')) peta.close(); peta.draw(dt); } // skrin peta: permainan berhenti
+    else if (kredit.on) { kredit.update(dt); if (input.hit('Escape', 'Enter', 'Space', 'KeyE')) kredit.tamat(); } // kredit: permainan berhenti
     else if (intro) {
       intro.update(dt);
       if (input.hit('Escape', 'Enter', 'Space', 'KeyE')) intro.skip();
@@ -166,6 +203,12 @@ async function boot() {
       if (!locked && input.hit('KeyQ')) target -= Math.PI / 4;
       if (!locked && input.hit('KeyR')) target += Math.PI / 4;
       if (input.hit('KeyM') && !ui.dialog && !ui.panel && !adegan.on) peta.open();
+      if (!adegan.on && !ui.dialog && !ui.panel) { // Bab 6: penutup tertunda (muat semula) dan adegan tuil selepas cap pecah
+        const pen = game.misi.penutup, ms = game.misi.main?.step;
+        if (pen === 'kredit') mulaKredit();
+        else if (pen === 'pasca') mulaPasca();
+        else if (ms?.id === 'perigi_pulang') { game.player.moving = false; adegan.start(ms); play('talk'); }
+      }
       if (talking !== !!ui.dialog) { talking = !!ui.dialog; duck(talking ? (adegan.on ? 0.3 : 0.55) : 1); } // dialog mudah dibaca; adegan lebih senyap
       combat(game.bossNear ? 2 : game.fighting ? 1 : 0); // lapis tempur: musuh memburu, lebih penuh bila bos
       if ((musikT -= dt) <= 0) { musikT = 0.5; song(lagu()); } // tukar lagu bila masuk atau keluar jelapang dan sarang
@@ -177,6 +220,7 @@ async function boot() {
         else if (input.hit('Escape')) ui.pick(ui.dialog.choice.length - 1);
       } else if (ui.dialog) {
         if (input.hit('KeyE', 'Space', 'Enter')) ui.next();
+      } else if (adegan.on) { /* adegan tanpa dialog (selepas kredit): tiada kawalan */
       } else if (ui.panel) {
         if (ui.key(input)) { /* kedai: tab Jual, kuantiti dan pengesahan */ }
         else if (input.hit('KeyI', 'Escape') || (ui.panel === 'jurnal' && input.hit('KeyL'))) ui.closePanel();
@@ -271,6 +315,6 @@ async function boot() {
 
   let last = performance.now();
   requestAnimationFrame(function loop(now) { tick(Math.min(0.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); });
-  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, peta, get intro() { return intro; }, get playing() { return playing; }, mula() { start(null); endIntro(); }, audio: state }; // untuk ujian tempatan
+  if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__rpg = { game, view, input, ui, tick, pakaian, dress, stacks, adegan, insets, peta, kredit, get intro() { return intro; }, get playing() { return playing; }, mula() { start(null); endIntro(); }, audio: state }; // untuk ujian tempatan
 }
 boot().catch((e) => { console.error(e); $('loading').textContent = `Gagal muat game: ${e.message}`; });
