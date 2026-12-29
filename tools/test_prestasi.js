@@ -8,6 +8,7 @@ import { prep, upto, frames } from './test_bab12.js';
 export async function run() {
   const R = window.__rpg, { game: g, view } = R, out = [], ok = (c, msg) => { if (!c) out.push(`GAGAL: ${msg}`); }, info = [];
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  performance.setResourceTimingBufferSize(20000); // atlas di bawah memuat ~300 PNG; lalai 250 entri akan membuang rekod lagu
   const S = await import('/js/stacks.js'), { kualiti } = await import('/js/kualiti.js'), A = await import('/js/audio.js'), { layar } = await import('/js/layar.js');
 
   // 1. atlas: setiap gambar sama piksel dengan PNG sendiri; setiap sprite dan rupa ada dalam atlas
@@ -22,7 +23,7 @@ export async function run() {
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return beza.push(n);
   }));
   ok(!beza.length, `atlas lapuk (jalankan python tools/atlas.py): ${beza.slice(0, 8)}`);
-  const spr = Object.assign({}, ...await Promise.all(['sprites', 'bab12', 'bab3', 'bab4', 'bab5'].map(async (n) => (await fetch(`/assets/sprites/${n}.json`)).json())));
+  const spr = Object.assign({}, ...await Promise.all(['sprites', 'bab12', 'bab3', 'bab4', 'bab5', 'bab6'].map(async (n) => (await fetch(`/assets/sprites/${n}.json`)).json())));
   const tiada = Object.keys(spr).filter((n) => !meta.gambar[`sprites/${n}.png`]);
   ok(!tiada.length, `sprite tiada dalam atlas (jalankan python tools/atlas.py): ${tiada.slice(0, 8)}`);
   ok(meta.lembar.length <= 4, `atlas ${meta.lembar.length} lembaran`);
@@ -89,14 +90,30 @@ export async function run() {
   // 7. bunyi: kesan pendek dimuat awal; suasana ikut kawasan, paling banyak 2 disimpan; lagu dimuat bila diminta
   A.unlock(); for (let i = 0; i < 80 && !R.audio().siap; i++) await wait(100);
   const kaw = async (map, x, y, n) => { if (g.mapId !== map) g.enter(map, x, y); Object.assign(g.player, { x, y }); R.tick(1 / 60); for (let i = 0; i < 60 && R.audio().suasana !== n; i++) { await wait(50); R.tick(1 / 60); } return R.audio().suasana; };
-  for (const [map, x, y, n] of [['kampung', 224, 536, 'kampung'], ['paya', 384, 80, 'paya'], ['paya', 384, 600, 'sarang'], ['bendang', 392, 680, 'bendang'], ['jeti', 392, 680, 'jeti_tali']]) {
+  for (const [map, x, y, n] of [['kampung', 224, 536, 'kampung'], ['paya', 384, 80, 'paya'], ['paya', 384, 600, 'sarang'], ['bendang', 392, 680, 'bendang'], ['jeti', 392, 680, 'jeti_tali'], ['bukit', 392, 680, 'bukit'], ['bukit', 392, 200, 'perigi']]) {
     ok(await kaw(map, x, y, n) === n, `suasana ${n}: ${R.audio().suasana}`);
     ok(R.audio().suasanaDimuat.length <= 2, `suasana disimpan ${R.audio().suasanaDimuat}`);
   }
   info.push(`suasana disimpan [${R.audio().suasanaDimuat}]`);
-  const muat = performance.getEntriesByType('resource').filter((e) => /\/muzik\//.test(e.name)).map((e) => e.name.split('/').pop().split('.')[0].replace(/_[ab]$/, ''));
-  ok(!muat.includes('gua') && !muat.includes('kolam'), `lagu dimuat sebelum diminta: ${[...new Set(muat)]}`);
+  const lagu = () => new Set(performance.getEntriesByType('resource').filter((e) => /\/muzik\//.test(e.name)).map((e) => e.name.split('/').pop().split('.')[0].replace(/_[ab]$/, '')));
+  const B6 = ['dedah', 'akhir', 'kredit'], muat = lagu(); // perigi: lagu kawasan Perut Bukit, mungkin sudah diminta oleh gelung game di atas
+  ok(!['gua', 'kolam', ...B6].some((n) => muat.has(n)), `lagu dimuat sebelum diminta: ${[...muat]}`);
+  // lagu Bab 6 (pengakuan, pertarungan akhir, kredit) dimuat turun hanya bila diminta, kemudian berbunyi dari fail
+  for (const n of ['perigi', ...B6]) {
+    for (let i = 0; i < 100 && !(R.audio().song === n && R.audio().sumberLagu === 'fail'); i++) { A.song(n); await wait(50); }
+    ok(lagu().has(n) && R.audio().song === n && R.audio().sumberLagu === 'fail', `lagu ${n} tidak dimuat bila diminta: ${R.audio().song}/${R.audio().sumberLagu}`);
+  }
+  info.push('lagu Bab 6 bila diminta');
   await kaw('kampung', 240, 696, 'kampung');
+
+  // 8. Bab 6: sprite pertarungan akhir (Waris Tambang, tiang arena, batu hidup) dibakar malas dan akhirnya tepat:
+  // selepas beberapa bingkai, melukis semula tidak meminta sudut baharu (tiada sudut pinjaman lagi)
+  const c16 = (x) => x * 16 + 8; prep({ map: 'bukit', done: upto('galah_lumpuh'), x: c16(24), y: c16(17) }); view.cam.a = Math.PI / 4;
+  for (let i = 0; i < 600 && (S.giliran.urgent.length || R.stacks.palm.queue.length || i < 30); i++) { g.player.hp = g.player.maxHp; R.tick(1 / 60); }
+  const kini = view.sprites(g), b6 = kini.filter((o) => /^(waris_tambang|tiang_arena|batu_hidup|tuil_perigi|penahan)/.test(Object.keys(R.stacks).find((k) => R.stacks[k] === o.st) || ''));
+  ok(b6.length > 0, 'tiada sprite Bab 6 kelihatan di dasar perigi');
+  ok(!S.giliran.urgent.length && !R.stacks.palm.queue.length, `dasar perigi: sudut masih diminta selepas 600 bingkai (${S.giliran.urgent.length}/${R.stacks.palm.queue.length})`);
+  prep({ map: 'kampung', done: upto('tamat') });
 
   return out.length ? out.join('\n') : `ok: atlas ${names.length} gambar ${meta.lembar.length} lembaran, bakar malas + pinjam sudut, Kualiti Tinggi/Rendah/Auto, air, gegar PR #5, current(), ${info.join(', ')}`;
 }

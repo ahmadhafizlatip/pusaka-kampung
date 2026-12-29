@@ -10,6 +10,8 @@ Babak (setiap satu: --panas saat (lalai 2) selepas masuk, kemudian --saat diukur
   paya      Paya waktu senja (gelap, kelip-kelip, kolam cahaya), hero berjalan
   bos       Buaya Putih di sarang paya, hero menyerang terus
   bendang   Bendang Tiga Parit, hero berjalan
+  bukit     Perut Bukit (Bab 6): gua gelap, batu hidup, hero berjalan
+  akhir     Pertarungan akhir Waris Tambang di dasar perigi (Bab 6), hero menyerang terus
 Masa kerja = masa panggilan requestAnimationFrame permainan (tick + lukis), diukur dengan performance.now().
 Sampah: performance.memory (--enable-precise-memory-info), jumlah kenaikan heap = peruntukan, setiap jatuhan > 256 KB = GC.
 """
@@ -64,6 +66,19 @@ BABAK = {
       const R = window.__rpg, T = await import('/tools/test_bab12.js'); T.prep({ map: 'bendang', done: T.upto('tamat') });
       const p = R.game.player;
       window.__pf.drive = (t) => { const a = t / 1500; R.input.stick = [Math.cos(a), Math.sin(a)]; p.hp = p.maxHp; };
+    }""",
+    'bukit': r"""async () => {
+      const R = window.__rpg, T = await import('/tools/test_bab12.js'); T.prep({ map: 'bukit', done: T.upto('tiga_ikat') });
+      const p = R.game.player;
+      window.__pf.drive = (t) => { const a = t / 1500; R.input.stick = [Math.cos(a), Math.sin(a) * 0.8]; p.hp = p.maxHp; };
+    }""",
+    'akhir': r"""async () => {
+      const R = window.__rpg, g = R.game, T = await import('/tools/test_bab12.js'), c = (x) => x * 16 + 8;
+      T.prep({ map: 'bukit', done: T.upto('galah_lumpuh'), x: c(24), y: c(17) }); // masuk dasar perigi: Waris Tambang mula
+      const p = g.player;
+      window.__pf.drive = () => { const w = g.waris; p.hp = p.maxHp;
+        if (w && !w.dead) { w.hp = Math.max(w.hp, 120); const dx = w.x - p.x, dy = w.y - p.y, l = Math.hypot(dx, dy) || 1, c = Math.cos(R.view.cam.a), s = Math.sin(R.view.cam.a);
+          const x = dx / l, y = dy / l; R.input.stick = l > 26 ? [x * c - y * s, x * s + y * c] : [0, 0]; R.input.held = true; } };
     }""",
 }
 
@@ -145,9 +160,9 @@ def jalan(a):
 
 
 # ---- bingkai beku: lukis keadaan tetap (tanpa zarah, gegar, masa) dan bandingkan piksel kanvas seni ----
-BEKU = r"""async ([map, a, done]) => {
+BEKU = r"""async ([map, a, done, x, y]) => {
   const R = window.__rpg, T = await import('/tools/test_bab12.js'), r = Math.random; let q = 1; Math.random = () => (q = (q * 16807) % 2147483647) / 2147483647; // musuh dan zarah: rawak tetap
-  T.prep({ map, done: T.upto(done) }); Math.random = r;
+  T.prep({ map, done: T.upto(done), x: x ?? undefined, y: y ?? undefined }); Math.random = r;
   const v = R.view, g = R.game; v.cam.a = a; R.kualiti && R.kualiti('tinggi');
   for (const st of Object.values(v.stacks)) for (let i = 0; i < 32; i++) for (const l of [1, 8, Math.round(a / (Math.PI / 4)) % 8]) st.make(i, l); // semua sudut cahaya ini siap: tiada bingkai sementara
   g.time = 12.5; v.parts = []; v.texts = []; v.rings = []; v.shake = 0; v.seen = g.time; v.fade = new Map();
@@ -156,7 +171,8 @@ BEKU = r"""async ([map, a, done]) => {
   for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 16777619);
   return { w: v.low.width, h: v.low.height, hash: h >>> 0, url: v.low.toDataURL() };
 }"""
-BEKU_BABAK = [('kampung', 0.7853981633974483, 'tamat'), ('kampung', 2.356194490192345, 'tamat'), ('paya', 0, 'buaya'), ('bendang', 0.7853981633974483, 'tamat'), ('balai', 0.7853981633974483, 'tamat'), ('jeti', 0, 'tamat')]
+BEKU_BABAK = [('kampung', 0.7853981633974483, 'tamat'), ('kampung', 2.356194490192345, 'tamat'), ('paya', 0, 'buaya'), ('bendang', 0.7853981633974483, 'tamat'), ('balai', 0.7853981633974483, 'tamat'), ('jeti', 0, 'tamat'),
+              ('bukit', 0.7853981633974483, 'tiga_ikat'), ('bukit', 0, 'galah_lumpuh', 392, 200), ('asing', 0.7853981633974483, 'tamat')]  # Bab 6: Perut Bukit, Dasar Perigi, jeti asing
 
 
 def beku(port, label, gambar):
@@ -166,8 +182,8 @@ def beku(port, label, gambar):
         ctx = b.new_context(viewport={'width': 1280, 'height': 720}); pg = ctx.new_page()
         pg.goto(f'http://127.0.0.1:{port}/'); pg.wait_for_function('window.__rpg && !document.getElementById("menu").hidden', timeout=300_000)
         pg.evaluate('() => window.__rpg.mula()')
-        for m, a, d in BEKU_BABAK:
-            r = pg.evaluate(BEKU, [m, a, d]); res.append(r)
+        for m, a, d, *xy in BEKU_BABAK:
+            r = pg.evaluate(BEKU, [m, a, d, *(xy or [None, None])]); res.append(r)
             if gambar:
                 import base64
                 open(os.path.join(gambar, f'beku_{label}_{m}_{round(a * 57.3)}.png'), 'wb').write(base64.b64decode(r['url'].split(',')[1]))
@@ -201,7 +217,7 @@ def main():
         try: baru, lama = beku(a.port, 'baru', a.gambar), beku(a.port + 1, 'lama', a.gambar)
         finally: s1.terminate(); s2.terminate()
         beza = 0
-        for (m, ang, _), x, y in zip(BEKU_BABAK, baru, lama):
+        for (m, ang, *_), x, y in zip(BEKU_BABAK, baru, lama):
             sama = x['hash'] == y['hash'] and x['w'] == y['w']
             beza += not sama
             print(f"{'sama ' if sama else 'BEZA '} {m} {round(ang * 57.3)} darjah  {x['w']}x{x['h']}  {x['hash']:08x} / {y['hash']:08x}")
