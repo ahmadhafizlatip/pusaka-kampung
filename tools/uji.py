@@ -16,6 +16,7 @@ UJIAN = [
     ('test_bab4.kait', "(await import('/tools/test_bab4.js')).kait()"),
     ('test_bab5', "(await import('/tools/test_bab5.js')).run()"),
     ('test_bab5.belut', "(await import('/tools/test_bab5.js')).belut()"),
+    ('test_bab6', "(await import('/tools/test_bab6.js')).run()"),
     ('test_boss', "(await import('/tools/test_boss.js')).run()"),
     ('test_bunyi', "(await import('/tools/test_bunyi.js')).run()"),
     ('test_ilmu', "(await import('/tools/test_ilmu.js')).run()"),
@@ -52,6 +53,11 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(a.root, 'tools', 'atlas.py'), '--semak'], capture_output=True, text=True)
         buruk += r.returncode != 0
         print(f"{'GAGAL' if r.returncode else 'lulus'}  atlas  {r.stdout.strip()}", flush=True)
+    if not a.nama:  # setiap tools/test_*.js mesti ada dalam UJIAN (ujian bab baharu tidak terlepas tanpa disedari)
+        ada = {u[0].split('.')[0] for u in UJIAN}
+        hilang = sorted(f[:-3] for f in os.listdir(os.path.join(a.root, 'tools')) if re.fullmatch(r'test_\w+\.js', f) and f[:-3] not in ada)
+        buruk += bool(hilang)
+        print(f"{'GAGAL' if hilang else 'lulus'}  senarai  {'tiada dalam UJIAN (tools/uji.py): ' + ', '.join(hilang) if hilang else 'semua tools/test_*.js disenaraikan'}", flush=True)
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(channel='chrome', args=['--autoplay-policy=no-user-gesture-required'])
@@ -73,7 +79,8 @@ def main():
                 bad = bool(GAGAL.search(out)) or bool(err)
                 buruk += bad
                 print(f"{'GAGAL' if bad else 'lulus'}  {nama}  ({time.time() - t:.0f} s)", flush=True)
-                print('   ' + out.replace('\n', '\n   ')[:4000], flush=True)
+                if len(out) > 4000: out = out[:1500] + '\n…\n' + out[-2500:]  # bot: awal dan hujung perjalanan
+                print('   ' + out.replace('\n', '\n   '), flush=True)
                 ctx.close()
             b.close()
     finally:
