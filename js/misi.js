@@ -53,10 +53,15 @@ export class Misi {
   offered(m) { return this.questOpen(m) && !m.sub.some((s) => s.langkah.some((id) => this.done(id) || this.kiraan[id])); }
 
   // semua langkah yang sedang berjalan: satu bagi setiap submisi yang terbuka, misi utama dahulu
+  // Hasil bergantung pada `selesai` sahaja (Set yang hanya ditambah, atau diganti baharu), jadi disimpan sehingga ia berubah:
+  // render memanggil ini berkali-kali setiap bingkai (tanda NPC dan prop). Jangan ubah tatasusunan yang dipulangkan.
   current() {
+    const S = this.selesai;
+    if (this.cur && this.cur.S === S && this.cur.n === S.size) return this.cur.out;
     const out = [];
     for (const jenis of ['utama', 'sampingan']) for (const m of this.list) if (m.jenis === jenis && this.questOpen(m) && !this.questDone(m))
       for (const s of m.sub) if (this.subOpen(s)) out.push({ misi: m, sub: s, step: this.steps[s.langkah.find((id) => !this.done(id))] });
+    this.cur = { S, n: S.size, out };
     return out;
   }
   find(type, target) { return this.current().filter((c) => c.step.type === type && c.step.target === target); }

@@ -4,6 +4,7 @@
 import { Muzik, SUASANA } from './muzik.js';
 import { BANK } from './bunyi.js';
 import { LAGU_FAIL, STING } from './lagu.js';
+import { kualiti } from './kualiti.js';
 
 const SET = 'pusaka-tetapan', DIR = new URL('../assets/audio/', import.meta.url).href;
 let ctx = null, master, sfxBus, musicBus, ambBus, music = null, want = null, duckT = 0, duckLevel = 1, ambDuck = 1;
@@ -108,9 +109,16 @@ export async function load(c, name) {
   if (list.length) bufs[name] = list; else gagal.add(name);
   return list;
 }
-function muatSemua() {
-  const names = Object.keys(BANK).sort((a, b) => !!BANK[a].loop - !!BANK[b].loop); // kesan pendek dahulu, suasana kemudian
-  for (const n of names) load(ctx, n).then(() => { muatan++; if (BANK[n].loop && amb.want === n) suasana(n.slice(4), true); });
+// Kesan bunyi pendek dimuat semua selepas interaksi pertama. Suasana (gelung panjang, paling besar bila dinyahkod)
+// dimuat hanya bila kawasannya dimasuki, dan hanya dua yang terakhir disimpan (lihat muatSuasana).
+const PENDEK = Object.keys(BANK).filter((n) => !BANK[n].loop);
+function muatSemua() { for (const n of PENDEK) load(ctx, n).then(() => { muatan++; }); }
+const memuat = new Map(), sguna = [];
+function muatSuasana(key) {
+  if (!bufs[key] && !memuat.has(key)) memuat.set(key, load(ctx, key).then(() => { memuat.delete(key); if (amb.want === key) suasana(key.slice(4), true); }));
+  if (sguna.includes(key)) sguna.splice(sguna.indexOf(key), 1);
+  sguna.push(key);
+  for (const o of [...sguna]) if (sguna.length > 2 && o !== key && o !== amb.now?.key) { sguna.splice(sguna.indexOf(o), 1); delete bufs[o]; } // lepaskan PCM suasana lama
 }
 
 // Pilih varian (tidak sama dengan yang terakhir), dengan sedikit beza nada dan kekuatan supaya bunyi berulang tidak kaku
@@ -154,7 +162,7 @@ export const volume = () => ({ ...vol });
 export function setVolume(k, v) { vol[k] = Math.max(0, Math.min(1, v)); try { localStorage.setItem(SET, JSON.stringify(vol)); } catch { /* storan disekat */ } apply(); }
 
 // ---- muzik: fail gelung berlapis (a jelajah, b tempur) daripada tools/muzik.py; sandaran lagu prosedur js/muzik.js ----
-// Fail mampat dimuat turun semua sekali; nyahkod ikut keperluan (lagu semasa + 2 terakhir sahaja disimpan, jimat memori).
+// Fail dimuat turun dan dinyahkod ikut keperluan (lagu semasa + 2 terakhir sahaja disimpan, 1 pada kualiti Rendah).
 const LDIR = `${DIR}muzik/`, mentah = new Map(), nyah = new Map(), lguna = [], lgagal = new Set(), stingBuf = {};
 const lg = { now: null, tunggu: null, level: 0, sejak: 0 }; // now: { nama, g, lapis: [gain], src: [], sumber }
 const sebenar = (n) => { for (let i = 0; i < 5 && LAGU_FAIL[n]?.kelak; i++) n = LAGU_FAIL[n].ganti; return n; }; // slot Bab 4-6
@@ -172,11 +180,10 @@ function nyahkod(n) {
     return b;
   }));
   lguna.splice(lguna.indexOf(n) >>> 0, lguna.includes(n) ? 1 : 0); lguna.push(n);
-  while (lguna.length > 3) { const o = lguna.shift(); if (o !== lg.now?.nama) nyah.delete(o); }
+  while (lguna.length > (kualiti.rendah ? 2 : 3)) { const o = lguna.shift(); if (o !== lg.now?.nama) nyah.delete(o); }
   return nyah.get(n);
 }
-function muatLagu() {
-  for (const [n, d] of Object.entries(LAGU_FAIL)) if (!d.kelak) d.lapis.forEach((l) => ambil(`${n}_${l}`));
+function muatLagu() { // lagu kawasan dimuat turun bila diminta (mainLagu); detik pendek dan pembukaan sahaja disediakan awal
   nyahkod('pembukaan'); // pembukaan mesti bermula tepat pada masanya
   for (const n of Object.keys(STING)) kod(`sting_${n}`).then((b) => { if (b) stingBuf[n] = b; });
 }
@@ -268,7 +275,8 @@ export function suasana(name, force = false) {
   if (!ctx) return;
   if (amb.now?.key === key) return;
   const t = ctx.currentTime;
-  if (key && !bufs[key] && !gagal.has(key)) return; // masih dimuat: mula bila siap (muatSemua)
+  if (key && !gagal.has(key)) muatSuasana(key); // dimuat bila kawasan dimasuki; yang lama dilepaskan
+  if (key && !bufs[key] && !gagal.has(key)) return; // masih dimuat: mula bila siap
   if (amb.now) { const o = amb.now; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + 2.5); o.stop(t + 2.6); }
   amb.now = null;
   if (!key) return;
@@ -287,4 +295,4 @@ export const lupakan = (name) => { delete bufs[name]; gagal.add(name); };
 export const muatSemula = (name) => { gagal.delete(name); return load(ctx, name); };
 export const state = () => ({ ctx: ctx?.state || null, song: lg.now?.nama || null, sumberLagu: lg.now?.sumber || null, tempur: lg.level, want, fight: lg.level > 0, muted, ...vol,
   stingSiap: Object.keys(stingBuf).length,
-  suasana: amb.now?.key?.slice(4) || null, dimuat: Object.keys(bufs).length, gagal: [...gagal], siap: muatan === Object.keys(BANK).length, akhir: [...akhir] });
+  suasana: amb.now?.key?.slice(4) || null, dimuat: Object.keys(bufs).length, gagal: [...gagal], siap: muatan === PENDEK.length, suasanaDimuat: Object.keys(bufs).filter((n) => BANK[n].loop), suasanaMenunggu: !!ctx && amb.want !== (amb.now?.key || null) && !!amb.want && !gagal.has(amb.want), akhir: [...akhir] });

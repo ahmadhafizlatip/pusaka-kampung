@@ -29,33 +29,53 @@ export class Stack {
     Object.assign(this, { w, l, h, stride: w * h, tona, frames: {}, any: [], asked: new Set(), queue });
     this.R = Math.ceil(Math.hypot(w, l) / 2) + 2;
     this.base = h + Math.ceil(this.R * SQUASH) + 1; // baris titik tanah
-    this.nx = this.normals();
   }
+  // normal dikira bila sudut pertama dibakar, bukan semasa muat (sprite yang tak pernah kelihatan tak perlu)
+  get nx() { return (this._nx ||= this.normals()); }
 
   solid(x, y, z) { return x >= 0 && y >= 0 && x < this.w && y < this.l && z >= 0 && z < this.h && this.px[(y * this.stride + z * this.w + x) * 4 + 3] > 127; }
 
   // arah permukaan setiap voxel. Sprite lama: dinding mendatar sahaja; gaya tona: 3D penuh.
+  // Grid isian berlapik 2 voxel setiap sisi (luar jalur = kosong, sama seperti solid()), supaya gelung jiran tanpa semakan sempadan.
   normals() {
-    const { w, l, h, tona } = this, n = new Float32Array(w * l * h * 3), D = tona ? 2 : 0;
+    const { w, l, h, tona, px, stride } = this, n = new Float32Array(w * l * h * 3), D = tona ? 2 : 0;
+    const PW = w + 4, PL = l + 4, PH = h + 4, PS = PW * PL, occ = new Uint8Array(PW * PL * PH);
+    for (let z = 0; z < h; z++) for (let y = 0; y < l; y++) for (let x = 0; x < w; x++) occ[(z + 2) * PS + (y + 2) * PW + x + 2] = px[(y * stride + z * w + x) * 4 + 3] > 127 ? 1 : 0;
     for (let z = 0, i = 0; z < h; z++) for (let y = 0; y < l; y++) for (let x = 0; x < w; x++, i += 3) {
-      if (!this.solid(x, y, z)) continue;
-      if (tona && this.solid(x + 1, y, z) && this.solid(x - 1, y, z) && this.solid(x, y + 1, z) && this.solid(x, y - 1, z) && this.solid(x, y, z + 1)) continue;
+      const o = (z + 2) * PS + (y + 2) * PW + x + 2;
+      if (!occ[o]) continue;
+      if (tona && occ[o + 1] && occ[o - 1] && occ[o + PW] && occ[o - PW] && occ[o + PS]) continue;
       let a = 0, b = 0, c = 0;
-      for (let dz = -D; dz <= D; dz++) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if ((dx || dy || dz) && !this.solid(x + dx, y + dy, z + dz)) { a += dx; b += dy; c += dz; }
+      for (let dz = -D; dz <= D; dz++) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if ((dx || dy || dz) && !occ[o + dz * PS + dy * PW + dx]) { a += dx; b += dy; c += dz; }
       const m = Math.hypot(a, b, c) || 1; n[i] = a / m; n[i + 1] = b / m; n[i + 2] = c / m;
     }
     return n;
   }
 
   // light: 0..7 = arah cahaya dunia dalam pandangan semasa; 8 = cahaya ikut kamera (peta tanpa siang)
-  // Kalau cahaya tepat belum dibakar, guna bingkai sudut sama dahulu dan bakar yang tepat kemudian.
-  frame(turn, light = LEGACY) {
+  // Sudut dibakar malas: sprite yang kelihatan dibakar dahulu, baki 31 sudutnya pada cahaya yang sama kemudian (bakeNext).
+  // Kalau cahaya tepat belum dibakar, guna bingkai sudut sama dahulu dan bakar yang tepat kemudian. Kalau sudut ini
+  // langsung belum ada dan bakar serta-merta bingkai ini sudah melebihi had, sudut terdekat (paling jauh 45 darjah)
+  // dipakai untuk satu dua bingkai, supaya pusing kamera atau sprite baharu tidak menyentak.
+  // diam: objek yang tidak berpusing sendiri (pokok, rumah, prop). Ia hanya dilihat pada 8 sudut rehat kamera, jadi
+  // yang dibakar awal ialah 8 pasangan sudut + cahaya itu sahaja, bukan 32 sudut.
+  frame(turn, light = LEGACY, diam = false) {
     const i = ((Math.round((turn / TAU) * ANGLES) % ANGLES) + ANGLES) % ANGLES, key = i * 9 + light;
+    if (diam && rest && !this.rests?.has(key)) { (this.rests ||= new Set()).add(key); if (!this.wD) { this.wD = true; warm.push([this, -1]); } }
     const f = this.frames[key];
     if (f) return f;
-    if (this.any[i]) { if (!this.asked.has(key)) { this.asked.add(key); this.queue.push([this, i, light]); } return this.any[i]; }
-    return this.make(i, light);
+    this.hint = i; nowLight = light;
+    if (!diam && !(this.warmed & (1 << light))) { this.warmed |= 1 << light; warm.push([this, light]); }
+    if (this.any[i]) { this.ask(i, light); return this.any[i]; }
+    if (spent < (slow ? SYNC_MS / 3 : SYNC_MS)) return this.timed(i, light);
+    for (let d = 1; d <= ANGLES / 8; d++) { const a = this.any[(i + d) % ANGLES] || this.any[(i - d + ANGLES) % ANGLES]; if (a) { this.ask(i, light, true); return a; } }
+    return this.timed(i, light);
   }
+  ask(i, light, now = false) {
+    const key = i * 9 + light;
+    if (now) { if (!(this.urg ||= new Set()).has(key)) { this.urg.add(key); urgent.push([this, i, light]); } } else if (!this.asked.has(key)) { this.asked.add(key); this.queue.push([this, i, light]); }
+  }
+  timed(i, light) { const t = performance.now(), f = this.make(i, light); spent += performance.now() - t; return f; }
   make(i, light) { return (this.any[i] = this.frames[i * 9 + light] ||= this.bake((i / ANGLES) * TAU, light)); }
 
   bake(t, light) {
@@ -66,35 +86,47 @@ export class Stack {
     const turnL = ([x, y]) => [x * lc - y * ls, x * ls + y * lc];
     const [wx, wy] = turnL([-1, 0]), [tx, ty] = turnL([-0.6, 0.3]), [sx, sy0] = light === LEGACY ? [0.5, -0.22] : turnL([0.5, 0.3]), sy = light === LEGACY ? sy0 : sy0 * SQUASH;
     const P = Math.ceil(h * 0.6) + 1, SW = W + P * 2, SH = H + P * 2, shadow = new ImageData(SW, SH), sh = shadow.data;
-    const top = Math.ceil(R * SQUASH);
-    for (let z = h - 1; z >= 0; z--) for (let gy = -top; gy <= top; gy++) {
-      const Y = base + gy - z, dy = gy / SQUASH, sY = P + base + gy + Math.round(z * sy);
-      for (let X = 0; X < W; X++) {
-        // cuba titik lebih depan dulu: squash 0.75 melangkau satu baris setiap empat, dan mata/tingkap cuma sebaris tebal
+    const top = Math.ceil(R * SQUASH), NX = this.nx, wl = w * l, GW = (top * 2 + 1) * W;
+    // Unjuran setiap piksel (gy, X) ke lajur voxel tidak bergantung pada z: dikira sekali, bukan sekali setiap lapisan.
+    // C1/N1: titik lebih depan (dy + 0.65), C0/N0: titik tepat; -1 = di luar jalur. Ungkapan sama seperti asal (piksel sama).
+    const C1 = new Int32Array(GW), C0 = new Int32Array(GW), N1 = new Int32Array(GW), N0 = new Int32Array(GW);
+    for (let gy = -top, k = 0; gy <= top; gy++) {
+      const dy = gy / SQUASH;
+      for (let X = 0; X < W; X++, k++) {
         const dx = X - R + 0.5;
-        let u, v, p = -1;
-        for (const d of [dy + 0.65, dy]) {
-          u = Math.round(dx * c + d * s + cx); v = Math.round(-dx * s + d * c + cy);
-          if (u < 0 || v < 0 || u >= w || v >= l) continue;
-          const i = (v * stride + z * w + u) * 4;
-          if (px[i + 3] > 127) { p = i; break; }
+        let d = dy + 0.65, u = Math.round(dx * c + d * s + cx), v = Math.round(-dx * s + d * c + cy);
+        if (u < 0 || v < 0 || u >= w || v >= l) C1[k] = -1; else { C1[k] = v * stride + u; N1[k] = v * w + u; }
+        d = dy; u = Math.round(dx * c + d * s + cx); v = Math.round(-dx * s + d * c + cy);
+        if (u < 0 || v < 0 || u >= w || v >= l) C0[k] = -1; else { C0[k] = v * stride + u; N0[k] = v * w + u; }
+      }
+    }
+    for (let z = h - 1; z >= 0; z--) {
+      const zw = z * w, zn = z * wl, zx = Math.round(z * sx);
+      for (let gy = -top, k = 0; gy <= top; gy++) {
+        const Y = base + gy - z, sY = P + base + gy + Math.round(z * sy);
+        for (let X = 0; X < W; X++, k++) {
+          // cuba titik lebih depan dulu: squash 0.75 melangkau satu baris setiap empat, dan mata/tingkap cuma sebaris tebal
+          let p = -1, nb = 0;
+          const a1 = C1[k];
+          if (a1 >= 0) { const i = (a1 + zw) * 4; if (px[i + 3] > 127) { p = i; nb = N1[k]; } }
+          if (p < 0) { const a0 = C0[k]; if (a0 >= 0) { const i = (a0 + zw) * 4; if (px[i + 3] > 127) { p = i; nb = N0[k]; } } }
+          if (p < 0) continue;
+          sh[(sY * SW + P + X + zx) * 4 + 3] = 255;
+          const m = Y * W + X, q = m * 4;
+          if (o[q + 3]) continue;
+          const n = (zn + nb) * 3, A = NX[n], B = NX[n + 1], nx = A * c - B * s, ny = A * s + B * c;
+          let r = px[p], g = px[p + 1], b = px[p + 2];
+          if (tona) {
+            const d = nx * tx + ny * ty + NX[n + 2] * 0.74, T = TONA.get((r << 16) | (g << 8) | b), k2 = d > (T?.atap ? 0.985 : 0.86) ? 2 : d > 0.02 ? 1 : 0;
+            if (T) { const c = T[k2]; r = c[0]; g = c[1]; b = c[2]; } else { const f = k2 === 2 ? 1.1 : k2 ? 1 : 0.76; r = Math.min(255, r * f); g = Math.min(255, g * f); b = Math.min(255, b * f); }
+            near[m] = gy;
+          } else {
+            let k2 = 1.06;
+            if (z < h - 1 && px[p + w * 4 + 3] > 127) k2 = 0.86 + 0.17 * (nx * wx + ny * wy); // ada voxel di atas: ini dinding
+            r *= k2; g *= k2; b *= k2;
+          }
+          o[q] = r; o[q + 1] = g; o[q + 2] = b; o[q + 3] = 255;
         }
-        if (p < 0) continue;
-        sh[(sY * SW + P + X + Math.round(z * sx)) * 4 + 3] = 255;
-        const m = Y * W + X, q = m * 4;
-        if (o[q + 3]) continue;
-        const n = (z * w * l + v * w + u) * 3, A = this.nx[n], B = this.nx[n + 1], nx = A * c - B * s, ny = A * s + B * c;
-        let r = px[p], g = px[p + 1], b = px[p + 2];
-        if (tona) {
-          const d = nx * tx + ny * ty + this.nx[n + 2] * 0.74, T = TONA.get((r << 16) | (g << 8) | b), k = d > (T?.atap ? 0.985 : 0.86) ? 2 : d > 0.02 ? 1 : 0;
-          if (T) { const c = T[k]; r = c[0]; g = c[1]; b = c[2]; } else { const f = k === 2 ? 1.1 : k ? 1 : 0.76; r = Math.min(255, r * f); g = Math.min(255, g * f); b = Math.min(255, b * f); }
-          near[m] = gy;
-        } else {
-          let k = 1.06;
-          if (z < h - 1 && px[p + w * 4 + 3] > 127) k = 0.86 + 0.17 * (nx * wx + ny * wy); // ada voxel di atas: ini dinding
-          r *= k; g *= k; b *= k;
-        }
-        o[q] = r; o[q + 1] = g; o[q + 2] = b; o[q + 3] = 255;
       }
     }
     if (tona === 2) { // buang bintik tunggal supaya corak genting dan batu kekal bersih pada sudut serong
@@ -119,8 +151,8 @@ export class Stack {
     }
     for (const q of edge) { [o[q], o[q + 1], o[q + 2]] = tona ? INK2 : INK; o[q + 3] = 255; }
     if (tona) for (let gy = -top; gy <= top; gy++) for (let X = 1; X < W - 2; X++) { // bayang sentuhan: tapak bawah dikembangkan sedikit
-      const dx = X - R + 0.5, dy = gy / SQUASH;
-      if (!this.solid(Math.round(dx * c + dy * s + cx), Math.round(-dx * s + dy * c + cy), 0)) continue;
+      const a0 = C0[(gy + top) * W + X]; // titik tepat pada lapisan z = 0
+      if (a0 < 0 || px[a0 * 4 + 3] <= 127) continue;
       for (let b = 0; b < 2; b++) for (let a = b ? 0 : -1; a < 3 - (b ? 0 : 1); a++) { const q = ((base + gy + b) * W + X + a) * 4; if (base + gy + b < H && !o[q + 3]) o[q + 3] = 77; }
     }
     // simpan bahagian berisi sahaja: kanvas kecil lebih laju dilukis
@@ -136,21 +168,83 @@ export class Stack {
   }
 }
 
-const VARIAN = ['well1', 'well2', 'pisang1', 'pisang2', 'pisangb1', 'pisangb2']; // bingkai gerak: dibakar masa main
+// ---- muat jalur: atlas (tools/atlas.py) dahulu, PNG sendiri sebagai sandaran ----
+// Atlas = beberapa lembaran besar, jadi ~260 permintaan kecil menjadi 3. Gambar yang tiada dalam atlas (contoh sprite
+// baharu sebelum atlas dibina semula) dimuat sebagai PNG sendiri. Hasil: piksel mentah { width, height, data }.
+let atlas = null;
+const decode = async (src) => { const im = new Image(); im.src = src; await im.decode(); return im; };
+const read = (im, x = 0, y = 0, w = im.width, h = im.height) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, -x, -y);
+  return { width: w, height: h, data: g.getImageData(0, 0, w, h).data };
+};
+function loadAtlas() {
+  return (atlas ||= (async () => {
+    try {
+      const r = await fetch(new URL('../assets/atlas.json', import.meta.url)); if (!r.ok) throw new Error(r.status);
+      const meta = await r.json(), sheets = await Promise.all(meta.lembar.map((f) => decode(new URL(`../assets/${f}`, import.meta.url))));
+      const out = new Map();
+      sheets.forEach((im, k) => { // satu getImageData setiap lembaran, kemudian salin baris setiap gambar
+        const all = read(im).data, W = im.width;
+        for (const [n, [sh, x, y, w, h]] of Object.entries(meta.gambar)) if (sh === k) {
+          const d = new Uint8ClampedArray(w * h * 4);
+          for (let r = 0; r < h; r++) d.set(all.subarray(((y + r) * W + x) * 4, ((y + r) * W + x + w) * 4), r * w * 4);
+          out.set(n, { width: w, height: h, data: d });
+        }
+      });
+      return out;
+    } catch { return new Map(); } // tiada atlas: setiap gambar dimuat sendiri
+  })());
+}
+// path relatif kepada assets/, contoh 'sprites/house_red.png'
+export async function pixels(path) {
+  const hit = (await loadAtlas()).get(path);
+  return hit || read(await decode(new URL(`../assets/${path}`, import.meta.url)));
+}
 
-export async function loadStacks(onProgress, lazy = () => false) { // lazy: tidak dibakar semasa muat (contoh hero_*, dibina semula ikut kelengkapan)
+// baris gilir bakar: urgent (sudut terdekat sedang dipakai ganti), queue (cahaya tepat bagi bingkai yang kelihatan,
+// juga rupa hero dari js/pakaian.js), warm (baki sudut sprite yang pernah kelihatan, pada cahaya semasa sahaja)
+const urgent = [], warm = [], SYNC_MS = 6; // SYNC_MS: had bakar serta-merta setiap bingkai
+let spent = 0, nowLight = OPEN, rest = true, slow = false, lastCall = 0, nFrame = 0;
+export const giliran = { urgent, warm, get spent() { return spent; }, set spent(v) { spent = v; } }; // untuk ujian (tools/test_prestasi.js)
+// kamera sedang berpusing (Q/R, skrin tajuk): baki sudut tidak dibakar, hanya yang sedang kelihatan
+export function kamera(a) { const q = Math.PI / 4; rest = Math.abs(a - Math.round(a / q) * q) < 1e-3; }
+function warmOne() {
+  if (!rest) return false;
+  while (warm.length) {
+    const [st, light] = warm[0];
+    if (light < 0) { // objek diam: setiap sudut rehat yang pernah dilihat, diputar ke 7 sudut rehat kamera yang lain dengan cahayanya
+      if (!st.gone) for (const key of st.rests) for (let k = 1; k < 8; k++) {
+        const L0 = key % 9, i = ((key - L0) / 9 + k * 4) % ANGLES, L = L0 === LEGACY ? LEGACY : (L0 + k) % 8;
+        if (!st.frames[i * 9 + L]) { st.make(i, L); return true; }
+      }
+      warm.shift(); st.wD = false; continue;
+    }
+    if (light !== nowLight || st.gone) { warm.shift(); st.warmed &= ~(1 << light); continue; } // cahaya sudah bertukar: diminta semula bila perlu
+    for (let d = 0; d < ANGLES; d++) { // sudut paling dekat dengan yang terakhir diminta dahulu
+      const i = (((st.hint ?? 0) + (d & 1 ? (d + 1) >> 1 : -(d >> 1))) % ANGLES + ANGLES) % ANGLES;
+      if (!st.frames[i * 9 + light]) { st.make(i, light); return true; }
+    }
+    warm.shift();
+  }
+  return false;
+}
+
+export async function loadStacks(onProgress, lazy = () => false) { // lazy: dikekalkan untuk keserasian (semua sudut kini dibakar malas)
   // sprites.json (make_sprites.py) + bab12.json (make_bab12.py: prop misi Bab 1-2) + bab3.json (make_bab3.py: Bendang dan Jelapang) + bab4.json (make_bab4.py: Balai Lama) + bab5.json (make_bab5.py: Jeti Lama) + bab6.json (make_bab6.py: Perut Bukit dan dasar perigi)
   const meta = Object.assign({}, ...await Promise.all(['sprites', 'bab12', 'bab3', 'bab4', 'bab5', 'bab6'].map(async (n) => (await fetch(`assets/sprites/${n}.json`)).json()))), out = {}, names = Object.keys(meta), queue = [];
-  await Promise.all(names.map(async (n) => { const im = new Image(); im.src = `assets/sprites/${n}.png`; await im.decode(); out[n] = new Stack(im, meta[n], queue); }));
-  const early = names.filter((n) => !meta[n].late && !VARIAN.includes(n) && !lazy(n)), all = (n, light) => Array.from({ length: ANGLES }, (_, i) => [out[n], i, light]);
-  const late = [...VARIAN.flatMap((n) => all(n, OPEN)), ...names.filter((n) => meta[n].late).flatMap((n) => all(n, LEGACY))];
-  let done = 0, last = performance.now();
-  for (const n of early) for (let i = 0; i < ANGLES; i++) {
-    out[n].make(i, OPEN); done++;
-    if (performance.now() - last > 30) { onProgress(done / (early.length * ANGLES)); await new Promise((r) => setTimeout(r)); last = performance.now(); }
-  }
-  onProgress(1);
-  // yang sedang kelihatan didahulukan, kemudian baki sedikit demi sedikit; frame() bakar serta-merta kalau tiada langsung
-  const bakeNext = () => { for (const t = performance.now(); (queue.length || late.length) && performance.now() - t < 3;) { const [st, i, light] = queue.shift() || late.shift(); st.make(i, light); } };
+  let done = 0;
+  await Promise.all(names.map(async (n) => { out[n] = new Stack(await pixels(`sprites/${n}.png`), meta[n], queue); onProgress(++done / names.length); }));
+  void lazy; onProgress(1);
+  // setiap bingkai: sudut terdekat yang sedang dipakai ganti, cahaya tepat bagi yang kelihatan, kemudian baki sudut sedikit demi sedikit.
+  // Peranti perlahan (bingkai > 30 ms): satu kerja sahaja, dan baki sudut hanya setiap bingkai ketiga, supaya FPS tidak jatuh lagi.
+  const bakeNext = (ms = 3) => {
+    const now = performance.now(); slow = now - lastCall > 30; lastCall = now; nFrame++;
+    for (let n = 0; performance.now() - now < ms && !(slow && n > 0); n++) {
+      const job = urgent.shift() || queue.shift();
+      if (job) { const [st, i, light] = job; st.urg?.delete(i * 9 + light); if (!st.gone) st.make(i, light); } else if ((slow && nFrame % 3) || !warmOne()) break;
+    }
+    spent = 0;
+  };
   return { stacks: out, bakeNext };
 }

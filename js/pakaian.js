@@ -1,25 +1,25 @@
 // Rupa Pewaris ikut kelengkapan. Badan + bahagian voxel setiap slot (tools/rupa.py) ditindan menjadi satu jalur
 // bagi setiap pose SEBELUM Stack mengira normal, tiga tona dan garis luar, jadi rupa gabungan sama gaya AD01 dengan
 // sprite lain. Hasil disimpan dalam cache LRU kecil; sudut dibakar secara malas (frame() + baris gilir bakeNext).
-import { Stack, ANGLES } from './stacks.js';
+import { Stack, ANGLES, pixels as piksel } from './stacks.js';
 
 export const SLOTS = ['kepala', 'baju', 'pinggang', 'senjata', 'azimat', 'capal'];
 export const RUPA = ['kepala', 'baju', 'pinggang', 'senjata']; // slot yang mengubah bentuk watak
 export const ASAS = { baju: 'baju_melayu', senjata: 'parang_lama' }; // rupa bila slot kosong
 const MAX = 3; // dipakai + calon + satu sebelumnya
 
-const img = async (src) => { const im = new Image(); im.src = src; await im.decode(); return im; };
-// piksel jalur sebagai Uint32 (satu voxel = satu nombor): gabungan tanpa kanvas, tiada salinan balik dari GPU
-const pixels = (im) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return new Uint32Array(g.getImageData(0, 0, im.width, im.height).data.buffer); };
+// jalur dari atlas (atau PNG sendiri); piksel sebagai Uint32 (satu voxel = satu nombor) untuk gabungan tanpa kanvas
+const img = (n) => piksel(`rupa/${n}.png`);
+const pixels = (im) => new Uint32Array(im.data.buffer.slice(0));
 
 export async function loadRupa(stacks) {
   const meta = await (await fetch('assets/rupa/rupa.json')).json(), queue = stacks.hero_idle.queue;
   const names = ['badan', ...Object.keys(meta.bahagian)], parts = {};
-  await Promise.all(names.map(async (n) => { parts[n] = pixels(await img(`assets/rupa/${n}.png`)); }));
+  await Promise.all(names.map(async (n) => { parts[n] = pixels(await img(n)); }));
   // ikon beg barang baharu: dibakar sudut 0 sahaja apabila diminta
-  await Promise.all(Object.entries(meta.ikon).map(async ([id, m]) => { stacks[id] = new Stack(await img(`assets/rupa/ikon_${id}.png`), m, queue); }));
+  await Promise.all(Object.entries(meta.ikon).map(async ([id, m]) => { stacks[id] = new Stack(await img(`ikon_${id}`), m, queue); }));
   // sprite tambahan (guru baharu, sasaran latihan): dibakar apabila mula kelihatan
-  await Promise.all(Object.entries(meta.sprite).map(async ([id, m]) => { stacks[id] = new Stack(await img(`assets/rupa/${id}.png`), m, queue); }));
+  await Promise.all(Object.entries(meta.sprite).map(async ([id, m]) => { stacks[id] = new Stack(await img(id), m, queue); }));
   return new Pakaian(meta, parts, stacks, queue);
 }
 
@@ -57,6 +57,7 @@ export class Pakaian {
   }
   drop(k) { // buang juga sudut yang masih beratur supaya memori benar-benar dilepaskan
     const gone = new Set(Object.values(this.cache.get(k)));
+    for (const st of gone) st.gone = true; // baris gilir bakar lain (stacks.js) melangkau stack ini
     this.cache.delete(k);
     for (let i = this.queue.length; i--;) if (gone.has(this.queue[i][0])) this.queue.splice(i, 1);
   }

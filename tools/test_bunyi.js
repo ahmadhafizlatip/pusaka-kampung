@@ -52,7 +52,8 @@ export async function run() {
   ok(n0 >= 2 || before === 30, `berjalan 1.5 s: ${n0} langkah`);
 
   // 4. suasana ikut kawasan (Kampung, Paya, Sarang Buaya)
-  const kaw = async (map, x, y) => { if (g.mapId !== map) g.enter(map, x, y); Object.assign(g.player, { x, y }); R.tick(1 / 60); await wait(50); return R.audio().suasana; };
+  // suasana dimuat bila kawasan dimasuki (bukan semua semasa mula): tunggu fail siap, paling lama 3 s
+  const kaw = async (map, x, y) => { if (g.mapId !== map) g.enter(map, x, y); Object.assign(g.player, { x, y }); R.tick(1 / 60); await wait(50); for (let i = 0; i < 60 && R.audio().suasanaMenunggu; i++) await wait(50); return R.audio().suasana; };
   ok(await kaw('kampung', 224, 536) === 'kampung', `kampung: ${R.audio().suasana}`);
   ok(await kaw('paya', 384, 80) === 'paya', `paya: ${R.audio().suasana}`);
   ok(await kaw('paya', 384, 600) === 'sarang', `sarang: ${R.audio().suasana}`);
