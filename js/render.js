@@ -54,7 +54,7 @@ export class Renderer {
     // Skala seni dikira dari DPR penuh dahulu, kemudian Rendah pilih skala integer yang lebih kecil: kanvas seni (pandangan
     // dunia) kekal sama saiz seperti Tinggi, hanya kanvas keluaran yang mengecil.
     const full = window.devicePixelRatio || 1, k = Math.max(1, Math.round(Math.sqrt(Math.floor(layar.lebar * full) * Math.floor(layar.tinggi * full)) / 270));
-    const kr = Math.min(k, Math.max(1, Math.floor((k * kualiti.dpr()) / full)));
+    const cap = kualiti.dpr(), kr = cap >= full ? k : Math.min(k, Math.max(1, Math.floor((k * cap) / full + 1e-9))); // Tinggi: sentiasa skala penuh, tanpa bergantung pada pembundaran k*cap/full
     const dpr = (this.dpr = kr === k ? full : (full * kr) / k), W = Math.floor(layar.lebar * dpr), H = Math.floor(layar.tinggi * dpr);
     this.canvas.width = W; this.canvas.height = H; this.canvas.style.width = `${W / dpr}px`; this.canvas.style.height = `${H / dpr}px`;
     this.scale = kr;

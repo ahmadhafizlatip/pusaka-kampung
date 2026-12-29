@@ -31,6 +31,7 @@ UJIAN = [
     ('test_sentuh.landskap', "(await import('/tools/test_sentuh.js')).run()", dict(viewport={'width': 844, 'height': 390}, device_scale_factor=3, is_mobile=True, has_touch=True)),
     ('test_sentuh.tegak', "(await import('/tools/test_sentuh.js')).run()", dict(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)),
     ('test_prestasi.sentuh', "(await import('/tools/test_prestasi.js')).run()", dict(viewport={'width': 915, 'height': 412}, device_scale_factor=2.625, is_mobile=True, has_touch=True)),
+    ('test_prestasi.dpr133', "(await import('/tools/test_prestasi.js')).run()", dict(viewport={'width': 1920, 'height': 1080}, device_scale_factor=4 / 3)),  # DPR pecahan (Android 1.333): Tinggi tetap skala penuh
     ('test_prestasi', "(await import('/tools/test_prestasi.js')).run()"),
     ('bot', "(await import('/tools/bot.js')).run()"),
 ]
