@@ -79,7 +79,7 @@ export async function run() {
   ok(document.getElementById('vsuasana'), 'tiada slider Suasana dalam Tetapan');
   A.setVolume('suasana', v0.suasana); A.setVolume('sfx', v0.sfx);
 
-  // 7. muzik: setiap lagu fail dinyahkod dan sama panjang, lagu ikut kawasan, lapis tempur, sandaran prosedur, sting, slot Bab 4-6
+  // 7. muzik: setiap lagu fail dinyahkod dan sama panjang, lagu ikut kawasan, lapis tempur, sandaran prosedur, sting, slot Bab 6
   const { LAGU_FAIL, STING } = await import('/js/lagu.js'), until = async (f, ms = 5000) => { for (let i = 0; i < ms / 50 && !f(); i++) await wait(50); return f(); };
   const lagu = Object.keys(LAGU_FAIL).filter((n) => !LAGU_FAIL[n].kelak);
   for (const n of lagu) {
@@ -88,6 +88,16 @@ export async function run() {
     if (b) ok(b.every((x) => Math.abs(x.duration - d.saat) < 0.08 && x.numberOfChannels === 2), `lagu ${n}: tempoh ${b.map((x) => x.duration.toFixed(2))} bukan ${d.saat}`);
   }
   for (const [n, d] of Object.entries(LAGU_FAIL)) if (d.kelak) ok(LAGU_FAIL[d.ganti] && !LAGU_FAIL[d.ganti].kelak && LAGU_FAIL[d.ganti].gelung, `slot ${n}: ganti ${d.ganti} bukan gelung siap`);
+  // Bab 6: setiap slot ada lagu sendiri; lapis tempur pada perigi dan akhir; dedah senyap bila topeng jatuh (28-36 s)
+  for (const [n, l] of Object.entries({ perigi: 2, akhir: 2, dedah: 1, kredit: 1 })) ok(!LAGU_FAIL[n]?.kelak && LAGU_FAIL[n].lapis.length === l && LAGU_FAIL[n].gelung, `slot Bab 6 ${n}: ${JSON.stringify(LAGU_FAIL[n])}`);
+  const puncak = (b, s0, s1) => { let m = 0; for (const x of b.getChannelData(0).subarray(s0 * b.sampleRate, s1 * b.sampleRate)) m = Math.max(m, Math.abs(x)); return m; };
+  const dd = (await A.muatSemulaLagu('dedah'))?.[0];
+  ok(dd && puncak(dd, 29, 36) < 0.003 && puncak(dd, 38, 45) > 0.05, 'dedah: tiada ruang senyap atau tema tidak kembali');
+  // gelung game meminta lagu kawasan setiap 0.5 s: nyahkod dahulu, kemudian cuba semula sehingga lagu ini sempat berbunyi
+  const cuba = async (n, dari) => { for (let i = 0; i < 8; i++) { if (dari === 'fail') await A.muatSemulaLagu(n); A.song(n); if (await until(() => R.audio().song === n && R.audio().sumberLagu === dari, 200)) return true; } return false; };
+  for (const n of ['perigi', 'dedah', 'akhir', 'kredit']) ok(await cuba(n, 'fail'), `main ${n}: ${R.audio().song}`);
+  A.lupakanLagu('akhir'); A.song('kampung'); ok(await cuba('akhir', 'prosedur'), `akhir tanpa fail: ${R.audio().sumberLagu}`);
+  await A.muatSemulaLagu('akhir'); A.song('kampung');
   const dengar = async (map, x, y, n) => { await kaw(map, x, y); return until(() => R.audio().song === n && R.audio().sumberLagu === 'fail'); };
   ok(await dengar('kampung', 224, 536, 'kampung'), `lagu kampung: ${JSON.stringify([R.audio().song, R.audio().sumberLagu])}`);
   ok(await dengar('paya', 384, 80, 'paya'), `lagu paya: ${R.audio().song}`);

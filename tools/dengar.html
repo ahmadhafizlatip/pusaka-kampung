@@ -84,16 +84,18 @@ function kemas() {
 // ---- muzik ----
 const { LAGU_FAIL, STING } = await import(LAGU_JS);
 const MUZIK = [...Object.entries(LAGU_FAIL).map(([n, d]) => ({ id: `muzik:${n}`, n, d })), ...Object.entries(STING).map(([n, d]) => ({ id: `sting:${n}`, n, d, sting: true }))];
+// lagu Bab 6: sebelum ini slot memainkan lagu lain; Lama = apa yang game mainkan sebelum lagu ini digubah
+const DULU = { perigi: 'tema', dedah: 'tema', akhir: 'sarang', kredit: 'tema' };
 const dekod = new Map();
 async function bufLapis(rel) {
   if (!dekod.has(rel)) dekod.set(rel, fetch(`${BASE}muzik/${rel}.${ext}`).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)));
   return dekod.get(rel);
 }
-async function muzikBaru(m, tempur) {
+async function muzikBaru(m, tempur, ganti = null) {
   hentiSemua(); ctx ??= new AudioContext(); await ctx.resume();
   const out = ctx.createGain(); out.gain.value = induk() * 0.6; out.connect(ctx.destination);
   if (m.sting) { const s = ctx.createBufferSource(); s.buffer = await bufLapis(`sting_${m.n}`); s.connect(out); s.start(); muzikHenti = () => s.stop(); return; }
-  let n = m.n; while (LAGU_FAIL[n].kelak) n = LAGU_FAIL[n].ganti;
+  let n = ganti || m.n; while (LAGU_FAIL[n].kelak) n = LAGU_FAIL[n].ganti;
   const d = LAGU_FAIL[n], bufs = await Promise.all(d.lapis.map((l) => bufLapis(`${n}_${l}`))), t = ctx.currentTime + 0.05, gains = [];
   const src = bufs.map((b, i) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = d.gelung; g.gain.value = i === 0 ? 1 : tempur ? 1 : 0; s.connect(g).connect(out); s.start(t); gains.push(g); return s; });
   tempurOn = tempur;
@@ -101,6 +103,7 @@ async function muzikBaru(m, tempur) {
   muzikHenti = () => { src.forEach((s) => s.stop()); tempurSet = null; };
 }
 async function muzikLama(m, tempur) {
+  if (!m.sting && DULU[m.n]) return muzikBaru(m, tempur, DULU[m.n]);
   hentiSemua(); ctx ??= new AudioContext(); await ctx.resume();
   let n = m.n; while (!m.sting && LAGU_FAIL[n].kelak) n = LAGU_FAIL[n].ganti;
   const nama = m.sting ? m.n : LAGU_FAIL[n].sandaran;
@@ -115,9 +118,9 @@ async function muzikLama(m, tempur) {
 for (const m of MUZIK) {
   const r = document.createElement('div'); r.className = `baris ${undi[m.id] || ''}`;
   const lapis = !m.sting && !m.d.kelak && m.d.lapis?.includes('b');
-  const apa = m.d.kelak ? `${m.d.apa}: belum digubah, game memainkan <code>${m.d.ganti}</code>` : `${m.d.apa} (${m.d.saat} s${m.d.gelung === false ? ', sekali' : m.sting ? '' : ', gelung'})`;
+  const apa = m.d.kelak ? `${m.d.apa}: belum digubah, game memainkan <code>${m.d.ganti}</code>` : `${m.d.apa} (${m.d.saat} s${m.d.gelung === false ? ', sekali' : m.sting ? '' : ', gelung'})${!m.sting && DULU[m.n] ? `. Lama: game memainkan <code>${DULU[m.n]}</code>` : ''}`;
   r.innerHTML = `<code>${m.sting ? 'sting ' : ''}${m.n}</code><span class="apa">${apa}</span>
-    <span class="var"><button class="lama">Lama</button>${lapis ? '<button class="lamat">Lama + tempur</button>' : ''}</span>
+    <span class="var"><button class="lama">Lama</button>${lapis && (!DULU[m.n] || LAGU_FAIL[DULU[m.n]].lapis.includes('b')) ? '<button class="lamat">Lama + tempur</button>' : ''}</span>
     <span class="var"><button class="main">Baru</button>${lapis ? '<button class="tempur">Tempur</button>' : ''}<button class="stop">Henti</button></span>
     <span class="undi"><button class="y" title="Lulus">✓</button><button class="n" title="Tukar">✗</button></span>`;
   r.querySelector('.lama').onclick = () => muzikLama(m, false);
